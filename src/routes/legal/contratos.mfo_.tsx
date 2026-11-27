@@ -1,0 +1,20 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { EmConstrucao } from "@/components/EmConstrucao";
+
+export const Route = createFileRoute("/legal/contratos/mfo_")({
+  head: () => ({
+    meta: [
+      { title: "MFO | Butiá Legal & Compliance" },
+      { name: "description", content: "MFO — Butiá Legal & Compliance. Em construção." },
+      { property: "og:title", content: "MFO | Butiá Legal & Compliance" },
+      { property: "og:description", content: "MFO — Butiá Legal & Compliance. Em construção." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Pagina,
+});
+
+function Pagina() {
+  return <EmConstrucao titulo="MFO" />;
+}

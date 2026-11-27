@@ -15,3 +15,26 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+const legalPaths = [
+  "/legal/visao-geral/painel", "/legal/visao-geral/tarefas", "/legal/visao-geral/vencimentos", "/legal/visao-geral/fila-de-revisao",
+  "/legal/contratos/todos", "/legal/contratos/fornecedores", "/legal/contratos/parcerias", "/legal/contratos/mfo",
+  "/legal/contratos/mfo/clientes", "/legal/contratos/asset", "/legal/contratos/gente", "/legal/contratos/modelos-e-padroes", "/legal/contratos/banco-de-clausulas",
+  "/legal/wealth-planning/familias", "/legal/wealth-planning/guia-de-estudo",
+  "/legal/societario/contratos-sociais", "/legal/societario/agenda-societaria", "/legal/societario/procuracoes", "/legal/societario/organograma",
+  "/legal/contencioso/processos", "/legal/ferramentas/rede-e-analise-ia",
+];
+
+describe("Legal destinations", () => {
+  it.each(legalPaths)("matches its own leaf page for %s", (pathname) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const leaf = router.matchRoutes(pathname).at(-1);
+    expect(leaf?.pathname).toBe(pathname);
+    expect(leaf?.routeId).toBe(pathname === "/legal/contratos/mfo" ? `${pathname}_` : pathname);
+  });
+
+  it.each(["/ops/atribuicao-performance", "/ops/laminas", "/ops/laminas/butia", "/laminas/butia", "/fundo/top-cp-cic"])("removes the old destination %s", (pathname) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(pathname).at(-1)?.routeId).toBe(rootRouteId);
+  });
+});

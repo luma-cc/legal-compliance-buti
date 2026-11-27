@@ -9,26 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- public/data/manifest.json is the source of truth for fund list, class, official name, MFO flag, error count, order and months; menu groups and filters derive from it (never hardcode class or fund names).
-- Fund sheet data lives in public/data/<AAAA-MM>/<slug>.json, fetched client-side via React Query with import.meta.env.BASE_URL so the app can run under a subpath; never overwrite past months.
-- Home and sidebar render the same grouped module lists from src/config/menuOps.ts and menuRisk.ts; adding a module requires only a configuration item, not handwritten cards.
-- PDF/ZIP export runs fully in the browser (src/lib/pdf): each marketing page is rendered off-screen in a fixed 794x1123 box, so the visible sheet never changes and nothing is clipped.
-- All funds use the marketing sheet model in src/components/lamina-mkt (fixed 794px A4 pages, brand colors scoped under `.mkt` in styles.css); the legacy model was removed and FUNDOS_MODELO_MKT is no longer read by the app — one model to maintain.
-- Fixed regulatory/contact copy lives only in src/config/textosFixos.ts; the sheet ignores `avisos[]` from JSON.
-- Marketing A4 pages distribute normal-flow blocks in flex columns; shared browser measurement fits font/spacing after assets load and before PDF capture, preventing hidden or overlapping text.
-- Marketing block availability comes from the fund JSON and includes headings/grid tracks; profile columns and performance series follow the JSON exactly, so optional content never creates empty sections or invented data.
-- Dense marketing profiles select a stacked first page through a pure JSON column/row-count helper; only that variant fits its internal table and graph columns, sharing measurement with PDF capture to preserve other layouts.
-- Concentration value labels use a shared pure geometry-based placement through Recharts Customized in both sheet models; empty bars and duplicated values are suppressed and accumulated labels move upward to avoid text collisions.
-- Stacked chart sizing shares a measured allocator between screen and PDF; weighted heights yield to drawing-area minima, and methodological notes inherit the approved base style; spare height expands profile rows except on waterfall sheets, whose rows are capped (TETO_LINHA_PERFIL_PX) and leave blank space below — keeps approved layouts stable.
-
-- Ops URL prefix comes only from PREFIXO_OPS in src/config/rotas.ts (links use its helpers); route files sit in src/routes/ops/, rename that folder with the constant — keeps migration to a single change.
-- Fund grouping per view comes from public/data/categorias.json (group names/order) + manifest fields (classe, mfo_exclusivo, grupo_anbima) via src/lib/visoes.ts; never hardcode group or fund names.
-- Cards, sheet navigation and PDF filenames share the display-name resolver in src/lib/visoes.ts, so manifest names stay consistent across individual and ZIP exports.
-- Attribution waterfalls come only from the JSON `cascata` windows (the `graficos` field is ignored); omission of windows with warnings is controlled by one constant in src/config/cascata.ts, and waterfall sheets keep the approved base profile font — keeps data rules auditable and approved visuals stable.
-- Structural indicators render literal JSON `valor` through one shared stacked column chart; their isolated measured allocation preserves waterfall geometry and capped profile rows — keeps approved layouts unchanged.
-- The two equity sheets keep header/returns at the approved reference size and band 1 natural; full-width horizontal 100% indicator bars are the only block that yields height (bounded by layout constants) — keeps approved tables legible without changing other sheets.
-- Exclusive-fund sheets (performance tipo nivel/cota_ajustada/vol_ewma, via layoutNatural in src/lib/mkt.ts) use the stacked page with the `mkt-natural` class: charts keep fixed CSS heights and skip the measured allocator, profile rows are capped — keeps the 10 approved layouts untouched.
-- Attribution tabs resolve each registry block's JSON independently but share the master's category sequence through the pure row-order helper — preserves feeder comparisons without changing contributions or fixed trailing rows.
-- Attribution-page waterfalls use a separate pure presentation aggregator over loaded windows; omitted and alternate feeder fees join the remainder — ensures every contribution is retained and chart sums can be checked independently of tables.
-- Attribution waterfall axis and category wrapping use browser-safe presentation helpers; charts measure their container and fit all bars without horizontal overflow — preserves round scales and contribution calculations at every width.
-- Attribution Excel builds pure per-fund sheet rows with the screen order resolver and dynamically loads ExcelJS only on export — preserves numeric data and avoids adding workbook code to initial page loading.
+- Home and sidebar render the same ordered recursive menu from `src/config/menuLegal.ts` and `menuCompliance.ts`; one configuration preserves their hierarchy and destinations.
+- Legal destinations use explicit leaf files in `src/routes/legal/` and shared typed literals in `src/config/rotas.ts`; file-based routing keeps every navigation target valid.
+- Placeholder pages share `src/components/EmConstrucao.tsx` and each leaf defines its own metadata; this preserves consistent presentation without introducing data or integrations.
+- MFO uses an un-nested leaf route alongside its Clientes leaf; neither content page can obscure the other.

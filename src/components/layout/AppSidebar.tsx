@@ -1,54 +1,55 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu,
   SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarSeparator, useSidebar,
 } from "@/components/ui/sidebar";
-import { MENU_OPS, type ItemMenu } from "@/config/menuOps";
-import { MENU_RISK } from "@/config/menuRisk";
+import { MENU_LEGAL, type ItemMenu, type SubitemMenu } from "@/config/menuLegal";
+import { MENU_COMPLIANCE } from "@/config/menuCompliance";
+
+function Subitem({ item }: { item: SubitemMenu }) {
+  const { isMobile, setOpenMobile } = useSidebar();
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const ativo = pathname === item.to || pathname.startsWith(`${item.to}/`);
+  const [aberto, setAberto] = useState(ativo);
+  useEffect(() => { if (ativo) setAberto(true); }, [ativo]);
+  const temSubitens = Boolean(item.subitens?.length);
+  return (
+    <SidebarMenuSubItem>
+      <div className="flex items-center">
+        <SidebarMenuSubButton asChild isActive={ativo} className="min-w-0 flex-1">
+          <Link to={item.to} onClick={() => { if (isMobile) setOpenMobile(false); }}><span>{item.titulo}</span></Link>
+        </SidebarMenuSubButton>
+        {temSubitens && <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" aria-label={`${aberto ? "Recolher" : "Expandir"} ${item.titulo}`} aria-expanded={aberto} onClick={() => setAberto((v) => !v)}>
+          <ChevronDown className={`h-4 w-4 transition-transform ${aberto ? "" : "-rotate-90"}`} />
+        </Button>}
+      </div>
+      {temSubitens && aberto && <SidebarMenuSub className="mr-0 ml-2 px-1">{item.subitens?.map((sub) => <Subitem key={sub.id} item={sub} />)}</SidebarMenuSub>}
+    </SidebarMenuSubItem>
+  );
+}
 
 function Item({ m }: { m: ItemMenu }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
-  const loc = useRouterState({ select: (r) => r.location });
-  const ativo = loc.pathname.startsWith(m.prefixo);
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const ativo = pathname.startsWith(m.prefixo);
   const [aberto, setAberto] = useState(ativo);
   useEffect(() => { if (ativo) setAberto(true); }, [ativo]);
   const subs = m.subitens ?? [];
-  const mes = (loc.search as { mes?: string }).mes;
-  const fechar = () => isMobile && setOpenMobile(false);
   const Icone = m.icone;
-
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild={!subs.length} isActive={ativo} tooltip={m.titulo} onClick={() => subs.length && setAberto((v) => !v)}>
-        {subs.length ? (
-          <>
-            <Icone className="h-4 w-4" />
-            <span>{m.titulo}</span>
-            <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${aberto ? "" : "-rotate-90"}`} />
-          </>
-        ) : (
-          <Link to={m.to as never} params={m.params as never} onClick={fechar}>
-            <Icone className="h-4 w-4" />
-            <span>{m.titulo}</span>
-          </Link>
-        )}
+      <SidebarMenuButton asChild={!subs.length} isActive={ativo} tooltip={m.titulo} aria-expanded={subs.length ? aberto : undefined} onClick={() => subs.length && setAberto((v) => !v)}>
+        {subs.length ? <>
+          <Icone className="h-4 w-4" /><span>{m.titulo}</span>
+          <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${aberto ? "" : "-rotate-90"}`} />
+        </> : <Link to={m.to} onClick={() => { if (isMobile) setOpenMobile(false); }}>
+          <Icone className="h-4 w-4" /><span>{m.titulo}</span>
+        </Link>}
       </SidebarMenuButton>
-      {subs.length > 0 && aberto && state !== "collapsed" && (
-        <SidebarMenuSub>
-          {subs.map((s) => {
-            const href = s.to.replace("$visao", s.params.visao);
-            return (
-              <SidebarMenuSubItem key={s.id}>
-                <SidebarMenuSubButton asChild isActive={loc.pathname === href || loc.pathname.startsWith(`${href}/`)}>
-                  <Link to={s.to} params={s.params} search={{ mes }} onClick={fechar}><span>{s.titulo}</span></Link>
-                </SidebarMenuSubButton>
-              </SidebarMenuSubItem>
-            );
-          })}
-        </SidebarMenuSub>
-      )}
+      {subs.length > 0 && aberto && state !== "collapsed" && <SidebarMenuSub>{subs.map((s) => <Subitem key={s.id} item={s} />)}</SidebarMenuSub>}
     </SidebarMenuItem>
   );
 }
@@ -71,13 +72,13 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border">
         <Link to="/" className="flex h-10 items-center gap-2 px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <span className="font-display text-xl font-bold lowercase text-sidebar-primary group-data-[collapsible=icon]:text-base">butiá</span>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden whitespace-nowrap">Ops &amp; Risks</span>
+          <span className="min-w-0 text-xs font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">Legal &amp; Compliance</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
-        <Area rotulo="Ops" itens={MENU_OPS} />
+        <Area rotulo="Legal" itens={MENU_LEGAL} />
         <SidebarSeparator />
-        <Area rotulo="Risks" itens={MENU_RISK} />
+        <Area rotulo="Compliance" itens={MENU_COMPLIANCE} />
       </SidebarContent>
     </Sidebar>
   );

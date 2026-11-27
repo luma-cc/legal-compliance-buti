@@ -1,11 +1,25 @@
-// Single source of the Ops URL prefix. Route files live in src/routes/ops/ — when changing
-// PREFIXO_OPS, rename that one folder to match (a test checks they agree).
-export const PREFIXO_OPS = "/ops" as const;
-export const ROTA_LAMINAS = `${PREFIXO_OPS}/laminas` as const;
-export const ROTA_VISAO = `${PREFIXO_OPS}/laminas/$visao` as const;
-export const ROTA_LAMINA = `${PREFIXO_OPS}/laminas/$visao/$slug` as const;
-export const VISAO_PADRAO = "butia";
+export const ROTAS_LEGAL = {
+  painel: "/legal/visao-geral/painel",
+  tarefas: "/legal/visao-geral/tarefas",
+  vencimentos: "/legal/visao-geral/vencimentos",
+  filaRevisao: "/legal/visao-geral/fila-de-revisao",
+  todos: "/legal/contratos/todos",
+  fornecedores: "/legal/contratos/fornecedores",
+  parcerias: "/legal/contratos/parcerias",
+  mfo: "/legal/contratos/mfo",
+  clientes: "/legal/contratos/mfo/clientes",
+  asset: "/legal/contratos/asset",
+  gente: "/legal/contratos/gente",
+  modelos: "/legal/contratos/modelos-e-padroes",
+  clausulas: "/legal/contratos/banco-de-clausulas",
+  familias: "/legal/wealth-planning/familias",
+  guia: "/legal/wealth-planning/guia-de-estudo",
+  contratosSociais: "/legal/societario/contratos-sociais",
+  agenda: "/legal/societario/agenda-societaria",
+  procuracoes: "/legal/societario/procuracoes",
+  organograma: "/legal/societario/organograma",
+  processos: "/legal/contencioso/processos",
+  rede: "/legal/ferramentas/rede-e-analise-ia",
+} as const;
 
-export const rotaVisao = (visao: string, mes?: string) => ({ to: ROTA_VISAO, params: { visao }, search: { mes } });
-export const rotaLamina = (visao: string, slug: string, mes?: string) => ({ to: ROTA_LAMINA, params: { visao, slug }, search: { mes } });
-export const ROTA_ATRIBUICAO = `${PREFIXO_OPS}/atribuicao-performance` as const;
+export type RotaLegal = (typeof ROTAS_LEGAL)[keyof typeof ROTAS_LEGAL];
