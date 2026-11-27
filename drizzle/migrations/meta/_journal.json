@@ -29,6 +29,13 @@
       "when": 1795794979088,
       "tag": "0003_contratos_sociais",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795797401280,
+      "tag": "0004_societario_import_agenda_procuracoes",
+      "breakpoints": true
     }
   ]
 }

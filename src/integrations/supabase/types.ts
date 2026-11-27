@@ -14,6 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      agenda_observacoes: {
+        Row: {
+          agenda_id: string
+          data: string | null
+          id: string
+          texto: string | null
+        }
+        Insert: {
+          agenda_id: string
+          data?: string | null
+          id?: string
+          texto?: string | null
+        }
+        Update: {
+          agenda_id?: string
+          data?: string | null
+          id?: string
+          texto?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_observacoes_agenda_id_fkey"
+            columns: ["agenda_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_societaria"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_societaria: {
+        Row: {
+          base: string | null
+          codigo: string | null
+          created_at: string
+          data: string | null
+          id: string
+          recorrencia: string | null
+          responsavel: string | null
+          sociedade_id: string | null
+          status: string | null
+          titulo: string | null
+        }
+        Insert: {
+          base?: string | null
+          codigo?: string | null
+          created_at?: string
+          data?: string | null
+          id?: string
+          recorrencia?: string | null
+          responsavel?: string | null
+          sociedade_id?: string | null
+          status?: string | null
+          titulo?: string | null
+        }
+        Update: {
+          base?: string | null
+          codigo?: string | null
+          created_at?: string
+          data?: string | null
+          id?: string
+          recorrencia?: string | null
+          responsavel?: string | null
+          sociedade_id?: string | null
+          status?: string | null
+          titulo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_societaria_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alertas_societarios: {
         Row: {
           created_at: string
@@ -49,11 +125,13 @@ export type Database = {
       atos_societarios: {
         Row: {
           arquivo_nome: string | null
+          arquivo_uri: string | null
           arquivo_url: string | null
           atos: string | null
           created_at: string
           data_efeitos: string | null
           data_registro: string | null
+          fonte: string | null
           id: string
           numero: number
           resumo: string | null
@@ -62,11 +140,13 @@ export type Database = {
         }
         Insert: {
           arquivo_nome?: string | null
+          arquivo_uri?: string | null
           arquivo_url?: string | null
           atos?: string | null
           created_at?: string
           data_efeitos?: string | null
           data_registro?: string | null
+          fonte?: string | null
           id?: string
           numero: number
           resumo?: string | null
@@ -75,11 +155,13 @@ export type Database = {
         }
         Update: {
           arquivo_nome?: string | null
+          arquivo_uri?: string | null
           arquivo_url?: string | null
           atos?: string | null
           created_at?: string
           data_efeitos?: string | null
           data_registro?: string | null
+          fonte?: string | null
           id?: string
           numero?: number
           resumo?: string | null
@@ -92,6 +174,95 @@ export type Database = {
             columns: ["sociedade_id"]
             isOneToOne: false
             referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      procuracoes: {
+        Row: {
+          codigo: string | null
+          created_at: string
+          direcao: string | null
+          emissao: string | null
+          id: string
+          instrumento: string | null
+          irrevogavel: boolean | null
+          limite: boolean | null
+          limite_texto: string | null
+          outorgado: string | null
+          outorgante: string | null
+          poderes: string | null
+          sigla_outorgante: string | null
+          status: string | null
+          substabelece: boolean | null
+          validade: string | null
+          validade_texto: string | null
+        }
+        Insert: {
+          codigo?: string | null
+          created_at?: string
+          direcao?: string | null
+          emissao?: string | null
+          id?: string
+          instrumento?: string | null
+          irrevogavel?: boolean | null
+          limite?: boolean | null
+          limite_texto?: string | null
+          outorgado?: string | null
+          outorgante?: string | null
+          poderes?: string | null
+          sigla_outorgante?: string | null
+          status?: string | null
+          substabelece?: boolean | null
+          validade?: string | null
+          validade_texto?: string | null
+        }
+        Update: {
+          codigo?: string | null
+          created_at?: string
+          direcao?: string | null
+          emissao?: string | null
+          id?: string
+          instrumento?: string | null
+          irrevogavel?: boolean | null
+          limite?: boolean | null
+          limite_texto?: string | null
+          outorgado?: string | null
+          outorgante?: string | null
+          poderes?: string | null
+          sigla_outorgante?: string | null
+          status?: string | null
+          substabelece?: boolean | null
+          validade?: string | null
+          validade_texto?: string | null
+        }
+        Relationships: []
+      }
+      procuracoes_observacoes: {
+        Row: {
+          data: string | null
+          id: string
+          procuracao_id: string
+          texto: string | null
+        }
+        Insert: {
+          data?: string | null
+          id?: string
+          procuracao_id: string
+          texto?: string | null
+        }
+        Update: {
+          data?: string | null
+          id?: string
+          procuracao_id?: string
+          texto?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "procuracoes_observacoes_procuracao_id_fkey"
+            columns: ["procuracao_id"]
+            isOneToOne: false
+            referencedRelation: "procuracoes"
             referencedColumns: ["id"]
           },
         ]
@@ -110,10 +281,13 @@ export type Database = {
           nome_fantasia: string | null
           objeto_social: string | null
           ordem: number
+          pasta_uri: string | null
+          pasta_url: string | null
           prazo: string | null
           sede: string | null
           sigla: string
           tipo_societario: string | null
+          vigente_texto: string | null
         }
         Insert: {
           administracao?: string | null
@@ -128,10 +302,13 @@ export type Database = {
           nome_fantasia?: string | null
           objeto_social?: string | null
           ordem?: number
+          pasta_uri?: string | null
+          pasta_url?: string | null
           prazo?: string | null
           sede?: string | null
           sigla: string
           tipo_societario?: string | null
+          vigente_texto?: string | null
         }
         Update: {
           administracao?: string | null
@@ -146,10 +323,13 @@ export type Database = {
           nome_fantasia?: string | null
           objeto_social?: string | null
           ordem?: number
+          pasta_uri?: string | null
+          pasta_url?: string | null
           prazo?: string | null
           sede?: string | null
           sigla?: string
           tipo_societario?: string | null
+          vigente_texto?: string | null
         }
         Relationships: []
       }
