@@ -9,231 +9,264 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as LegalContenciosoProcessosRouteImport } from './routes/legal/contencioso.processos'
-import { Route as LegalContratosAssetRouteImport } from './routes/legal/contratos.asset'
-import { Route as LegalContratosBancoDeClausulasRouteImport } from './routes/legal/contratos.banco-de-clausulas'
-import { Route as LegalContratosFornecedoresRouteImport } from './routes/legal/contratos.fornecedores'
-import { Route as LegalContratosGenteRouteImport } from './routes/legal/contratos.gente'
-import { Route as LegalContratosMfoRouteImport } from './routes/legal/contratos.mfo_'
-import { Route as LegalContratosModelosEPadroesRouteImport } from './routes/legal/contratos.modelos-e-padroes'
-import { Route as LegalContratosParceriasRouteImport } from './routes/legal/contratos.parcerias'
-import { Route as LegalContratosTodosRouteImport } from './routes/legal/contratos.todos'
-import { Route as LegalFerramentasRedeEAnaliseIaRouteImport } from './routes/legal/ferramentas.rede-e-analise-ia'
-import { Route as LegalSocietarioAgendaSocietariaRouteImport } from './routes/legal/societario.agenda-societaria'
-import { Route as LegalSocietarioContratosSociaisRouteImport } from './routes/legal/societario.contratos-sociais'
-import { Route as LegalSocietarioOrganogramaRouteImport } from './routes/legal/societario.organograma'
-import { Route as LegalSocietarioProcuracoesRouteImport } from './routes/legal/societario.procuracoes'
-import { Route as LegalVisaoGeralFilaDeRevisaoRouteImport } from './routes/legal/visao-geral.fila-de-revisao'
-import { Route as LegalVisaoGeralPainelRouteImport } from './routes/legal/visao-geral.painel'
-import { Route as LegalVisaoGeralTarefasRouteImport } from './routes/legal/visao-geral.tarefas'
-import { Route as LegalVisaoGeralVencimentosRouteImport } from './routes/legal/visao-geral.vencimentos'
-import { Route as LegalWealthPlanningFamiliasRouteImport } from './routes/legal/wealth-planning.familias'
-import { Route as LegalWealthPlanningGuiaDeEstudoRouteImport } from './routes/legal/wealth-planning.guia-de-estudo'
-import { Route as LegalContratosMfoClientesRouteImport } from './routes/legal/contratos.mfo.clientes'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedLegalContenciosoProcessosRouteImport } from './routes/_authenticated/legal/contencioso.processos'
+import { Route as AuthenticatedLegalContratosAssetRouteImport } from './routes/_authenticated/legal/contratos.asset'
+import { Route as AuthenticatedLegalContratosBancoDeClausulasRouteImport } from './routes/_authenticated/legal/contratos.banco-de-clausulas'
+import { Route as AuthenticatedLegalContratosFornecedoresRouteImport } from './routes/_authenticated/legal/contratos.fornecedores'
+import { Route as AuthenticatedLegalContratosGenteRouteImport } from './routes/_authenticated/legal/contratos.gente'
+import { Route as AuthenticatedLegalContratosMfoRouteImport } from './routes/_authenticated/legal/contratos.mfo_'
+import { Route as AuthenticatedLegalContratosModelosEPadroesRouteImport } from './routes/_authenticated/legal/contratos.modelos-e-padroes'
+import { Route as AuthenticatedLegalContratosParceriasRouteImport } from './routes/_authenticated/legal/contratos.parcerias'
+import { Route as AuthenticatedLegalContratosTodosRouteImport } from './routes/_authenticated/legal/contratos.todos'
+import { Route as AuthenticatedLegalFerramentasRedeEAnaliseIaRouteImport } from './routes/_authenticated/legal/ferramentas.rede-e-analise-ia'
+import { Route as AuthenticatedLegalSocietarioAgendaSocietariaRouteImport } from './routes/_authenticated/legal/societario.agenda-societaria'
+import { Route as AuthenticatedLegalSocietarioContratosSociaisRouteImport } from './routes/_authenticated/legal/societario.contratos-sociais'
+import { Route as AuthenticatedLegalSocietarioOrganogramaRouteImport } from './routes/_authenticated/legal/societario.organograma'
+import { Route as AuthenticatedLegalSocietarioProcuracoesRouteImport } from './routes/_authenticated/legal/societario.procuracoes'
+import { Route as AuthenticatedLegalVisaoGeralFilaDeRevisaoRouteImport } from './routes/_authenticated/legal/visao-geral.fila-de-revisao'
+import { Route as AuthenticatedLegalVisaoGeralPainelRouteImport } from './routes/_authenticated/legal/visao-geral.painel'
+import { Route as AuthenticatedLegalVisaoGeralTarefasRouteImport } from './routes/_authenticated/legal/visao-geral.tarefas'
+import { Route as AuthenticatedLegalVisaoGeralVencimentosRouteImport } from './routes/_authenticated/legal/visao-geral.vencimentos'
+import { Route as AuthenticatedLegalWealthPlanningFamiliasRouteImport } from './routes/_authenticated/legal/wealth-planning.familias'
+import { Route as AuthenticatedLegalWealthPlanningGuiaDeEstudoRouteImport } from './routes/_authenticated/legal/wealth-planning.guia-de-estudo'
+import { Route as AuthenticatedLegalContratosMfoClientesRouteImport } from './routes/_authenticated/legal/contratos.mfo.clientes'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const LegalContenciosoProcessosRoute =
-  LegalContenciosoProcessosRouteImport.update({
+const AuthenticatedLegalContenciosoProcessosRoute =
+  AuthenticatedLegalContenciosoProcessosRouteImport.update({
     id: '/legal/contencioso/processos',
     path: '/legal/contencioso/processos',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalContratosAssetRoute = LegalContratosAssetRouteImport.update({
-  id: '/legal/contratos/asset',
-  path: '/legal/contratos/asset',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalContratosBancoDeClausulasRoute =
-  LegalContratosBancoDeClausulasRouteImport.update({
+const AuthenticatedLegalContratosAssetRoute =
+  AuthenticatedLegalContratosAssetRouteImport.update({
+    id: '/legal/contratos/asset',
+    path: '/legal/contratos/asset',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalContratosBancoDeClausulasRoute =
+  AuthenticatedLegalContratosBancoDeClausulasRouteImport.update({
     id: '/legal/contratos/banco-de-clausulas',
     path: '/legal/contratos/banco-de-clausulas',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalContratosFornecedoresRoute =
-  LegalContratosFornecedoresRouteImport.update({
+const AuthenticatedLegalContratosFornecedoresRoute =
+  AuthenticatedLegalContratosFornecedoresRouteImport.update({
     id: '/legal/contratos/fornecedores',
     path: '/legal/contratos/fornecedores',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalContratosGenteRoute = LegalContratosGenteRouteImport.update({
-  id: '/legal/contratos/gente',
-  path: '/legal/contratos/gente',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalContratosMfoRoute = LegalContratosMfoRouteImport.update({
-  id: '/legal/contratos/mfo_',
-  path: '/legal/contratos/mfo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalContratosModelosEPadroesRoute =
-  LegalContratosModelosEPadroesRouteImport.update({
+const AuthenticatedLegalContratosGenteRoute =
+  AuthenticatedLegalContratosGenteRouteImport.update({
+    id: '/legal/contratos/gente',
+    path: '/legal/contratos/gente',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalContratosMfoRoute =
+  AuthenticatedLegalContratosMfoRouteImport.update({
+    id: '/legal/contratos/mfo_',
+    path: '/legal/contratos/mfo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalContratosModelosEPadroesRoute =
+  AuthenticatedLegalContratosModelosEPadroesRouteImport.update({
     id: '/legal/contratos/modelos-e-padroes',
     path: '/legal/contratos/modelos-e-padroes',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalContratosParceriasRoute = LegalContratosParceriasRouteImport.update({
-  id: '/legal/contratos/parcerias',
-  path: '/legal/contratos/parcerias',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalContratosTodosRoute = LegalContratosTodosRouteImport.update({
-  id: '/legal/contratos/todos',
-  path: '/legal/contratos/todos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalFerramentasRedeEAnaliseIaRoute =
-  LegalFerramentasRedeEAnaliseIaRouteImport.update({
+const AuthenticatedLegalContratosParceriasRoute =
+  AuthenticatedLegalContratosParceriasRouteImport.update({
+    id: '/legal/contratos/parcerias',
+    path: '/legal/contratos/parcerias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalContratosTodosRoute =
+  AuthenticatedLegalContratosTodosRouteImport.update({
+    id: '/legal/contratos/todos',
+    path: '/legal/contratos/todos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalFerramentasRedeEAnaliseIaRoute =
+  AuthenticatedLegalFerramentasRedeEAnaliseIaRouteImport.update({
     id: '/legal/ferramentas/rede-e-analise-ia',
     path: '/legal/ferramentas/rede-e-analise-ia',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalSocietarioAgendaSocietariaRoute =
-  LegalSocietarioAgendaSocietariaRouteImport.update({
+const AuthenticatedLegalSocietarioAgendaSocietariaRoute =
+  AuthenticatedLegalSocietarioAgendaSocietariaRouteImport.update({
     id: '/legal/societario/agenda-societaria',
     path: '/legal/societario/agenda-societaria',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalSocietarioContratosSociaisRoute =
-  LegalSocietarioContratosSociaisRouteImport.update({
+const AuthenticatedLegalSocietarioContratosSociaisRoute =
+  AuthenticatedLegalSocietarioContratosSociaisRouteImport.update({
     id: '/legal/societario/contratos-sociais',
     path: '/legal/societario/contratos-sociais',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalSocietarioOrganogramaRoute =
-  LegalSocietarioOrganogramaRouteImport.update({
+const AuthenticatedLegalSocietarioOrganogramaRoute =
+  AuthenticatedLegalSocietarioOrganogramaRouteImport.update({
     id: '/legal/societario/organograma',
     path: '/legal/societario/organograma',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalSocietarioProcuracoesRoute =
-  LegalSocietarioProcuracoesRouteImport.update({
+const AuthenticatedLegalSocietarioProcuracoesRoute =
+  AuthenticatedLegalSocietarioProcuracoesRouteImport.update({
     id: '/legal/societario/procuracoes',
     path: '/legal/societario/procuracoes',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalVisaoGeralFilaDeRevisaoRoute =
-  LegalVisaoGeralFilaDeRevisaoRouteImport.update({
+const AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute =
+  AuthenticatedLegalVisaoGeralFilaDeRevisaoRouteImport.update({
     id: '/legal/visao-geral/fila-de-revisao',
     path: '/legal/visao-geral/fila-de-revisao',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalVisaoGeralPainelRoute = LegalVisaoGeralPainelRouteImport.update({
-  id: '/legal/visao-geral/painel',
-  path: '/legal/visao-geral/painel',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalVisaoGeralTarefasRoute = LegalVisaoGeralTarefasRouteImport.update({
-  id: '/legal/visao-geral/tarefas',
-  path: '/legal/visao-geral/tarefas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegalVisaoGeralVencimentosRoute =
-  LegalVisaoGeralVencimentosRouteImport.update({
+const AuthenticatedLegalVisaoGeralPainelRoute =
+  AuthenticatedLegalVisaoGeralPainelRouteImport.update({
+    id: '/legal/visao-geral/painel',
+    path: '/legal/visao-geral/painel',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalVisaoGeralTarefasRoute =
+  AuthenticatedLegalVisaoGeralTarefasRouteImport.update({
+    id: '/legal/visao-geral/tarefas',
+    path: '/legal/visao-geral/tarefas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalVisaoGeralVencimentosRoute =
+  AuthenticatedLegalVisaoGeralVencimentosRouteImport.update({
     id: '/legal/visao-geral/vencimentos',
     path: '/legal/visao-geral/vencimentos',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalWealthPlanningFamiliasRoute =
-  LegalWealthPlanningFamiliasRouteImport.update({
+const AuthenticatedLegalWealthPlanningFamiliasRoute =
+  AuthenticatedLegalWealthPlanningFamiliasRouteImport.update({
     id: '/legal/wealth-planning/familias',
     path: '/legal/wealth-planning/familias',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalWealthPlanningGuiaDeEstudoRoute =
-  LegalWealthPlanningGuiaDeEstudoRouteImport.update({
+const AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute =
+  AuthenticatedLegalWealthPlanningGuiaDeEstudoRouteImport.update({
     id: '/legal/wealth-planning/guia-de-estudo',
     path: '/legal/wealth-planning/guia-de-estudo',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LegalContratosMfoClientesRoute =
-  LegalContratosMfoClientesRouteImport.update({
+const AuthenticatedLegalContratosMfoClientesRoute =
+  AuthenticatedLegalContratosMfoClientesRouteImport.update({
     id: '/legal/contratos/mfo/clientes',
     path: '/legal/contratos/mfo/clientes',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/legal/contencioso/processos': typeof LegalContenciosoProcessosRoute
-  '/legal/contratos/asset': typeof LegalContratosAssetRoute
-  '/legal/contratos/banco-de-clausulas': typeof LegalContratosBancoDeClausulasRoute
-  '/legal/contratos/fornecedores': typeof LegalContratosFornecedoresRoute
-  '/legal/contratos/gente': typeof LegalContratosGenteRoute
-  '/legal/contratos/mfo': typeof LegalContratosMfoRoute
-  '/legal/contratos/modelos-e-padroes': typeof LegalContratosModelosEPadroesRoute
-  '/legal/contratos/parcerias': typeof LegalContratosParceriasRoute
-  '/legal/contratos/todos': typeof LegalContratosTodosRoute
-  '/legal/ferramentas/rede-e-analise-ia': typeof LegalFerramentasRedeEAnaliseIaRoute
-  '/legal/societario/agenda-societaria': typeof LegalSocietarioAgendaSocietariaRoute
-  '/legal/societario/contratos-sociais': typeof LegalSocietarioContratosSociaisRoute
-  '/legal/societario/organograma': typeof LegalSocietarioOrganogramaRoute
-  '/legal/societario/procuracoes': typeof LegalSocietarioProcuracoesRoute
-  '/legal/visao-geral/fila-de-revisao': typeof LegalVisaoGeralFilaDeRevisaoRoute
-  '/legal/visao-geral/painel': typeof LegalVisaoGeralPainelRoute
-  '/legal/visao-geral/tarefas': typeof LegalVisaoGeralTarefasRoute
-  '/legal/visao-geral/vencimentos': typeof LegalVisaoGeralVencimentosRoute
-  '/legal/wealth-planning/familias': typeof LegalWealthPlanningFamiliasRoute
-  '/legal/wealth-planning/guia-de-estudo': typeof LegalWealthPlanningGuiaDeEstudoRoute
-  '/legal/contratos/mfo/clientes': typeof LegalContratosMfoClientesRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
+  '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
+  '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
+  '/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
+  '/legal/contratos/mfo': typeof AuthenticatedLegalContratosMfoRoute
+  '/legal/contratos/modelos-e-padroes': typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  '/legal/contratos/parcerias': typeof AuthenticatedLegalContratosParceriasRoute
+  '/legal/contratos/todos': typeof AuthenticatedLegalContratosTodosRoute
+  '/legal/ferramentas/rede-e-analise-ia': typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
+  '/legal/societario/agenda-societaria': typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
+  '/legal/societario/contratos-sociais': typeof AuthenticatedLegalSocietarioContratosSociaisRoute
+  '/legal/societario/organograma': typeof AuthenticatedLegalSocietarioOrganogramaRoute
+  '/legal/societario/procuracoes': typeof AuthenticatedLegalSocietarioProcuracoesRoute
+  '/legal/visao-geral/fila-de-revisao': typeof AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute
+  '/legal/visao-geral/painel': typeof AuthenticatedLegalVisaoGeralPainelRoute
+  '/legal/visao-geral/tarefas': typeof AuthenticatedLegalVisaoGeralTarefasRoute
+  '/legal/visao-geral/vencimentos': typeof AuthenticatedLegalVisaoGeralVencimentosRoute
+  '/legal/wealth-planning/familias': typeof AuthenticatedLegalWealthPlanningFamiliasRoute
+  '/legal/wealth-planning/guia-de-estudo': typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
+  '/legal/contratos/mfo/clientes': typeof AuthenticatedLegalContratosMfoClientesRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/legal/contencioso/processos': typeof LegalContenciosoProcessosRoute
-  '/legal/contratos/asset': typeof LegalContratosAssetRoute
-  '/legal/contratos/banco-de-clausulas': typeof LegalContratosBancoDeClausulasRoute
-  '/legal/contratos/fornecedores': typeof LegalContratosFornecedoresRoute
-  '/legal/contratos/gente': typeof LegalContratosGenteRoute
-  '/legal/contratos/mfo': typeof LegalContratosMfoRoute
-  '/legal/contratos/modelos-e-padroes': typeof LegalContratosModelosEPadroesRoute
-  '/legal/contratos/parcerias': typeof LegalContratosParceriasRoute
-  '/legal/contratos/todos': typeof LegalContratosTodosRoute
-  '/legal/ferramentas/rede-e-analise-ia': typeof LegalFerramentasRedeEAnaliseIaRoute
-  '/legal/societario/agenda-societaria': typeof LegalSocietarioAgendaSocietariaRoute
-  '/legal/societario/contratos-sociais': typeof LegalSocietarioContratosSociaisRoute
-  '/legal/societario/organograma': typeof LegalSocietarioOrganogramaRoute
-  '/legal/societario/procuracoes': typeof LegalSocietarioProcuracoesRoute
-  '/legal/visao-geral/fila-de-revisao': typeof LegalVisaoGeralFilaDeRevisaoRoute
-  '/legal/visao-geral/painel': typeof LegalVisaoGeralPainelRoute
-  '/legal/visao-geral/tarefas': typeof LegalVisaoGeralTarefasRoute
-  '/legal/visao-geral/vencimentos': typeof LegalVisaoGeralVencimentosRoute
-  '/legal/wealth-planning/familias': typeof LegalWealthPlanningFamiliasRoute
-  '/legal/wealth-planning/guia-de-estudo': typeof LegalWealthPlanningGuiaDeEstudoRoute
-  '/legal/contratos/mfo/clientes': typeof LegalContratosMfoClientesRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
+  '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
+  '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
+  '/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
+  '/legal/contratos/mfo': typeof AuthenticatedLegalContratosMfoRoute
+  '/legal/contratos/modelos-e-padroes': typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  '/legal/contratos/parcerias': typeof AuthenticatedLegalContratosParceriasRoute
+  '/legal/contratos/todos': typeof AuthenticatedLegalContratosTodosRoute
+  '/legal/ferramentas/rede-e-analise-ia': typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
+  '/legal/societario/agenda-societaria': typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
+  '/legal/societario/contratos-sociais': typeof AuthenticatedLegalSocietarioContratosSociaisRoute
+  '/legal/societario/organograma': typeof AuthenticatedLegalSocietarioOrganogramaRoute
+  '/legal/societario/procuracoes': typeof AuthenticatedLegalSocietarioProcuracoesRoute
+  '/legal/visao-geral/fila-de-revisao': typeof AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute
+  '/legal/visao-geral/painel': typeof AuthenticatedLegalVisaoGeralPainelRoute
+  '/legal/visao-geral/tarefas': typeof AuthenticatedLegalVisaoGeralTarefasRoute
+  '/legal/visao-geral/vencimentos': typeof AuthenticatedLegalVisaoGeralVencimentosRoute
+  '/legal/wealth-planning/familias': typeof AuthenticatedLegalWealthPlanningFamiliasRoute
+  '/legal/wealth-planning/guia-de-estudo': typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
+  '/legal/contratos/mfo/clientes': typeof AuthenticatedLegalContratosMfoClientesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/legal/contencioso/processos': typeof LegalContenciosoProcessosRoute
-  '/legal/contratos/asset': typeof LegalContratosAssetRoute
-  '/legal/contratos/banco-de-clausulas': typeof LegalContratosBancoDeClausulasRoute
-  '/legal/contratos/fornecedores': typeof LegalContratosFornecedoresRoute
-  '/legal/contratos/gente': typeof LegalContratosGenteRoute
-  '/legal/contratos/mfo_': typeof LegalContratosMfoRoute
-  '/legal/contratos/modelos-e-padroes': typeof LegalContratosModelosEPadroesRoute
-  '/legal/contratos/parcerias': typeof LegalContratosParceriasRoute
-  '/legal/contratos/todos': typeof LegalContratosTodosRoute
-  '/legal/ferramentas/rede-e-analise-ia': typeof LegalFerramentasRedeEAnaliseIaRoute
-  '/legal/societario/agenda-societaria': typeof LegalSocietarioAgendaSocietariaRoute
-  '/legal/societario/contratos-sociais': typeof LegalSocietarioContratosSociaisRoute
-  '/legal/societario/organograma': typeof LegalSocietarioOrganogramaRoute
-  '/legal/societario/procuracoes': typeof LegalSocietarioProcuracoesRoute
-  '/legal/visao-geral/fila-de-revisao': typeof LegalVisaoGeralFilaDeRevisaoRoute
-  '/legal/visao-geral/painel': typeof LegalVisaoGeralPainelRoute
-  '/legal/visao-geral/tarefas': typeof LegalVisaoGeralTarefasRoute
-  '/legal/visao-geral/vencimentos': typeof LegalVisaoGeralVencimentosRoute
-  '/legal/wealth-planning/familias': typeof LegalWealthPlanningFamiliasRoute
-  '/legal/wealth-planning/guia-de-estudo': typeof LegalWealthPlanningGuiaDeEstudoRoute
-  '/legal/contratos/mfo/clientes': typeof LegalContratosMfoClientesRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
+  '/_authenticated/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
+  '/_authenticated/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/_authenticated/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
+  '/_authenticated/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
+  '/_authenticated/legal/contratos/mfo_': typeof AuthenticatedLegalContratosMfoRoute
+  '/_authenticated/legal/contratos/modelos-e-padroes': typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  '/_authenticated/legal/contratos/parcerias': typeof AuthenticatedLegalContratosParceriasRoute
+  '/_authenticated/legal/contratos/todos': typeof AuthenticatedLegalContratosTodosRoute
+  '/_authenticated/legal/ferramentas/rede-e-analise-ia': typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
+  '/_authenticated/legal/societario/agenda-societaria': typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
+  '/_authenticated/legal/societario/contratos-sociais': typeof AuthenticatedLegalSocietarioContratosSociaisRoute
+  '/_authenticated/legal/societario/organograma': typeof AuthenticatedLegalSocietarioOrganogramaRoute
+  '/_authenticated/legal/societario/procuracoes': typeof AuthenticatedLegalSocietarioProcuracoesRoute
+  '/_authenticated/legal/visao-geral/fila-de-revisao': typeof AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute
+  '/_authenticated/legal/visao-geral/painel': typeof AuthenticatedLegalVisaoGeralPainelRoute
+  '/_authenticated/legal/visao-geral/tarefas': typeof AuthenticatedLegalVisaoGeralTarefasRoute
+  '/_authenticated/legal/visao-geral/vencimentos': typeof AuthenticatedLegalVisaoGeralVencimentosRoute
+  '/_authenticated/legal/wealth-planning/familias': typeof AuthenticatedLegalWealthPlanningFamiliasRoute
+  '/_authenticated/legal/wealth-planning/guia-de-estudo': typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
+  '/_authenticated/legal/contratos/mfo/clientes': typeof AuthenticatedLegalContratosMfoClientesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
@@ -257,6 +290,8 @@ export interface FileRouteTypes {
     | '/legal/contratos/mfo/clientes'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/auth'
+    | '/reset-password'
     | '/'
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
@@ -281,237 +316,293 @@ export interface FileRouteTypes {
     | '/legal/contratos/mfo/clientes'
   id:
     | '__root__'
-    | '/'
-    | '/legal/contencioso/processos'
-    | '/legal/contratos/asset'
-    | '/legal/contratos/banco-de-clausulas'
-    | '/legal/contratos/fornecedores'
-    | '/legal/contratos/gente'
-    | '/legal/contratos/mfo_'
-    | '/legal/contratos/modelos-e-padroes'
-    | '/legal/contratos/parcerias'
-    | '/legal/contratos/todos'
-    | '/legal/ferramentas/rede-e-analise-ia'
-    | '/legal/societario/agenda-societaria'
-    | '/legal/societario/contratos-sociais'
-    | '/legal/societario/organograma'
-    | '/legal/societario/procuracoes'
-    | '/legal/visao-geral/fila-de-revisao'
-    | '/legal/visao-geral/painel'
-    | '/legal/visao-geral/tarefas'
-    | '/legal/visao-geral/vencimentos'
-    | '/legal/wealth-planning/familias'
-    | '/legal/wealth-planning/guia-de-estudo'
-    | '/legal/contratos/mfo/clientes'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/'
+    | '/_authenticated/legal/contencioso/processos'
+    | '/_authenticated/legal/contratos/asset'
+    | '/_authenticated/legal/contratos/banco-de-clausulas'
+    | '/_authenticated/legal/contratos/fornecedores'
+    | '/_authenticated/legal/contratos/gente'
+    | '/_authenticated/legal/contratos/mfo_'
+    | '/_authenticated/legal/contratos/modelos-e-padroes'
+    | '/_authenticated/legal/contratos/parcerias'
+    | '/_authenticated/legal/contratos/todos'
+    | '/_authenticated/legal/ferramentas/rede-e-analise-ia'
+    | '/_authenticated/legal/societario/agenda-societaria'
+    | '/_authenticated/legal/societario/contratos-sociais'
+    | '/_authenticated/legal/societario/organograma'
+    | '/_authenticated/legal/societario/procuracoes'
+    | '/_authenticated/legal/visao-geral/fila-de-revisao'
+    | '/_authenticated/legal/visao-geral/painel'
+    | '/_authenticated/legal/visao-geral/tarefas'
+    | '/_authenticated/legal/visao-geral/vencimentos'
+    | '/_authenticated/legal/wealth-planning/familias'
+    | '/_authenticated/legal/wealth-planning/guia-de-estudo'
+    | '/_authenticated/legal/contratos/mfo/clientes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  LegalContenciosoProcessosRoute: typeof LegalContenciosoProcessosRoute
-  LegalContratosAssetRoute: typeof LegalContratosAssetRoute
-  LegalContratosBancoDeClausulasRoute: typeof LegalContratosBancoDeClausulasRoute
-  LegalContratosFornecedoresRoute: typeof LegalContratosFornecedoresRoute
-  LegalContratosGenteRoute: typeof LegalContratosGenteRoute
-  LegalContratosMfoRoute: typeof LegalContratosMfoRoute
-  LegalContratosModelosEPadroesRoute: typeof LegalContratosModelosEPadroesRoute
-  LegalContratosParceriasRoute: typeof LegalContratosParceriasRoute
-  LegalContratosTodosRoute: typeof LegalContratosTodosRoute
-  LegalFerramentasRedeEAnaliseIaRoute: typeof LegalFerramentasRedeEAnaliseIaRoute
-  LegalSocietarioAgendaSocietariaRoute: typeof LegalSocietarioAgendaSocietariaRoute
-  LegalSocietarioContratosSociaisRoute: typeof LegalSocietarioContratosSociaisRoute
-  LegalSocietarioOrganogramaRoute: typeof LegalSocietarioOrganogramaRoute
-  LegalSocietarioProcuracoesRoute: typeof LegalSocietarioProcuracoesRoute
-  LegalVisaoGeralFilaDeRevisaoRoute: typeof LegalVisaoGeralFilaDeRevisaoRoute
-  LegalVisaoGeralPainelRoute: typeof LegalVisaoGeralPainelRoute
-  LegalVisaoGeralTarefasRoute: typeof LegalVisaoGeralTarefasRoute
-  LegalVisaoGeralVencimentosRoute: typeof LegalVisaoGeralVencimentosRoute
-  LegalWealthPlanningFamiliasRoute: typeof LegalWealthPlanningFamiliasRoute
-  LegalWealthPlanningGuiaDeEstudoRoute: typeof LegalWealthPlanningGuiaDeEstudoRoute
-  LegalContratosMfoClientesRoute: typeof LegalContratosMfoClientesRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contencioso/processos': {
-      id: '/legal/contencioso/processos'
+    '/_authenticated/legal/contencioso/processos': {
+      id: '/_authenticated/legal/contencioso/processos'
       path: '/legal/contencioso/processos'
       fullPath: '/legal/contencioso/processos'
-      preLoaderRoute: typeof LegalContenciosoProcessosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContenciosoProcessosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/asset': {
-      id: '/legal/contratos/asset'
+    '/_authenticated/legal/contratos/asset': {
+      id: '/_authenticated/legal/contratos/asset'
       path: '/legal/contratos/asset'
       fullPath: '/legal/contratos/asset'
-      preLoaderRoute: typeof LegalContratosAssetRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosAssetRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/banco-de-clausulas': {
-      id: '/legal/contratos/banco-de-clausulas'
+    '/_authenticated/legal/contratos/banco-de-clausulas': {
+      id: '/_authenticated/legal/contratos/banco-de-clausulas'
       path: '/legal/contratos/banco-de-clausulas'
       fullPath: '/legal/contratos/banco-de-clausulas'
-      preLoaderRoute: typeof LegalContratosBancoDeClausulasRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/fornecedores': {
-      id: '/legal/contratos/fornecedores'
+    '/_authenticated/legal/contratos/fornecedores': {
+      id: '/_authenticated/legal/contratos/fornecedores'
       path: '/legal/contratos/fornecedores'
       fullPath: '/legal/contratos/fornecedores'
-      preLoaderRoute: typeof LegalContratosFornecedoresRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosFornecedoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/gente': {
-      id: '/legal/contratos/gente'
+    '/_authenticated/legal/contratos/gente': {
+      id: '/_authenticated/legal/contratos/gente'
       path: '/legal/contratos/gente'
       fullPath: '/legal/contratos/gente'
-      preLoaderRoute: typeof LegalContratosGenteRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosGenteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/mfo_': {
-      id: '/legal/contratos/mfo_'
+    '/_authenticated/legal/contratos/mfo_': {
+      id: '/_authenticated/legal/contratos/mfo_'
       path: '/legal/contratos/mfo'
       fullPath: '/legal/contratos/mfo'
-      preLoaderRoute: typeof LegalContratosMfoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosMfoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/modelos-e-padroes': {
-      id: '/legal/contratos/modelos-e-padroes'
+    '/_authenticated/legal/contratos/modelos-e-padroes': {
+      id: '/_authenticated/legal/contratos/modelos-e-padroes'
       path: '/legal/contratos/modelos-e-padroes'
       fullPath: '/legal/contratos/modelos-e-padroes'
-      preLoaderRoute: typeof LegalContratosModelosEPadroesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosModelosEPadroesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/parcerias': {
-      id: '/legal/contratos/parcerias'
+    '/_authenticated/legal/contratos/parcerias': {
+      id: '/_authenticated/legal/contratos/parcerias'
       path: '/legal/contratos/parcerias'
       fullPath: '/legal/contratos/parcerias'
-      preLoaderRoute: typeof LegalContratosParceriasRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosParceriasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/todos': {
-      id: '/legal/contratos/todos'
+    '/_authenticated/legal/contratos/todos': {
+      id: '/_authenticated/legal/contratos/todos'
       path: '/legal/contratos/todos'
       fullPath: '/legal/contratos/todos'
-      preLoaderRoute: typeof LegalContratosTodosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosTodosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/ferramentas/rede-e-analise-ia': {
-      id: '/legal/ferramentas/rede-e-analise-ia'
+    '/_authenticated/legal/ferramentas/rede-e-analise-ia': {
+      id: '/_authenticated/legal/ferramentas/rede-e-analise-ia'
       path: '/legal/ferramentas/rede-e-analise-ia'
       fullPath: '/legal/ferramentas/rede-e-analise-ia'
-      preLoaderRoute: typeof LegalFerramentasRedeEAnaliseIaRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/societario/agenda-societaria': {
-      id: '/legal/societario/agenda-societaria'
+    '/_authenticated/legal/societario/agenda-societaria': {
+      id: '/_authenticated/legal/societario/agenda-societaria'
       path: '/legal/societario/agenda-societaria'
       fullPath: '/legal/societario/agenda-societaria'
-      preLoaderRoute: typeof LegalSocietarioAgendaSocietariaRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalSocietarioAgendaSocietariaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/societario/contratos-sociais': {
-      id: '/legal/societario/contratos-sociais'
+    '/_authenticated/legal/societario/contratos-sociais': {
+      id: '/_authenticated/legal/societario/contratos-sociais'
       path: '/legal/societario/contratos-sociais'
       fullPath: '/legal/societario/contratos-sociais'
-      preLoaderRoute: typeof LegalSocietarioContratosSociaisRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalSocietarioContratosSociaisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/societario/organograma': {
-      id: '/legal/societario/organograma'
+    '/_authenticated/legal/societario/organograma': {
+      id: '/_authenticated/legal/societario/organograma'
       path: '/legal/societario/organograma'
       fullPath: '/legal/societario/organograma'
-      preLoaderRoute: typeof LegalSocietarioOrganogramaRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalSocietarioOrganogramaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/societario/procuracoes': {
-      id: '/legal/societario/procuracoes'
+    '/_authenticated/legal/societario/procuracoes': {
+      id: '/_authenticated/legal/societario/procuracoes'
       path: '/legal/societario/procuracoes'
       fullPath: '/legal/societario/procuracoes'
-      preLoaderRoute: typeof LegalSocietarioProcuracoesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalSocietarioProcuracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/visao-geral/fila-de-revisao': {
-      id: '/legal/visao-geral/fila-de-revisao'
+    '/_authenticated/legal/visao-geral/fila-de-revisao': {
+      id: '/_authenticated/legal/visao-geral/fila-de-revisao'
       path: '/legal/visao-geral/fila-de-revisao'
       fullPath: '/legal/visao-geral/fila-de-revisao'
-      preLoaderRoute: typeof LegalVisaoGeralFilaDeRevisaoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalVisaoGeralFilaDeRevisaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/visao-geral/painel': {
-      id: '/legal/visao-geral/painel'
+    '/_authenticated/legal/visao-geral/painel': {
+      id: '/_authenticated/legal/visao-geral/painel'
       path: '/legal/visao-geral/painel'
       fullPath: '/legal/visao-geral/painel'
-      preLoaderRoute: typeof LegalVisaoGeralPainelRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalVisaoGeralPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/visao-geral/tarefas': {
-      id: '/legal/visao-geral/tarefas'
+    '/_authenticated/legal/visao-geral/tarefas': {
+      id: '/_authenticated/legal/visao-geral/tarefas'
       path: '/legal/visao-geral/tarefas'
       fullPath: '/legal/visao-geral/tarefas'
-      preLoaderRoute: typeof LegalVisaoGeralTarefasRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalVisaoGeralTarefasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/visao-geral/vencimentos': {
-      id: '/legal/visao-geral/vencimentos'
+    '/_authenticated/legal/visao-geral/vencimentos': {
+      id: '/_authenticated/legal/visao-geral/vencimentos'
       path: '/legal/visao-geral/vencimentos'
       fullPath: '/legal/visao-geral/vencimentos'
-      preLoaderRoute: typeof LegalVisaoGeralVencimentosRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalVisaoGeralVencimentosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/wealth-planning/familias': {
-      id: '/legal/wealth-planning/familias'
+    '/_authenticated/legal/wealth-planning/familias': {
+      id: '/_authenticated/legal/wealth-planning/familias'
       path: '/legal/wealth-planning/familias'
       fullPath: '/legal/wealth-planning/familias'
-      preLoaderRoute: typeof LegalWealthPlanningFamiliasRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalWealthPlanningFamiliasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/wealth-planning/guia-de-estudo': {
-      id: '/legal/wealth-planning/guia-de-estudo'
+    '/_authenticated/legal/wealth-planning/guia-de-estudo': {
+      id: '/_authenticated/legal/wealth-planning/guia-de-estudo'
       path: '/legal/wealth-planning/guia-de-estudo'
       fullPath: '/legal/wealth-planning/guia-de-estudo'
-      preLoaderRoute: typeof LegalWealthPlanningGuiaDeEstudoRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/legal/contratos/mfo/clientes': {
-      id: '/legal/contratos/mfo/clientes'
+    '/_authenticated/legal/contratos/mfo/clientes': {
+      id: '/_authenticated/legal/contratos/mfo/clientes'
       path: '/legal/contratos/mfo/clientes'
       fullPath: '/legal/contratos/mfo/clientes'
-      preLoaderRoute: typeof LegalContratosMfoClientesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedLegalContratosMfoClientesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedLegalContenciosoProcessosRoute: typeof AuthenticatedLegalContenciosoProcessosRoute
+  AuthenticatedLegalContratosAssetRoute: typeof AuthenticatedLegalContratosAssetRoute
+  AuthenticatedLegalContratosBancoDeClausulasRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  AuthenticatedLegalContratosFornecedoresRoute: typeof AuthenticatedLegalContratosFornecedoresRoute
+  AuthenticatedLegalContratosGenteRoute: typeof AuthenticatedLegalContratosGenteRoute
+  AuthenticatedLegalContratosMfoRoute: typeof AuthenticatedLegalContratosMfoRoute
+  AuthenticatedLegalContratosModelosEPadroesRoute: typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  AuthenticatedLegalContratosParceriasRoute: typeof AuthenticatedLegalContratosParceriasRoute
+  AuthenticatedLegalContratosTodosRoute: typeof AuthenticatedLegalContratosTodosRoute
+  AuthenticatedLegalFerramentasRedeEAnaliseIaRoute: typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
+  AuthenticatedLegalSocietarioAgendaSocietariaRoute: typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
+  AuthenticatedLegalSocietarioContratosSociaisRoute: typeof AuthenticatedLegalSocietarioContratosSociaisRoute
+  AuthenticatedLegalSocietarioOrganogramaRoute: typeof AuthenticatedLegalSocietarioOrganogramaRoute
+  AuthenticatedLegalSocietarioProcuracoesRoute: typeof AuthenticatedLegalSocietarioProcuracoesRoute
+  AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute: typeof AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute
+  AuthenticatedLegalVisaoGeralPainelRoute: typeof AuthenticatedLegalVisaoGeralPainelRoute
+  AuthenticatedLegalVisaoGeralTarefasRoute: typeof AuthenticatedLegalVisaoGeralTarefasRoute
+  AuthenticatedLegalVisaoGeralVencimentosRoute: typeof AuthenticatedLegalVisaoGeralVencimentosRoute
+  AuthenticatedLegalWealthPlanningFamiliasRoute: typeof AuthenticatedLegalWealthPlanningFamiliasRoute
+  AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute: typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
+  AuthenticatedLegalContratosMfoClientesRoute: typeof AuthenticatedLegalContratosMfoClientesRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedLegalContenciosoProcessosRoute:
+    AuthenticatedLegalContenciosoProcessosRoute,
+  AuthenticatedLegalContratosAssetRoute: AuthenticatedLegalContratosAssetRoute,
+  AuthenticatedLegalContratosBancoDeClausulasRoute:
+    AuthenticatedLegalContratosBancoDeClausulasRoute,
+  AuthenticatedLegalContratosFornecedoresRoute:
+    AuthenticatedLegalContratosFornecedoresRoute,
+  AuthenticatedLegalContratosGenteRoute: AuthenticatedLegalContratosGenteRoute,
+  AuthenticatedLegalContratosMfoRoute: AuthenticatedLegalContratosMfoRoute,
+  AuthenticatedLegalContratosModelosEPadroesRoute:
+    AuthenticatedLegalContratosModelosEPadroesRoute,
+  AuthenticatedLegalContratosParceriasRoute:
+    AuthenticatedLegalContratosParceriasRoute,
+  AuthenticatedLegalContratosTodosRoute: AuthenticatedLegalContratosTodosRoute,
+  AuthenticatedLegalFerramentasRedeEAnaliseIaRoute:
+    AuthenticatedLegalFerramentasRedeEAnaliseIaRoute,
+  AuthenticatedLegalSocietarioAgendaSocietariaRoute:
+    AuthenticatedLegalSocietarioAgendaSocietariaRoute,
+  AuthenticatedLegalSocietarioContratosSociaisRoute:
+    AuthenticatedLegalSocietarioContratosSociaisRoute,
+  AuthenticatedLegalSocietarioOrganogramaRoute:
+    AuthenticatedLegalSocietarioOrganogramaRoute,
+  AuthenticatedLegalSocietarioProcuracoesRoute:
+    AuthenticatedLegalSocietarioProcuracoesRoute,
+  AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute:
+    AuthenticatedLegalVisaoGeralFilaDeRevisaoRoute,
+  AuthenticatedLegalVisaoGeralPainelRoute:
+    AuthenticatedLegalVisaoGeralPainelRoute,
+  AuthenticatedLegalVisaoGeralTarefasRoute:
+    AuthenticatedLegalVisaoGeralTarefasRoute,
+  AuthenticatedLegalVisaoGeralVencimentosRoute:
+    AuthenticatedLegalVisaoGeralVencimentosRoute,
+  AuthenticatedLegalWealthPlanningFamiliasRoute:
+    AuthenticatedLegalWealthPlanningFamiliasRoute,
+  AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute:
+    AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute,
+  AuthenticatedLegalContratosMfoClientesRoute:
+    AuthenticatedLegalContratosMfoClientesRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  LegalContenciosoProcessosRoute: LegalContenciosoProcessosRoute,
-  LegalContratosAssetRoute: LegalContratosAssetRoute,
-  LegalContratosBancoDeClausulasRoute: LegalContratosBancoDeClausulasRoute,
-  LegalContratosFornecedoresRoute: LegalContratosFornecedoresRoute,
-  LegalContratosGenteRoute: LegalContratosGenteRoute,
-  LegalContratosMfoRoute: LegalContratosMfoRoute,
-  LegalContratosModelosEPadroesRoute: LegalContratosModelosEPadroesRoute,
-  LegalContratosParceriasRoute: LegalContratosParceriasRoute,
-  LegalContratosTodosRoute: LegalContratosTodosRoute,
-  LegalFerramentasRedeEAnaliseIaRoute: LegalFerramentasRedeEAnaliseIaRoute,
-  LegalSocietarioAgendaSocietariaRoute: LegalSocietarioAgendaSocietariaRoute,
-  LegalSocietarioContratosSociaisRoute: LegalSocietarioContratosSociaisRoute,
-  LegalSocietarioOrganogramaRoute: LegalSocietarioOrganogramaRoute,
-  LegalSocietarioProcuracoesRoute: LegalSocietarioProcuracoesRoute,
-  LegalVisaoGeralFilaDeRevisaoRoute: LegalVisaoGeralFilaDeRevisaoRoute,
-  LegalVisaoGeralPainelRoute: LegalVisaoGeralPainelRoute,
-  LegalVisaoGeralTarefasRoute: LegalVisaoGeralTarefasRoute,
-  LegalVisaoGeralVencimentosRoute: LegalVisaoGeralVencimentosRoute,
-  LegalWealthPlanningFamiliasRoute: LegalWealthPlanningFamiliasRoute,
-  LegalWealthPlanningGuiaDeEstudoRoute: LegalWealthPlanningGuiaDeEstudoRoute,
-  LegalContratosMfoClientesRoute: LegalContratosMfoClientesRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

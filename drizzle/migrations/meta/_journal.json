@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795793762008,
+      "tag": "0000_usuarios_autorizados",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795793806710,
+      "tag": "0001_rls_tabelas_futuras",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795793976076,
+      "tag": "0002_restringir_privilegios_lista",
+      "breakpoints": true
+    }
+  ]
+}

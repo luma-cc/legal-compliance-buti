@@ -10,6 +10,11 @@
 <!-- LOVABLE:END -->
 
 - Home and sidebar render the same ordered recursive menu from `src/config/menuLegal.ts` and `menuCompliance.ts`; one configuration preserves their hierarchy and destinations.
-- Legal destinations use explicit leaf files in `src/routes/legal/` and shared typed literals in `src/config/rotas.ts`; file-based routing keeps every navigation target valid.
+- Legal destinations use explicit leaf files in `src/routes/_authenticated/legal/` and shared typed literals in `src/config/rotas.ts`; file-based routing keeps every navigation target valid without changing URLs.
 - Placeholder pages share `src/components/EmConstrucao.tsx` and each leaf defines its own metadata; this preserves consistent presentation without introducing data or integrations.
 - MFO uses an un-nested leaf route alongside its Clientes leaf; neither content page can obscure the other.
+- Keep all app content, including the single `/` index, under `_authenticated`; its client-only gate checks verified identity and the database allowlist before rendering the unchanged app frame.
+- Private server functions must use `requireAuthorizedUser` from `src/lib/auth/authorized-middleware.ts`, not auth alone; RLS and server-side authorization must protect direct calls too.
+- Keep one root auth subscriber and preserve the generated bearer attacher in `src/start.ts`; ordered sign-out cancels and clears queries before clearing the session and replacing history.
+- `usuarios_autorizados` is a manager-controlled allowlist with no app writes; its `perfil` is descriptive, never a permission source, preventing self-authorization without another role table.
+- New public app tables receive a restrictive allowlist policy and enabled RLS through the database event trigger; migrations must also grant appropriate authenticated access and add narrower permissive policies, never disable or bypass the baseline.

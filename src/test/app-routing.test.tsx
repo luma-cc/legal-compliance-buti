@@ -30,11 +30,24 @@ describe("Legal destinations", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const leaf = router.matchRoutes(pathname).at(-1);
     expect(leaf?.pathname).toBe(pathname);
-    expect(leaf?.routeId).toBe(pathname === "/legal/contratos/mfo" ? `${pathname}_` : pathname);
+    expect(leaf?.routeId).toBe(`/_authenticated${pathname === "/legal/contratos/mfo" ? `${pathname}_` : pathname}`);
   });
 
   it.each(["/ops/atribuicao-performance", "/ops/laminas", "/ops/laminas/butia", "/laminas/butia", "/fundo/top-cp-cic"])("removes the old destination %s", (pathname) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(pathname).at(-1)?.routeId).toBe(rootRouteId);
+  });
+});
+
+describe("Restricted app routes", () => {
+  it.each(["/", ...legalPaths])("requires the authenticated parent for %s", (pathname) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(pathname).map(match => match.routeId)).toContain("/_authenticated");
+  });
+  it.each(["/auth", "/reset-password"])("keeps %s outside the protected subtree", (pathname) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes(pathname);
+    expect(matches.at(-1)?.routeId).toBe(pathname);
+    expect(matches.map(match => match.routeId)).not.toContain("/_authenticated");
   });
 });
