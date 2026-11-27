@@ -11,7 +11,8 @@ import { FormAlerta, FormAto, FormSociedade, FormSocios, useResolverAlerta } fro
 
 export function ContratosSociais({ selecionada, selecionar }: { selecionada?: string | undefined; selecionar: (id: string | undefined) => void }) {
   const { data } = useSuspenseQuery(contratosSociaisQuery);
-  const atual = data.sociedades.find((s) => s.id === selecionada);
+  const internas = data.sociedades.filter((s) => !s.externa);
+  const atual = internas.find((s) => s.id === selecionada);
   return (
     <main className="mx-auto max-w-6xl px-5 py-12">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
@@ -22,10 +23,10 @@ export function ContratosSociais({ selecionada, selecionar }: { selecionada?: st
         <FormSociedade aoSalvar={selecionar} gatilho={<Button><Plus className="h-4 w-4" />Nova sociedade</Button>} />
       </div>
 
-      {data.sociedades.length === 0
+      {internas.length === 0
         ? <div className="mt-8 rounded-lg border border-dashed px-5 py-6 text-sm text-muted-foreground">Nenhuma sociedade cadastrada ainda.</div>
         : <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.sociedades.map((s) => {
+          {internas.map((s) => {
             const v = atoVigente(s, data.atos); const n = alertasAbertos(data.alertas, s.id).length;
             const ativa = s.id === selecionada;
             return (

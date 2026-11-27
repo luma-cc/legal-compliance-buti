@@ -271,16 +271,19 @@ export type Database = {
         Row: {
           administracao: string | null
           ato_vigente: number | null
+          camada_organograma: number | null
           capital_social: string | null
           cnpj: string | null
           created_at: string
           data_inicio: string | null
+          externa: boolean
           id: string
           nire: string | null
           nome: string
           nome_fantasia: string | null
           objeto_social: string | null
           ordem: number
+          ordem_organograma: number | null
           pasta_uri: string | null
           pasta_url: string | null
           prazo: string | null
@@ -292,16 +295,19 @@ export type Database = {
         Insert: {
           administracao?: string | null
           ato_vigente?: number | null
+          camada_organograma?: number | null
           capital_social?: string | null
           cnpj?: string | null
           created_at?: string
           data_inicio?: string | null
+          externa?: boolean
           id?: string
           nire?: string | null
           nome: string
           nome_fantasia?: string | null
           objeto_social?: string | null
           ordem?: number
+          ordem_organograma?: number | null
           pasta_uri?: string | null
           pasta_url?: string | null
           prazo?: string | null
@@ -313,16 +319,19 @@ export type Database = {
         Update: {
           administracao?: string | null
           ato_vigente?: number | null
+          camada_organograma?: number | null
           capital_social?: string | null
           cnpj?: string | null
           created_at?: string
           data_inicio?: string | null
+          externa?: boolean
           id?: string
           nire?: string | null
           nome?: string
           nome_fantasia?: string | null
           objeto_social?: string | null
           ordem?: number
+          ordem_organograma?: number | null
           pasta_uri?: string | null
           pasta_url?: string | null
           prazo?: string | null
@@ -335,27 +344,42 @@ export type Database = {
       }
       socios: {
         Row: {
+          camada_organograma: number | null
+          cor_organograma: string | null
           created_at: string
+          documento: string | null
           id: string
+          mostrar_no_organograma: boolean
           nome: string
+          ordem_organograma: number | null
           percentual: number | null
           quotas: string | null
           sociedade_id: string
           sociedade_socia_id: string | null
         }
         Insert: {
+          camada_organograma?: number | null
+          cor_organograma?: string | null
           created_at?: string
+          documento?: string | null
           id?: string
+          mostrar_no_organograma?: boolean
           nome: string
+          ordem_organograma?: number | null
           percentual?: number | null
           quotas?: string | null
           sociedade_id: string
           sociedade_socia_id?: string | null
         }
         Update: {
+          camada_organograma?: number | null
+          cor_organograma?: string | null
           created_at?: string
+          documento?: string | null
           id?: string
+          mostrar_no_organograma?: boolean
           nome?: string
+          ordem_organograma?: number | null
           percentual?: number | null
           quotas?: string | null
           sociedade_id?: string

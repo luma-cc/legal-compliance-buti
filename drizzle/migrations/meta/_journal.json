@@ -36,6 +36,13 @@
       "when": 1795797401280,
       "tag": "0004_societario_import_agenda_procuracoes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795799392054,
+      "tag": "0005_organograma_campos",
+      "breakpoints": true
     }
   ]
 }
