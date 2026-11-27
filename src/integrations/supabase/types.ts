@@ -14,6 +14,190 @@ export type Database = {
   }
   public: {
     Tables: {
+      alertas_societarios: {
+        Row: {
+          created_at: string
+          id: string
+          resolvido: boolean
+          sociedade_id: string
+          texto: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          resolvido?: boolean
+          sociedade_id: string
+          texto: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          resolvido?: boolean
+          sociedade_id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertas_societarios_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atos_societarios: {
+        Row: {
+          arquivo_nome: string | null
+          arquivo_url: string | null
+          atos: string | null
+          created_at: string
+          data_efeitos: string | null
+          data_registro: string | null
+          id: string
+          numero: number
+          resumo: string | null
+          sociedade_id: string
+          titulo: string
+        }
+        Insert: {
+          arquivo_nome?: string | null
+          arquivo_url?: string | null
+          atos?: string | null
+          created_at?: string
+          data_efeitos?: string | null
+          data_registro?: string | null
+          id?: string
+          numero: number
+          resumo?: string | null
+          sociedade_id: string
+          titulo: string
+        }
+        Update: {
+          arquivo_nome?: string | null
+          arquivo_url?: string | null
+          atos?: string | null
+          created_at?: string
+          data_efeitos?: string | null
+          data_registro?: string | null
+          id?: string
+          numero?: number
+          resumo?: string | null
+          sociedade_id?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atos_societarios_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sociedades: {
+        Row: {
+          administracao: string | null
+          ato_vigente: number | null
+          capital_social: string | null
+          cnpj: string | null
+          created_at: string
+          data_inicio: string | null
+          id: string
+          nire: string | null
+          nome: string
+          nome_fantasia: string | null
+          objeto_social: string | null
+          ordem: number
+          prazo: string | null
+          sede: string | null
+          sigla: string
+          tipo_societario: string | null
+        }
+        Insert: {
+          administracao?: string | null
+          ato_vigente?: number | null
+          capital_social?: string | null
+          cnpj?: string | null
+          created_at?: string
+          data_inicio?: string | null
+          id?: string
+          nire?: string | null
+          nome: string
+          nome_fantasia?: string | null
+          objeto_social?: string | null
+          ordem?: number
+          prazo?: string | null
+          sede?: string | null
+          sigla: string
+          tipo_societario?: string | null
+        }
+        Update: {
+          administracao?: string | null
+          ato_vigente?: number | null
+          capital_social?: string | null
+          cnpj?: string | null
+          created_at?: string
+          data_inicio?: string | null
+          id?: string
+          nire?: string | null
+          nome?: string
+          nome_fantasia?: string | null
+          objeto_social?: string | null
+          ordem?: number
+          prazo?: string | null
+          sede?: string | null
+          sigla?: string
+          tipo_societario?: string | null
+        }
+        Relationships: []
+      }
+      socios: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          percentual: number | null
+          quotas: string | null
+          sociedade_id: string
+          sociedade_socia_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome: string
+          percentual?: number | null
+          quotas?: string | null
+          sociedade_id: string
+          sociedade_socia_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          percentual?: number | null
+          quotas?: string | null
+          sociedade_id?: string
+          sociedade_socia_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "socios_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "socios_sociedade_socia_id_fkey"
+            columns: ["sociedade_socia_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       usuarios_autorizados: {
         Row: {
           email: string

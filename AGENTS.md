@@ -18,3 +18,5 @@
 - Keep one root auth subscriber and preserve the generated bearer attacher in `src/start.ts`; ordered sign-out cancels and clears queries before clearing the session and replacing history.
 - `usuarios_autorizados` is a manager-controlled allowlist with no app writes; its `perfil` is descriptive, never a permission source, preventing self-authorization without another role table.
 - New public app tables receive a restrictive allowlist policy and enabled RLS through the database event trigger; migrations must also grant appropriate authenticated access and add narrower permissive policies, never disable or bypass the baseline.
+- Contratos sociais reads/writes its four tables from the browser client under `_authenticated` (RLS enforces the allowlist); shared helpers and query key live in `src/lib/societario/contratos-sociais.ts`, so every form invalidates one cache entry.
+- `proteger_novas_tabelas()` must stay idempotent (skip existing baseline policy) because one migration can report the same table several times.

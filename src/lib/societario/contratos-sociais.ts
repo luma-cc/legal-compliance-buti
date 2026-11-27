@@ -1,0 +1,67 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+export type Sociedade = Tables<"sociedades">;
+export type Ato = Tables<"atos_societarios">;
+export type Socio = Tables<"socios">;
+export type Alerta = Tables<"alertas_societarios">;
+
+export interface DadosContratosSociais {
+  sociedades: Sociedade[];
+  atos: Ato[];
+  socios: Socio[];
+  alertas: Alerta[];
+}
+
+export const CHAVE_CONTRATOS_SOCIAIS = ["contratos-sociais"] as const;
+
+async function carregar(): Promise<DadosContratosSociais> {
+  const [s, a, so, al] = await Promise.all([
+    supabase.from("sociedades").select("*").order("ordem").order("sigla"),
+    supabase.from("atos_societarios").select("*").order("numero", { ascending: false }),
+    supabase.from("socios").select("*").order("created_at"),
+    supabase.from("alertas_societarios").select("*").order("created_at"),
+  ]);
+  const erro = s.error ?? a.error ?? so.error ?? al.error;
+  if (erro) throw new Error("Não foi possível carregar os contratos sociais.");
+  return { sociedades: s.data ?? [], atos: a.data ?? [], socios: so.data ?? [], alertas: al.data ?? [] };
+}
+
+export const contratosSociaisQuery = queryOptions({ queryKey: CHAVE_CONTRATOS_SOCIAIS, queryFn: carregar });
+
+/** Atos da sociedade, do mais recente (maior número) para o mais antigo. */
+export function atosDaSociedade(atos: Ato[], sociedadeId: string): Ato[] {
+  return atos.filter((a) => a.sociedade_id === sociedadeId).sort((x, y) => y.numero - x.numero);
+}
+
+/** Ato vigente: o número marcado na sociedade; sem marcação, o ato mais recente. */
+export function atoVigente(sociedade: Sociedade, atos: Ato[]): Ato | undefined {
+  const lista = atosDaSociedade(atos, sociedade.id);
+  if (sociedade.ato_vigente != null) return lista.find((a) => a.numero === sociedade.ato_vigente);
+  return lista[0];
+}
+
+export function alertasAbertos(alertas: Alerta[], sociedadeId: string): Alerta[] {
+  return alertas.filter((a) => a.sociedade_id === sociedadeId && !a.resolvido);
+}
+
+export function rotuloAlteracao(numero: number): string {
+  return numero === 0 ? "Contrato social original" : `${numero}ª alteração`;
+}
+
+export function rotuloPontos(n: number): string {
+  return `${n} ${n === 1 ? "ponto" : "pontos"} de atenção`;
+}
+
+export function formatarData(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [a, m, d] = iso.split("-");
+  return a && m && d ? `${d}/${m}/${a}` : iso;
+}
+
+/** Converte texto vazio em null para campos opcionais. */
+export function vazioParaNull(v: string): string | null {
+  const t = v.trim();
+  return t === "" ? null : t;
+}
