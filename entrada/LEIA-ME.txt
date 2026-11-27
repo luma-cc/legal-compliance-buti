@@ -1,0 +1,12 @@
+PASTA entrada/
+-------------
+Tudo o que a equipe sobe todo mês fica em:   entrada/AAAA-MM/<módulo>/
+
+Exemplos:
+  entrada/2026-11/laminas/base_laminas_hist.xlsx
+  entrada/2026-11/laminas/informacoes_relevantes_fundamental-cic.csv
+  entrada/2026-11/laminas/informacoes_relevantes_long-biased-fia.csv
+  entrada/2026-11/performance/  (txts do Lote45 — módulo em construção)
+
+Ao subir os arquivos, a automação correspondente roda sozinha (aba Actions do GitHub).
+Detalhes de cada módulo: pasta docs/.
