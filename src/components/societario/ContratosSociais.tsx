@@ -8,6 +8,7 @@ import {
   type DadosContratosSociais, type Sociedade,
 } from "@/lib/societario/contratos-sociais";
 import { FormAlerta, FormAto, FormSociedade, FormSocios, useResolverAlerta } from "./Formularios";
+import { VerificacaoSharePoint } from "./VerificacaoSharePoint";
 
 export function ContratosSociais({ selecionada, selecionar }: { selecionada?: string | undefined; selecionar: (id: string | undefined) => void }) {
   const { data } = useSuspenseQuery(contratosSociaisQuery);
@@ -22,6 +23,8 @@ export function ContratosSociais({ selecionada, selecionar }: { selecionada?: st
         </div>
         <FormSociedade aoSalvar={selecionar} gatilho={<Button><Plus className="h-4 w-4" />Nova sociedade</Button>} />
       </div>
+
+      <VerificacaoSharePoint />
 
       {internas.length === 0
         ? <div className="mt-8 rounded-lg border border-dashed px-5 py-6 text-sm text-muted-foreground">Nenhuma sociedade cadastrada ainda.</div>
