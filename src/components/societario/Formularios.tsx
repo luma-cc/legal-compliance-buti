@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CHAVE_CONTRATOS_SOCIAIS, vazioParaNull, type Ato, type Sociedade, type Socio } from "@/lib/societario/contratos-sociais";
+import { CHAVE_CONTRATOS_SOCIAIS, validarNumeroAto, vazioParaNull, type Ato, type Sociedade, type Socio } from "@/lib/societario/contratos-sociais";
 
 function useSalvar<T>(fn: (v: T) => Promise<void>, aoConcluir: () => void) {
   const qc = useQueryClient();
@@ -88,41 +88,52 @@ export function FormSociedade({ sociedade, gatilho, aoSalvar }: { sociedade?: So
   );
 }
 
-export function FormAto({ sociedade, atos }: { sociedade: Sociedade; atos: Ato[] }) {
+export function FormAto({ sociedade, atos, ato }: { sociedade: Sociedade; atos: Ato[]; ato?: Ato }) {
   const [aberto, setAberto] = useState(false);
   const [vigente, setVigente] = useState(true);
   const proximo = atos.length ? Math.max(...atos.map((a) => a.numero)) + 1 : 0;
   const m = useSalvar(async (fd: FormData) => {
     const t = (k: string) => vazioParaNull(String(fd.get(k) ?? ""));
-    const numero = Number(fd.get("numero")); const titulo = t("titulo");
-    if (!Number.isInteger(numero) || numero < 0) throw new Error("O número deve ser um inteiro igual ou maior que zero.");
+    const numero = validarNumeroAto(String(fd.get("numero") ?? ""), atos, sociedade.id, ato?.id); const titulo = t("titulo");
     if (!titulo) throw new Error("Informe o título do ato.");
-    const { error } = await supabase.from("atos_societarios").insert({
-      sociedade_id: sociedade.id, numero, titulo, data_registro: t("data_registro"), data_efeitos: t("data_efeitos"),
-      atos: t("atos"), resumo: t("resumo"), arquivo_nome: t("arquivo_nome"), arquivo_url: t("arquivo_url"),
-    });
-    falhar(error);
-    if (vigente) { const r = await supabase.from("sociedades").update({ ato_vigente: numero }).eq("id", sociedade.id); falhar(r.error); }
+    const campos = { numero, titulo, data_registro: t("data_registro"), data_efeitos: t("data_efeitos"), atos: t("atos"), resumo: t("resumo") };
+    const resultado = ato
+      ? await supabase.from("atos_societarios").update(campos).eq("id", ato.id).eq("sociedade_id", sociedade.id).select("id").single()
+      : await supabase.from("atos_societarios").insert({ sociedade_id: sociedade.id, ...campos, arquivo_nome: t("arquivo_nome"), arquivo_url: t("arquivo_url") }).select("id").single();
+    if (resultado.error?.code === "23505") throw new Error("Já existe um ato com esse número nesta sociedade.");
+    falhar(resultado.error);
+    if (!ato && vigente) { const r = await supabase.from("sociedades").update({ ato_vigente: numero }).eq("id", sociedade.id); falhar(r.error); }
+    if (ato && sociedade.ato_vigente === ato.numero && numero !== ato.numero) {
+      const r = await supabase.from("sociedades").update({ ato_vigente: numero }).eq("id", sociedade.id).eq("ato_vigente", ato.numero);
+      falhar(r.error);
+    }
   }, () => setAberto(false));
   return (
-    <Janela titulo="Adicionar ato" gatilho={<Button size="sm" variant="outline"><Plus className="h-4 w-4" />Adicionar ato</Button>}
+    <Janela titulo={ato ? "Editar ato" : "Adicionar ato"} gatilho={ato
+      ? <Button size="sm" variant="outline" aria-label={`Editar ato ${ato.numero}`}><Pencil className="h-4 w-4" />Editar</Button>
+      : <Button size="sm" variant="outline"><Plus className="h-4 w-4" />Adicionar ato</Button>}
       aberto={aberto} setAberto={(v) => { setAberto(v); setVigente(true); m.reset(); }}
       onSubmit={(e) => { e.preventDefault(); m.mutate(new FormData(e.currentTarget)); }} erro={m.error?.message} salvando={m.isPending}>
       <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-        <Campo id="numero" rotulo="Número *"><Input id="numero" name="numero" type="number" min={0} required defaultValue={proximo} /></Campo>
-        <Campo id="titulo" rotulo="Título *"><Input id="titulo" name="titulo" required placeholder="0 = contrato social original" /></Campo>
+        <Campo id="numero" rotulo="Número *"><Input id="numero" name="numero" type="number" min={0} step={1} required defaultValue={ato?.numero ?? proximo} /></Campo>
+        <Campo id="titulo" rotulo="Título *"><Input id="titulo" name="titulo" required defaultValue={ato?.titulo ?? ""} placeholder="0 = contrato social original" /></Campo>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id="data_registro" rotulo="Data de registro"><Input id="data_registro" name="data_registro" type="date" /></Campo>
-        <Campo id="data_efeitos" rotulo="Data de efeitos"><Input id="data_efeitos" name="data_efeitos" type="date" /></Campo>
+        <Campo id="data_registro" rotulo="Data de registro"><Input id="data_registro" name="data_registro" type="date" defaultValue={ato?.data_registro ?? ""} /></Campo>
+        <Campo id="data_efeitos" rotulo="Data de efeitos"><Input id="data_efeitos" name="data_efeitos" type="date" defaultValue={ato?.data_efeitos ?? ""} /></Campo>
       </div>
-      <Campo id="atos" rotulo="Atos"><Textarea id="atos" name="atos" rows={3} /></Campo>
-      <Campo id="resumo" rotulo="Resumo"><Textarea id="resumo" name="resumo" rows={3} /></Campo>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Campo id="atos" rotulo="Atos (etiquetas)"><Textarea id="atos" name="atos" rows={3} defaultValue={ato?.atos ?? ""} /></Campo>
+      <Campo id="resumo" rotulo="Resumo"><Textarea id="resumo" name="resumo" rows={3} defaultValue={ato?.resumo ?? ""} /></Campo>
+      {ato ? <div className="space-y-1.5 text-sm">
+        <p className="font-medium">Arquivo vinculado</p>
+        {ato.arquivo_url && /^https?:\/\//i.test(ato.arquivo_url)
+          ? <a href={ato.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all text-accent hover:underline"><ExternalLink className="h-4 w-4 shrink-0" />{ato.arquivo_nome || "Abrir documento"}</a>
+          : <p className="break-all text-muted-foreground">{ato.arquivo_nome || "Nenhum arquivo vinculado."}</p>}
+      </div> : <div className="grid gap-4 sm:grid-cols-2">
         <Campo id="arquivo_nome" rotulo="Nome do documento"><Input id="arquivo_nome" name="arquivo_nome" /></Campo>
         <Campo id="arquivo_url" rotulo="Link do documento"><Input id="arquivo_url" name="arquivo_url" type="url" placeholder="https://…" /></Campo>
-      </div>
-      <label className="flex items-center gap-2 text-sm"><Checkbox checked={vigente} onCheckedChange={(v) => setVigente(v === true)} />Tornar este o ato vigente</label>
+      </div>}
+      {!ato && <label className="flex items-center gap-2 text-sm"><Checkbox checked={vigente} onCheckedChange={(v) => setVigente(v === true)} />Tornar este o ato vigente</label>}
     </Janela>
   );
 }

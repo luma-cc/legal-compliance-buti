@@ -26,3 +26,4 @@
 - Signed SharePoint copies use an optional act foreign key and a partial unique index; an authorized SECURITY INVOKER function validates and changes links atomically so one act keeps one signed copy without changing its main document.
 - AI reading of SharePoint PDFs uses `@lovable.dev/ai-gateway` server-side only (`lerArquivoSocietario`), with pure rules in `src/lib/societario/leitura-ia.ts`; the model never writes records: every decision goes through the authorized SECURITY INVOKER `decidir_leitura_ia` so act creation, file status and review status change atomically.
 - Files missing from SharePoint that are not linked to an act become `removido` (kept for history); timeline order follows `sociedades.ordenacao_atos` via `ordenarAtos`.
+- Timeline editing reuses `FormAto` with an explicit act and writes only its editable fields through the RLS browser client; linked document metadata stays untouched and cache invalidation reapplies society-specific ordering.

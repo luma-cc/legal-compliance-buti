@@ -130,9 +130,10 @@ function Detalhe({ sociedade: s, dados }: { sociedade: Sociedade; dados: DadosCo
               return (
                 <li key={a.id} className={`relative rounded-lg border p-4 ${ehVigente ? "border-accent bg-accent/10" : "bg-card"}`}>
                   <span aria-hidden className={`absolute -left-[1.85rem] top-5 h-3 w-3 rounded-full border-2 border-background ${ehVigente ? "bg-accent" : "bg-muted-foreground"}`} />
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-primary">{a.titulo}</p>
-                    {ehVigente && <Badge>Vigente</Badge>}
+                   <div className="flex flex-wrap items-start justify-between gap-2">
+                     <div className="min-w-0 flex-1"><p className="break-words font-semibold text-primary">{a.titulo}</p>
+                     {ehVigente && <Badge>Vigente</Badge>}</div>
+                     <FormAto sociedade={s} atos={atos} ato={a} />
                   </div>
                   <p className="text-xs text-muted-foreground">{rotuloAlteracao(a.numero)} · Registro: {formatarData(a.data_registro)}{a.data_efeitos ? ` · Efeitos: ${formatarData(a.data_efeitos)}` : ""}</p>
                   {a.atos && <p className="mt-2 whitespace-pre-line text-sm"><span className="font-medium">Atos: </span>{a.atos}</p>}

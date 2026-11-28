@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertasAbertos, atoVigente, atosDaSociedade, rotuloAlteracao, rotuloPontos, type Alerta, type Ato, type Sociedade } from "@/lib/societario/contratos-sociais";
+import { alertasAbertos, atoVigente, atosDaSociedade, rotuloAlteracao, rotuloPontos, validarNumeroAto, type Alerta, type Ato, type Sociedade } from "@/lib/societario/contratos-sociais";
 
 const ato = (numero: number, sociedade_id = "s1") => ({ id: `a${numero}${sociedade_id}`, sociedade_id, numero, titulo: rotuloAlteracao(numero) }) as Ato;
 const soc = (ato_vigente: number | null) => ({ id: "s1", ato_vigente }) as Sociedade;
@@ -24,5 +24,13 @@ describe("contratos sociais", () => {
     expect(rotuloAlteracao(3)).toBe("3ª alteração");
     expect(rotuloPontos(1)).toBe("1 ponto de atenção");
     expect(rotuloPontos(2)).toBe("2 pontos de atenção");
+  });
+  it("recusa números fracionários e vazios", () => {
+    expect(() => validarNumeroAto("1.5", atos, "s1")).toThrow("inteiro");
+    expect(() => validarNumeroAto("", atos, "s1")).toThrow("inteiro");
+  });
+  it("permite manter o próprio número e usar número existente só em outra sociedade", () => {
+    expect(validarNumeroAto("1", atos, "s1", "a1s1")).toBe(1);
+    expect(validarNumeroAto("5", atos, "s1", "a1s1")).toBe(5);
   });
 });

@@ -68,3 +68,13 @@ export function vazioParaNull(v: string): string | null {
   const t = v.trim();
   return t === "" ? null : t;
 }
+
+/** Valida a numeração dentro da sociedade, excluindo o próprio ato em edição. */
+export function validarNumeroAto(valor: string, atos: Ato[], sociedadeId: string, atoId?: string): number {
+  const numero = Number(valor);
+  if (!valor.trim() || !Number.isInteger(numero) || numero < 0 || numero > 2147483647)
+    throw new Error("O número deve ser um inteiro igual ou maior que zero.");
+  if (atos.some((a) => a.sociedade_id === sociedadeId && a.id !== atoId && a.numero === numero))
+    throw new Error("Já existe um ato com esse número nesta sociedade.");
+  return numero;
+}

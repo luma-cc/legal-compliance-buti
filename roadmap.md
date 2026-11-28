@@ -38,3 +38,8 @@
 - [x] Status 'removido' e seção recolhida no painel
 - [x] Ordenação dos atos por número ou data (BPSA por data)
 - [x] Leitura de PDF por IA com revisão humana e histórico
+
+## Edição de atos na linha do tempo
+- [x] Permitir editar qualquer ato com documento somente para consulta.
+- [x] Validar número inteiro e único, aceitar datas vazias e atualizar a ordenação.
+- [x] Testar edição de ato não vigente e recusa de número duplicado, sem escrever no SharePoint.
