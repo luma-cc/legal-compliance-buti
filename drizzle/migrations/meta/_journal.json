@@ -57,6 +57,13 @@
       "when": 1795869822185,
       "tag": "0007_sharepoint_sociedade_sugerida_vinculacao",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795871557357,
+      "tag": "0008_sharepoint_versoes_assinadas",
+      "breakpoints": true
     }
   ]
 }

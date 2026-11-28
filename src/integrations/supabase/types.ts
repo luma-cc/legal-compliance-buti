@@ -269,6 +269,7 @@ export type Database = {
       }
       sharepoint_arquivos: {
         Row: {
+          ato_id: string | null
           created_at: string
           etiquetas: string | null
           id: string
@@ -277,6 +278,7 @@ export type Database = {
           motivo: string | null
           nome: string | null
           numero_detectado: number | null
+          papel: string | null
           possivel_versao_de: number | null
           sociedade_id: string
           sociedade_sugerida: string | null
@@ -287,6 +289,7 @@ export type Database = {
           web_url: string | null
         }
         Insert: {
+          ato_id?: string | null
           created_at?: string
           etiquetas?: string | null
           id?: string
@@ -295,6 +298,7 @@ export type Database = {
           motivo?: string | null
           nome?: string | null
           numero_detectado?: number | null
+          papel?: string | null
           possivel_versao_de?: number | null
           sociedade_id: string
           sociedade_sugerida?: string | null
@@ -305,6 +309,7 @@ export type Database = {
           web_url?: string | null
         }
         Update: {
+          ato_id?: string | null
           created_at?: string
           etiquetas?: string | null
           id?: string
@@ -313,6 +318,7 @@ export type Database = {
           motivo?: string | null
           nome?: string | null
           numero_detectado?: number | null
+          papel?: string | null
           possivel_versao_de?: number | null
           sociedade_id?: string
           sociedade_sugerida?: string | null
@@ -323,6 +329,13 @@ export type Database = {
           web_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "sharepoint_arquivos_ato_id_fkey"
+            columns: ["ato_id"]
+            isOneToOne: false
+            referencedRelation: "atos_societarios"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sharepoint_arquivos_sociedade_id_fkey"
             columns: ["sociedade_id"]
@@ -493,6 +506,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      alterar_versao_assinada: {
+        Args: { p_arquivo_id: string; p_ato_id?: string }
+        Returns: undefined
+      }
       usuario_autorizado: { Args: never; Returns: boolean }
       vincular_arquivo_societario: {
         Args: { p_arquivo_id: string; p_ato_id: string }

@@ -12,20 +12,22 @@ export interface DadosContratosSociais {
   atos: Ato[];
   socios: Socio[];
   alertas: Alerta[];
+  assinadas?: { ato_id: string | null; web_url: string | null }[];
 }
 
 export const CHAVE_CONTRATOS_SOCIAIS = ["contratos-sociais"] as const;
 
 async function carregar(): Promise<DadosContratosSociais> {
-  const [s, a, so, al] = await Promise.all([
+  const [s, a, so, al, assinadas] = await Promise.all([
     supabase.from("sociedades").select("*").order("ordem").order("sigla"),
     supabase.from("atos_societarios").select("*").order("numero", { ascending: false }),
     supabase.from("socios").select("*").order("created_at"),
     supabase.from("alertas_societarios").select("*").order("created_at"),
+    supabase.from("sharepoint_arquivos").select("ato_id, web_url").eq("status", "complementar").eq("papel", "assinada").order("id").limit(1000),
   ]);
-  const erro = s.error ?? a.error ?? so.error ?? al.error;
+  const erro = s.error ?? a.error ?? so.error ?? al.error ?? assinadas.error;
   if (erro) throw new Error("Não foi possível carregar os contratos sociais.");
-  return { sociedades: s.data ?? [], atos: a.data ?? [], socios: so.data ?? [], alertas: al.data ?? [] };
+  return { sociedades: s.data ?? [], atos: a.data ?? [], socios: so.data ?? [], alertas: al.data ?? [], assinadas: assinadas.data ?? [] };
 }
 
 export const contratosSociaisQuery = queryOptions({ queryKey: CHAVE_CONTRATOS_SOCIAIS, queryFn: carregar });

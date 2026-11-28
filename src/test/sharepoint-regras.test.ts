@@ -39,13 +39,53 @@ const rodar = (
 ) => classificarArquivos({ pasta, arquivos, atos, existentes, subpastasAtos });
 
 describe("regras do SharePoint societário", () => {
-  it("Clicksign do mesmo número cadastrado é cópia assinada ignorada", () => {
+  it("Clicksign do mesmo número cadastrado é complementar assinada", () => {
     const r = rodar([arq("C3", "3ª ACS Clicksign.pdf")], [ato(3, "original.pdf", "file:///b!drive/F3")]);
-    expect(r.registros[0]).toMatchObject({ status: "ignorado", motivo: "cópia assinada (Clicksign) do ato 3", etiquetas: "clicksign", possivel_versao_de: null });
+    expect(r.registros[0]).toMatchObject({ status: "complementar", motivo: null, ato_id: "a3", papel: "assinada", etiquetas: "clicksign", possivel_versao_de: null });
     expect(rodar([arq("C4", "4ª ACS Clicksign.pdf")], [ato(3, null, "file:///b!drive/F3")]).registros[0]?.status).toBe("novo");
     expect(detectarEtiquetas("3ª ACS_Clicksign_final.pdf")).toBe("clicksign");
     expect(classificarArquivos({ pasta, arquivos: [arq("C3", "3ª ACS Clicksign.pdf")],
       atos: [ato(3, null, "file:///b!drive/F3")], sociedadeId: "outra", existentes: [], subpastasAtos: null }).registros[0]?.status).toBe("novo");
+  });
+
+  it("etiqueta assinada com número casado também é complementar", () => {
+    expect(rodar([arq("S3", "3ª ACS assinada.pdf")], [ato(3, null, "file:///b!drive/F3")]).registros[0])
+      .toMatchObject({ status: "complementar", ato_id: "a3", papel: "assinada" });
+  });
+
+  it("assinada sem número casado continua nova inclusive em subpasta", () => {
+    expect(rodar([arq("S4", "4ª ACS Clicksign.pdf", "Assinadas")], [ato(3, null, "file:///b!drive/F3")]).registros[0])
+      .toMatchObject({ status: "novo", ato_id: null, papel: null });
+  });
+
+  it("mantém a versão assinada existente mesmo que ausente e avisa sobre a nova", () => {
+    const r = rodar([arq("N3", "3ª ACS Clicksign.pdf")], [ato(3, null, "file:///b!drive/F3")],
+      [{ item_id: "S3", status: "complementar", motivo: null, status_manual: false, ato_id: "a3", papel: "assinada" }]);
+    expect(r.registros[0]).toMatchObject({ status: "novo", ato_id: null, papel: null, motivo: "o ato já tem versão assinada" });
+  });
+
+  it("vincula só uma das duas versões assinadas novas do mesmo ato", () => {
+    const r = rodar([arq("C3", "3ª ACS Clicksign.pdf"), arq("S3", "3ª ACS assinada.pdf")], [ato(3, null, "file:///b!drive/F3")]);
+    expect(r.registros.map((a) => a.status)).toEqual(["complementar", "novo"]);
+    expect(r.registros[1]?.motivo).toBe("o ato já tem versão assinada");
+  });
+
+  it("preserva complementar e atualiza seu endereço sem alterar o documento principal", () => {
+    const r = rodar([arq("C3", "assinatura renomeada.pdf", "Assinadas", "https://sp/nova")], [ato(3, null, "file:///b!drive/F3")],
+      [{ item_id: "C3", status: "complementar", motivo: null, status_manual: false, ato_id: "a3", papel: "assinada" }]);
+    expect(r.registros[0]).toMatchObject({ status: "complementar", ato_id: "a3", web_url: "https://sp/nova" });
+    expect(r.atualizacoes).toEqual([]);
+  });
+
+  it("desvinculada permanece nova na próxima verificação", () => {
+    const r = rodar([arq("C3", "3ª ACS Clicksign.pdf")], [ato(3, null, "file:///b!drive/F3")],
+      [{ item_id: "C3", status: "novo", motivo: null, status_manual: true, ato_id: null, papel: null }]);
+    expect(r.registros[0]).toMatchObject({ status: "novo", ato_id: null, papel: null });
+  });
+
+  it("complementares não entram no contador de novos", () => {
+    expect(contarArquivos([{ status: "complementar", naoEncontrado: false }, { status: "novo", naoEncontrado: false }]))
+      .toEqual({ novos: 1, complementares: 1, cadastrados: 0, ignorados: 0 });
   });
 
   it("DOCX de constituição com ato 0 cadastrado é minuta ignorada", () => {
@@ -82,7 +122,7 @@ describe("regras do SharePoint societário", () => {
   it("contadores usam arquivos presentes após releitura da gravação", () => {
     const vistos = Array.from({ length: 39 }, () => ({ status: "cadastrado", naoEncontrado: false }));
     expect(contarArquivos([...vistos, ...Array.from({ length: 8 }, () => ({ status: "novo", naoEncontrado: false })),
-      { status: "novo", naoEncontrado: true }])).toEqual({ novos: 8, ignorados: 0, cadastrados: 39 });
+      { status: "novo", naoEncontrado: true }])).toEqual({ novos: 8, ignorados: 0, cadastrados: 39, complementares: 0 });
   });
   it("constituição e contrato social sem número viram 0", () => {
     expect(detectarNumero("Contrato Social de Constituição.pdf")).toBe(0);

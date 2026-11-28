@@ -5,13 +5,15 @@ import {
   type PastaSharePoint,
 } from "./sharepoint-societario";
 
-export type StatusArquivo = "novo" | "ignorado" | "cadastrado";
+export type StatusArquivo = "novo" | "ignorado" | "cadastrado" | "complementar";
 
 export interface RegistroExistente {
   item_id: string;
   status: string;
   motivo: string | null;
   status_manual: boolean;
+  ato_id?: string | null;
+  papel?: string | null;
 }
 
 export interface RegistroArquivo {
@@ -27,6 +29,8 @@ export interface RegistroArquivo {
   possivel_versao_de: number | null;
   status_manual: boolean;
   sociedade_sugerida: string | null;
+  ato_id: string | null;
+  papel: "assinada" | null;
 }
 
 export interface AtualizacaoLinkAto {
@@ -68,6 +72,7 @@ export function contarArquivos(arquivos: { status: string; naoEncontrado: boolea
     novos: presentes.filter((a) => a.status === "novo").length,
     ignorados: presentes.filter((a) => a.status === "ignorado").length,
     cadastrados: presentes.filter((a) => a.status === "cadastrado").length,
+    complementares: presentes.filter((a) => a.status === "complementar").length,
   };
 }
 
@@ -113,12 +118,15 @@ export function classificarArquivos(params: {
   const atos = params.sociedadeId ? params.atos.filter((a) => a.sociedade_id === params.sociedadeId) : params.atos;
   const subpastasAtos = listaSubpastasAtos(params.subpastasAtos);
   const numerosCadastrados = new Set(atos.map((a) => a.numero));
+  const assinadas = new Map(existentes.filter((e) => e.ato_id && e.papel === "assinada").map((e) => [e.ato_id, e.item_id]));
   const porItem = new Map(existentes.map((e) => [e.item_id, e]));
   const atualizacoes: AtualizacaoLinkAto[] = [];
   const atosAtualizados = new Set<string>();
 
   const registros = arquivos.map((arquivo): RegistroArquivo => {
-    const casados = atos.filter((ato) => atoCasaArquivo(ato, arquivo));
+    const anterior = porItem.get(arquivo.id);
+    const complementarExistente = anterior?.status === "complementar" && atos.some((a) => a.id === anterior.ato_id);
+    const casados = complementarExistente ? [] : atos.filter((ato) => atoCasaArquivo(ato, arquivo));
     for (const ato of casados) {
       if (atosAtualizados.has(ato.id)) continue;
       const campos: AtualizacaoLinkAto["campos"] = {
@@ -146,12 +154,15 @@ export function classificarArquivos(params: {
       numero_detectado: numero,
       etiquetas: detectarEtiquetas(arquivo.nome),
       possivel_versao_de: null as number | null,
+      ato_id: null as string | null,
+      papel: null as "assinada" | null,
       sociedade_sugerida: sociedadeSugerida(arquivo.nome, params.sociedadeId ?? "", params.sociedades ?? []),
     };
     if (casados.length > 0)
       return { ...base, status: "cadastrado", motivo: null, status_manual: false };
 
-    const anterior = porItem.get(arquivo.id);
+    if (complementarExistente && anterior)
+      return { ...base, status: "complementar", ato_id: anterior.ato_id ?? null, papel: "assinada", motivo: null, status_manual: anterior.status_manual };
     if (anterior?.status_manual && anterior.status !== "cadastrado")
       return {
         ...base,
@@ -168,11 +179,18 @@ export function classificarArquivos(params: {
     if (palavraApoio)
       return { ...base, status: "ignorado", motivo: `documento de apoio: ${palavraApoio}`, status_manual: false };
 
-    if (numero !== null && numerosCadastrados.has(numero) && nome.includes("clicksign"))
-      return { ...base, status: "ignorado", motivo: `cópia assinada (Clicksign) do ato ${numero}`, status_manual: false };
-
     if (numero === 0 && numerosCadastrados.has(0) && /\.docx$/u.test(nome) && nome.includes("constituicao"))
       return { ...base, status: "ignorado", motivo: "minuta da constituição", status_manual: false };
+
+    const atoAssinado = numero !== null ? atos.find((a) => a.numero === numero) : undefined;
+    if (atoAssinado && base.etiquetas?.split(", ").some((e) => e === "clicksign" || e === "assinada")) {
+      if (assinadas.has(atoAssinado.id))
+        return { ...base, status: "novo", motivo: "o ato já tem versão assinada", status_manual: false };
+      assinadas.set(atoAssinado.id, arquivo.id);
+      return { ...base, status: "complementar", ato_id: atoAssinado.id, papel: "assinada", motivo: null, status_manual: false };
+    }
+    if (base.etiquetas?.split(", ").some((e) => e === "clicksign" || e === "assinada"))
+      return { ...base, status: "novo", motivo: null, status_manual: false };
 
     const primeiraSubpasta = arquivo.subpasta.split("/")[0] ?? "";
     if (arquivo.subpasta && !subpastasAtos.includes(normalizarNomeArquivo(primeiraSubpasta)))

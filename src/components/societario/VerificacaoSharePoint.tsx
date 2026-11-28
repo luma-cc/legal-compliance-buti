@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   alterarStatusArquivo,
+  alterarVersaoAssinada,
   verificarSharePointSocietario,
   vincularArquivoAto,
   type ArquivoPainel,
@@ -44,6 +45,9 @@ export function VerificacaoSharePoint() {
   const verificar = useServerFn(verificarSharePointSocietario);
   const alterar = useServerFn(alterarStatusArquivo);
   const vincular = useServerFn(vincularArquivoAto);
+  const alterarAssinada = useServerFn(alterarVersaoAssinada);
+  const [assinatura, setAssinatura] = useState<{ arquivo: ArquivoPainel; atoId: string | null } | null>(null);
+  const [confirmarAssinatura, setConfirmarAssinatura] = useState(false);
   const queryClient = useQueryClient();
   const [vinculo, setVinculo] = useState<{ sociedadeId: string; atoId: string; titulo: string } | null>(null);
   const [arquivoEscolhido, setArquivoEscolhido] = useState<ArquivoPainel | null>(null);
@@ -93,6 +97,21 @@ export function VerificacaoSharePoint() {
     },
   });
 
+  const versao = useMutation({
+    mutationFn: (v: { arquivoId: string; atoId: string | null }) => alterarAssinada({ data: v }),
+    onSuccess: (v) => {
+      setResultado((r) => r && ({ ...r, sociedades: r.sociedades.map((s) => {
+        const arquivos = s.arquivos.map((a) => a.id === v.arquivoId ? { ...a,
+          status: v.atoId ? "complementar" : "novo", atoId: v.atoId, papel: v.atoId ? "assinada" : null,
+          motivo: null, statusManual: true, possivelVersaoDe: null } : a);
+        return { ...s, arquivos, contadores: contarArquivos(arquivos) };
+      }) }));
+      setAssinatura(null);
+      setConfirmarAssinatura(false);
+      void queryClient.invalidateQueries({ queryKey: CHAVE_CONTRATOS_SOCIAIS });
+    },
+  });
+
   const comLinks = resultado?.sociedades.filter((s) => s.linksAtualizados.length > 0) ?? [];
 
   function itemArquivo(a: ArquivoPainel) {
@@ -115,7 +134,7 @@ export function VerificacaoSharePoint() {
         {a.sociedadeSugerida && (
           <p className="mt-1 text-xs font-medium text-primary">Parece ser da {a.sociedadeSugerida}: mover para a pasta dela</p>
         )}
-        {a.status === "ignorado" && a.motivo && (
+        {a.motivo && (
           <p className="mt-1 text-xs text-muted-foreground">Motivo: {a.motivo}</p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -139,6 +158,10 @@ export function VerificacaoSharePoint() {
               >
                 Ignorar
               </Button>
+              <Button type="button" size="sm" variant="outline" disabled={a.naoEncontrado}
+                onClick={() => { setAssinatura({ arquivo: a, atoId: null }); setConfirmarAssinatura(false); versao.reset(); }}>
+                Marcar como versão assinada do ato…
+              </Button>
               <Button type="button" size="sm" variant="outline" disabled>
                 Cadastrar ato (em breve)
               </Button>
@@ -153,7 +176,8 @@ export function VerificacaoSharePoint() {
             >
               Desfazer
             </Button>
-          ) : null}
+          ) : a.status === "complementar" ? <Button type="button" size="sm" variant="outline" disabled={versao.isPending}
+            onClick={() => versao.mutate({ arquivoId: a.id, atoId: null })}>Desvincular</Button> : null}
         </div>
       </li>
     );
@@ -180,12 +204,12 @@ export function VerificacaoSharePoint() {
         Somente leitura no SharePoint; executada uma vez a cada clique.
       </p>
 
-      {(mutacao.error ?? mudanca.error ?? vinculacao.error) && (
+      {(mutacao.error ?? mudanca.error ?? vinculacao.error ?? versao.error) && (
         <p
           role="alert"
           className="mt-4 whitespace-pre-wrap break-words rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
         >
-          {(mutacao.error ?? mudanca.error ?? vinculacao.error)?.message}
+          {(mutacao.error ?? mudanca.error ?? vinculacao.error ?? versao.error)?.message}
         </p>
       )}
 
@@ -237,6 +261,7 @@ export function VerificacaoSharePoint() {
               {resultado.sociedades.map((s) => {
                 const novos = s.arquivos.filter((a) => a.status === "novo" && !a.naoEncontrado);
                 const ignorados = s.arquivos.filter((a) => a.status === "ignorado" && !a.naoEncontrado);
+                const complementares = s.arquivos.filter((a) => a.status === "complementar" && !a.naoEncontrado);
                 const ausentes = s.arquivos.filter((a) => a.naoEncontrado);
                 return (
                   <article key={s.sociedadeId} className="rounded-lg border p-4">
@@ -244,12 +269,13 @@ export function VerificacaoSharePoint() {
                       <h3 className="font-display text-lg font-semibold text-primary">{s.sigla}</h3>
                       <span className="text-sm text-muted-foreground">{s.nome}</span>
                     </div>
-                    <dl className="mt-4 grid grid-cols-3 gap-2">
+                    <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {(
                         [
                           ["Novos", s.contadores.novos],
                           ["Ignorados", s.contadores.ignorados],
                           ["Cadastrados", s.contadores.cadastrados],
+                          ["Complementares", s.contadores.complementares],
                         ] as const
                       ).map(([rotulo, total]) => (
                         <div key={rotulo} className="rounded-md bg-muted/50 p-3 text-center">
@@ -271,6 +297,11 @@ export function VerificacaoSharePoint() {
                     ) : (
                       <ul className="mt-3 space-y-3">{novos.map(itemArquivo)}</ul>
                     )}
+                    <h4 className="mt-5 text-sm font-semibold text-primary">Complementares <Badge variant="secondary" className="ml-1">{complementares.length}</Badge></h4>
+                    {complementares.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhuma versão assinada vinculada.</p> : <ul className="mt-3 space-y-3">{complementares.map((a) => <li key={a.id}>
+                      <p className="mb-1 text-xs text-muted-foreground">Versão assinada · {s.atos?.find((ato) => ato.id === a.atoId)?.titulo ?? "Ato vinculado"}</p>
+                      <ul>{itemArquivo(a)}</ul>
+                    </li>)}</ul>}
                     {mostrarIgnorados && (
                       <>
                         <h4 className="mt-5 text-sm font-semibold text-primary">
@@ -348,6 +379,25 @@ export function VerificacaoSharePoint() {
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><LinkSharePoint url={a.webUrl} /><Button size="sm" variant="outline" onClick={() => setArquivoEscolhido(a)}>Escolher</Button></div>
               </li>)}
           </ul>}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={assinatura !== null} onOpenChange={(aberto) => { if (!aberto && !versao.isPending) setAssinatura(null); }}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{confirmarAssinatura ? "Confirmar versão assinada" : "Marcar como versão assinada do ato…"}</DialogTitle>
+            <DialogDescription className="break-words">{assinatura?.arquivo.nome}</DialogDescription>
+          </DialogHeader>
+          {versao.error && <p role="alert" className="break-words text-sm text-destructive">{versao.error.message}</p>}
+          {confirmarAssinatura ? <>
+            <p className="break-words text-sm">Vincular este arquivo como versão assinada de “{resultado?.sociedades.flatMap((s) => s.atos ?? []).find((a) => a.id === assinatura?.atoId)?.titulo}”, mantendo o documento principal?</p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" disabled={versao.isPending} onClick={() => setConfirmarAssinatura(false)}>Voltar</Button>
+              <Button disabled={versao.isPending} onClick={() => { if (assinatura?.atoId) versao.mutate({ arquivoId: assinatura.arquivo.id, atoId: assinatura.atoId }); }}>Confirmar versão assinada</Button>
+            </div>
+          </> : <ul className="space-y-3">{resultado?.sociedades.find((s) => s.arquivos.some((a) => a.id === assinatura?.arquivo.id))?.atos?.map((ato) => <li key={ato.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <span className="min-w-0 break-words text-sm">{rotuloAlteracao(ato.numero)} · {ato.titulo}</span>
+            <Button size="sm" variant="outline" onClick={() => { setAssinatura((v) => v && ({ ...v, atoId: ato.id })); setConfirmarAssinatura(true); }}>Escolher ato</Button>
+          </li>)}</ul>}
         </DialogContent>
       </Dialog>
     </section>

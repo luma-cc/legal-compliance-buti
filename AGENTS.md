@@ -22,3 +22,5 @@
 - `proteger_novas_tabelas()` must stay idempotent (skip existing baseline policy) because one migration can report the same table several times.
 - SharePoint verification writes only to our DB (sharepoint_arquivos, and arquivo_nome/url/uri of matched atos); Graph stays GET-only. Rules live in `src/lib/societario/sharepoint.ts` so they are unit-tested apart from I/O.
 - Link a new SharePoint file to an act through the authorized SECURITY INVOKER database function; one transaction validates the society and updates both records without partial links.
+
+- Signed SharePoint copies use an optional act foreign key and a partial unique index; an authorized SECURITY INVOKER function validates and changes links atomically so one act keeps one signed copy without changing its main document.

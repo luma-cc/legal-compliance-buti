@@ -32,16 +32,19 @@ export interface ArquivoPainel {
   statusManual: boolean;
   naoEncontrado: boolean;
   sociedadeSugerida: string | null;
+  atoId: string | null;
+  papel: string | null;
 }
 
 export interface SociedadePainel {
   sociedadeId: string;
   sigla: string;
   nome: string;
-  contadores: { novos: number; ignorados: number; cadastrados: number };
+  contadores: { novos: number; ignorados: number; cadastrados: number; complementares: number };
   arquivos: ArquivoPainel[];
   linksAtualizados: { numero: number; titulo: string; nome: string }[];
   atosSemArquivo: AtoSemArquivo[];
+  atos: { id: string; numero: number; titulo: string }[];
 }
 
 export interface ResultadoPainelSharePoint {
@@ -116,7 +119,7 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
         const existentes: RegistroExistente[] = [];
         for (let inicio = 0; ; inicio += 1000) {
           const r = await db.from("sharepoint_arquivos")
-            .select("item_id, status, motivo, status_manual")
+            .select("item_id, status, motivo, status_manual, ato_id, papel")
             .eq("sociedade_id", sociedade.id).order("id").range(inicio, inicio + 999);
           if (r.error) throw new Error(`Não foi possível ler os arquivos: ${r.error.message}`);
           existentes.push(...(r.data ?? []));
@@ -176,6 +179,8 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
           statusManual: r.status_manual,
           naoEncontrado: !vistos.has(r.item_id) && arquivoNaoEncontrado(r.visto_em, verificadoEm),
           sociedadeSugerida: r.sociedade_sugerida,
+          atoId: r.ato_id,
+          papel: r.papel,
         })).sort((a, b) => (a.subpasta ?? "").localeCompare(b.subpasta ?? "", "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"));
         total += atualizacoes.length;
         resultados.push({
@@ -184,6 +189,7 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
           nome: sociedade.nome,
           contadores: contarArquivos(lista),
           arquivos: lista,
+          atos: atosSociedade.map(({ id, numero, titulo }) => ({ id, numero, titulo })),
           atosSemArquivo: compararArquivosComAtos(sociedade, arquivos, atosSociedade).atosSemArquivo,
           linksAtualizados: atualizacoes.map((a) => ({
             numero: a.numero,
@@ -244,7 +250,7 @@ export const alterarStatusArquivo = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
     if (atual.error) throw new Error("Arquivo não encontrado.");
-    if (atual.data.status === "cadastrado")
+    if (atual.data.status === "cadastrado" || atual.data.status === "complementar")
       throw new Error("Arquivo cadastrado em um ato não pode mudar de situação.");
     const campos =
       data.acao === "ignorar"
@@ -265,4 +271,13 @@ export const vincularArquivoAto = createServerFn({ method: "POST" })
     });
     if (r.error) throw new Error(`Não foi possível vincular o arquivo: ${r.error.message}`);
     return { atoId: data.atoId, arquivoId: data.arquivoId };
+  });
+
+export const alterarVersaoAssinada = createServerFn({ method: "POST" })
+  .middleware([requireAuthorizedUser])
+  .inputValidator((d) => z.object({ arquivoId: z.string().uuid(), atoId: z.string().uuid().nullable() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const r = await context.supabase.rpc("alterar_versao_assinada", { p_arquivo_id: data.arquivoId, ...(data.atoId === null ? {} : { p_ato_id: data.atoId }) });
+    if (r.error) throw new Error(`Não foi possível alterar a versão assinada: ${r.error.message}`);
+    return { arquivoId: data.arquivoId, atoId: data.atoId };
   });

@@ -28,3 +28,8 @@
 - [x] Classificar documentos de apoio, prefixos de outras sociedades, Clicksign e minutas da constituição.
 - [x] Mostrar atos sem arquivo e permitir vinculação confirmada somente no banco.
 - [x] Testar regras e vinculação; executar verificação real e informar resultados.
+
+## Versões assinadas
+- [x] Adicionar vínculo opcional e papel com proteção contra duplicatas.
+- [x] Classificar complementares, permitir vincular/desvincular e exibir segundo link.
+- [x] Testar e executar verificação real; informar contadores e atos vinculados.

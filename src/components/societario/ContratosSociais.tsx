@@ -125,6 +125,7 @@ function Detalhe({ sociedade: s, dados }: { sociedade: Sociedade; dados: DadosCo
           </div>
           {atos.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum ato registrado.</p>
             : <ol className="mt-4 space-y-4 border-l-2 border-border pl-5">{atos.map((a) => {
+              const assinada = dados.assinadas?.find((f) => f.ato_id === a.id);
               const ehVigente = a.id === vigente?.id;
               return (
                 <li key={a.id} className={`relative rounded-lg border p-4 ${ehVigente ? "border-accent bg-accent/10" : "bg-card"}`}>
@@ -138,6 +139,7 @@ function Detalhe({ sociedade: s, dados }: { sociedade: Sociedade; dados: DadosCo
                   {a.resumo && <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{a.resumo}</p>}
                   {a.arquivo_url && /^https?:\/\//i.test(a.arquivo_url) && <a href={a.arquivo_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm text-accent underline-offset-2 hover:underline">
                     <ExternalLink className="h-3.5 w-3.5" />{a.arquivo_nome || "Abrir documento"}</a>}
+                  {assinada?.web_url && /^https?:\/\//i.test(assinada.web_url) && <a href={assinada.web_url} target="_blank" rel="noopener noreferrer" className="mt-2 flex w-fit items-center gap-1 text-sm text-accent underline-offset-2 hover:underline"><ExternalLink className="h-3.5 w-3.5" />Versão assinada</a>}
                 </li>
               );
             })}</ol>}
