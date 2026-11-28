@@ -50,6 +50,13 @@
       "when": 1795867645962,
       "tag": "0006_sharepoint_arquivos",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795869822185,
+      "tag": "0007_sharepoint_sociedade_sugerida_vinculacao",
+      "breakpoints": true
     }
   ]
 }

@@ -1,17 +1,21 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, FolderSearch, LoaderCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   alterarStatusArquivo,
   verificarSharePointSocietario,
+  vincularArquivoAto,
   type ArquivoPainel,
   type ResultadoPainelSharePoint,
 } from "@/lib/societario/sharepoint-societario.functions";
-import { rotuloAlteracao } from "@/lib/societario/contratos-sociais";
+import { CHAVE_CONTRATOS_SOCIAIS, rotuloAlteracao } from "@/lib/societario/contratos-sociais";
+import { contarArquivos } from "@/lib/societario/sharepoint";
 
 function dataHora(valor: string | null): string {
   if (!valor) return "—";
@@ -39,12 +43,19 @@ function LinkSharePoint({ url }: { url: string | null }) {
 export function VerificacaoSharePoint() {
   const verificar = useServerFn(verificarSharePointSocietario);
   const alterar = useServerFn(alterarStatusArquivo);
+  const vincular = useServerFn(vincularArquivoAto);
+  const queryClient = useQueryClient();
+  const [vinculo, setVinculo] = useState<{ sociedadeId: string; atoId: string; titulo: string } | null>(null);
+  const [arquivoEscolhido, setArquivoEscolhido] = useState<ArquivoPainel | null>(null);
   const [resultado, setResultado] = useState<ResultadoPainelSharePoint | null>(null);
   const [mostrarIgnorados, setMostrarIgnorados] = useState(false);
   const [motivos, setMotivos] = useState<Record<string, string>>({});
   const mutacao = useMutation({
     mutationFn: () => verificar(),
-    onSuccess: (dados) => setResultado(dados),
+    onSuccess: (dados) => {
+      setResultado(dados);
+      void queryClient.invalidateQueries({ queryKey: CHAVE_CONTRATOS_SOCIAIS });
+    },
   });
   const mudanca = useMutation({
     mutationFn: (v: { id: string; acao: "ignorar" | "desfazer"; motivo?: string | undefined }) =>
@@ -57,19 +68,29 @@ export function VerificacaoSharePoint() {
             const arquivos = s.arquivos.map((a) =>
               a.id === v.id ? { ...a, ...campos, statusManual: true } : a,
             );
-            const presentes = arquivos.filter((a) => !a.naoEncontrado);
             return {
               ...s,
               arquivos,
-              contadores: {
-                novos: presentes.filter((a) => a.status === "novo").length,
-                ignorados: presentes.filter((a) => a.status === "ignorado").length,
-                cadastrados: presentes.filter((a) => a.status === "cadastrado").length,
-              },
+               contadores: contarArquivos(arquivos),
             };
           }),
         },
       ),
+  });
+
+  const vinculacao = useMutation({
+    mutationFn: (v: { atoId: string; arquivoId: string }) => vincular({ data: v }),
+    onSuccess: (v) => {
+      setResultado((r) => r && ({ ...r, sociedades: r.sociedades.map((s) => {
+        const arquivos = s.arquivos.map((a) => a.id === v.arquivoId
+          ? { ...a, status: "cadastrado", motivo: null, statusManual: false, possivelVersaoDe: null }
+          : a);
+        return { ...s, arquivos, contadores: contarArquivos(arquivos), atosSemArquivo: s.atosSemArquivo.filter((a) => a.id !== v.atoId) };
+      }) }));
+      setVinculo(null);
+      setArquivoEscolhido(null);
+      void queryClient.invalidateQueries({ queryKey: CHAVE_CONTRATOS_SOCIAIS });
+    },
   });
 
   const comLinks = resultado?.sociedades.filter((s) => s.linksAtualizados.length > 0) ?? [];
@@ -88,8 +109,11 @@ export function VerificacaoSharePoint() {
         )}
         {a.status === "novo" && a.possivelVersaoDe !== null && (
           <p className="mt-1 text-xs font-medium text-primary">
-            Possível versão do ato {a.possivelVersaoDe} (já cadastrado)
+            Possível cópia ou versão anterior do ato {a.possivelVersaoDe} (já cadastrado)
           </p>
+        )}
+        {a.sociedadeSugerida && (
+          <p className="mt-1 text-xs font-medium text-primary">Parece ser da {a.sociedadeSugerida}: mover para a pasta dela</p>
         )}
         {a.status === "ignorado" && a.motivo && (
           <p className="mt-1 text-xs text-muted-foreground">Motivo: {a.motivo}</p>
@@ -119,7 +143,7 @@ export function VerificacaoSharePoint() {
                 Cadastrar ato (em breve)
               </Button>
             </>
-          ) : (
+          ) : a.status === "ignorado" ? (
             <Button
               type="button"
               size="sm"
@@ -129,7 +153,7 @@ export function VerificacaoSharePoint() {
             >
               Desfazer
             </Button>
-          )}
+          ) : null}
         </div>
       </li>
     );
@@ -156,12 +180,12 @@ export function VerificacaoSharePoint() {
         Somente leitura no SharePoint; executada uma vez a cada clique.
       </p>
 
-      {(mutacao.error ?? mudanca.error) && (
+      {(mutacao.error ?? mudanca.error ?? vinculacao.error) && (
         <p
           role="alert"
           className="mt-4 whitespace-pre-wrap break-words rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
         >
-          {(mutacao.error ?? mudanca.error)?.message}
+          {(mutacao.error ?? mudanca.error ?? vinculacao.error)?.message}
         </p>
       )}
 
@@ -195,10 +219,10 @@ export function VerificacaoSharePoint() {
 
           {resultado.sociedades.length > 0 && (
             <label className="mt-4 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
+                id="mostrar-ignorados"
                 checked={mostrarIgnorados}
-                onChange={(e) => setMostrarIgnorados(e.target.checked)}
+                onCheckedChange={(v) => setMostrarIgnorados(v === true)}
               />
               Mostrar ignorados
             </label>
@@ -211,8 +235,9 @@ export function VerificacaoSharePoint() {
           ) : (
             <div className="mt-5 space-y-6">
               {resultado.sociedades.map((s) => {
-                const novos = s.arquivos.filter((a) => a.status === "novo");
-                const ignorados = s.arquivos.filter((a) => a.status === "ignorado");
+                const novos = s.arquivos.filter((a) => a.status === "novo" && !a.naoEncontrado);
+                const ignorados = s.arquivos.filter((a) => a.status === "ignorado" && !a.naoEncontrado);
+                const ausentes = s.arquivos.filter((a) => a.naoEncontrado);
                 return (
                   <article key={s.sociedadeId} className="rounded-lg border p-4">
                     <div className="flex flex-wrap items-center gap-2">
@@ -257,6 +282,26 @@ export function VerificacaoSharePoint() {
                         <ul className="mt-3 space-y-3">{ignorados.map(itemArquivo)}</ul>
                       </>
                     )}
+                    <h4 className="mt-5 text-sm font-semibold text-primary">Atos sem arquivo na pasta <Badge variant="secondary" className="ml-1">{s.atosSemArquivo.length}</Badge></h4>
+                    {s.atosSemArquivo.length === 0 ? (
+                      <p className="mt-2 text-sm text-muted-foreground">Nenhum ato sem arquivo na pasta.</p>
+                    ) : (
+                      <ul className="mt-3 space-y-3">
+                        {s.atosSemArquivo.map((a) => (
+                          <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 text-sm">
+                            <span className="min-w-0 break-words">{rotuloAlteracao(a.numero)} · {a.titulo}</span>
+                            <Button type="button" size="sm" variant="outline" disabled={novos.length === 0}
+                              onClick={() => { setVinculo({ sociedadeId: s.sociedadeId, atoId: a.id, titulo: a.titulo }); setArquivoEscolhido(null); vinculacao.reset(); }}>
+                              Vincular a um arquivo novo
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {ausentes.length > 0 && <>
+                      <h4 className="mt-5 text-sm font-semibold text-primary">Arquivos não encontrados na última verificação</h4>
+                      <ul className="mt-3 space-y-3">{ausentes.map(itemArquivo)}</ul>
+                    </>}
                   </article>
                 );
               })}
@@ -280,6 +325,31 @@ export function VerificacaoSharePoint() {
           )}
         </div>
       )}
+      <Dialog open={vinculo !== null} onOpenChange={(aberto) => { if (!aberto && !vinculacao.isPending) { setVinculo(null); setArquivoEscolhido(null); } }}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{arquivoEscolhido ? "Confirmar vinculação" : "Vincular a um arquivo novo"}</DialogTitle>
+            <DialogDescription className="break-words">{vinculo?.titulo}</DialogDescription>
+          </DialogHeader>
+          {arquivoEscolhido ? <>
+            <p className="break-words text-sm">Vincular “{arquivoEscolhido.nome}” a este ato e substituir o nome, o link e a referência atuais?</p>
+            <LinkSharePoint url={arquivoEscolhido.webUrl} />
+            {vinculacao.error && <p role="alert" className="break-words text-sm text-destructive">{vinculacao.error.message}</p>}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" disabled={vinculacao.isPending} onClick={() => setArquivoEscolhido(null)}>Voltar</Button>
+              <Button disabled={vinculacao.isPending} onClick={() => { if (vinculo) vinculacao.mutate({ atoId: vinculo.atoId, arquivoId: arquivoEscolhido.id }); }}>
+                {vinculacao.isPending ? "Vinculando…" : "Confirmar vinculação"}
+              </Button>
+            </div>
+          </> : <ul className="space-y-3">
+            {resultado?.sociedades.find((s) => s.sociedadeId === vinculo?.sociedadeId)?.arquivos
+              .filter((a) => a.status === "novo" && !a.naoEncontrado).map((a) => <li key={a.id} className="border-b pb-3">
+                <p className="break-words text-sm">{a.nome}</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><LinkSharePoint url={a.webUrl} /><Button size="sm" variant="outline" onClick={() => setArquivoEscolhido(a)}>Escolher</Button></div>
+              </li>)}
+          </ul>}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

@@ -1,15 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAuthorizedUser } from "@/lib/auth/authorized-middleware";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   caminhoGraphNextLink,
   extrairPastaSharePoint,
   listarArquivosDaPasta,
   mensagemErroGraph,
+  compararArquivosComAtos,
+  type AtoSemArquivo,
   type AtoParaVerificacao,
   type GraphListResponse,
 } from "./sharepoint-societario";
-import { classificarArquivos } from "./sharepoint";
+import { arquivoNaoEncontrado, classificarArquivos, contarArquivos, type RegistroExistente } from "./sharepoint";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/microsoft_sharepoint";
 const CAMPOS_ATOS = "id, sociedade_id, numero, titulo, arquivo_nome, arquivo_uri, arquivo_url";
@@ -28,6 +31,7 @@ export interface ArquivoPainel {
   possivelVersaoDe: number | null;
   statusManual: boolean;
   naoEncontrado: boolean;
+  sociedadeSugerida: string | null;
 }
 
 export interface SociedadePainel {
@@ -37,6 +41,7 @@ export interface SociedadePainel {
   contadores: { novos: number; ignorados: number; cadastrados: number };
   arquivos: ArquivoPainel[];
   linksAtualizados: { numero: number; titulo: string; nome: string }[];
+  atosSemArquivo: AtoSemArquivo[];
 }
 
 export interface ResultadoPainelSharePoint {
@@ -75,15 +80,15 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
     const verificadoEm = new Date().toISOString();
     const sociedadesResposta = await db
       .from("sociedades")
-      .select("id, sigla, nome, pasta_uri, subpastas_atos")
+      .select("id, sigla, nome, nome_fantasia, pasta_uri, subpastas_atos")
       .eq("externa", false)
-      .not("pasta_uri", "is", null)
       .order("ordem")
       .order("sigla")
       .limit(1000);
     if (sociedadesResposta.error)
       throw new Error(`Não foi possível ler as sociedades: ${sociedadesResposta.error.message}`);
-    const sociedades = (sociedadesResposta.data ?? []).filter((s) => Boolean(s.pasta_uri?.trim()));
+    const identificacoes = sociedadesResposta.data ?? [];
+    const sociedades = identificacoes.filter((s) => Boolean(s.pasta_uri?.trim()));
     if (sociedades.length === 0)
       return { verificadoEm, sociedades: [], pastasNovas: [], totalLinksAtualizados: 0 };
     const ids = sociedades.map((s) => s.id);
@@ -105,45 +110,58 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
     let total = 0;
     for (const sociedade of sociedades) {
       try {
-        const pasta = extrairPastaSharePoint(sociedade.pasta_uri!);
+        if (!sociedade.pasta_uri) continue;
+        const pasta = extrairPastaSharePoint(sociedade.pasta_uri);
         const arquivos = await listarArquivosDaPasta(pasta, obterGraph);
-        const existentesR = await db
-          .from("sharepoint_arquivos")
-          .select("item_id, status, motivo, status_manual")
-          .eq("sociedade_id", sociedade.id)
-          .limit(5000);
-        if (existentesR.error) throw new Error(existentesR.error.message);
+        const existentes: RegistroExistente[] = [];
+        for (let inicio = 0; ; inicio += 1000) {
+          const r = await db.from("sharepoint_arquivos")
+            .select("item_id, status, motivo, status_manual")
+            .eq("sociedade_id", sociedade.id).order("id").range(inicio, inicio + 999);
+          if (r.error) throw new Error(`Não foi possível ler os arquivos: ${r.error.message}`);
+          existentes.push(...(r.data ?? []));
+          if ((r.data ?? []).length < 1000) break;
+        }
+        const atosSociedade = atos.filter((a) => a.sociedade_id === sociedade.id);
         const { registros, atualizacoes } = classificarArquivos({
           pasta,
           arquivos,
-          atos: atos.filter((a) => a.sociedade_id === sociedade.id),
+          atos: atosSociedade,
           subpastasAtos: sociedade.subpastas_atos,
-          existentes: existentesR.data ?? [],
+          existentes,
+          sociedadeId: sociedade.id,
+          sociedades: identificacoes,
         });
 
         for (const at of atualizacoes) {
-          const u = await db.from("atos_societarios").update(at.campos).eq("id", at.atoId);
+          const u = await db.from("atos_societarios").update(at.campos).eq("id", at.atoId).select("id").single();
           if (u.error) throw new Error(`Não foi possível atualizar o link do ato: ${u.error.message}`);
         }
-        if (registros.length > 0) {
+        for (let inicio = 0; inicio < registros.length; inicio += 500) {
+          const lote = registros.slice(inicio, inicio + 500);
           const up = await db
             .from("sharepoint_arquivos")
             .upsert(
-              registros.map((r) => ({ ...r, sociedade_id: sociedade.id, visto_em: verificadoEm })),
+              lote.map((r) => ({ ...r, sociedade_id: sociedade.id, visto_em: verificadoEm })),
               { onConflict: "sociedade_id,item_id" },
-            );
+            ).select("item_id");
           if (up.error) throw new Error(`Não foi possível gravar os arquivos: ${up.error.message}`);
+          if (up.data?.length !== lote.length)
+            throw new Error("Não foi possível confirmar a gravação de todos os arquivos.");
         }
 
-        const todos = await db
-          .from("sharepoint_arquivos")
-          .select("*")
-          .eq("sociedade_id", sociedade.id)
-          .order("subpasta", { nullsFirst: true })
-          .order("nome")
-          .limit(5000);
-        if (todos.error) throw new Error(todos.error.message);
-        const lista: ArquivoPainel[] = (todos.data ?? []).map((r) => ({
+        const todos: Tables<"sharepoint_arquivos">[] = [];
+        for (let inicio = 0; ; inicio += 1000) {
+          const r = await db.from("sharepoint_arquivos").select("*")
+            .eq("sociedade_id", sociedade.id).order("id").range(inicio, inicio + 999);
+          if (r.error) throw new Error(`Não foi possível reler os arquivos gravados: ${r.error.message}`);
+          todos.push(...(r.data ?? []));
+          if ((r.data ?? []).length < 1000) break;
+        }
+        const vistos = new Set(arquivos.map((a) => a.id));
+        if (registros.some((r) => !todos.some((t) => t.item_id === r.item_id && !arquivoNaoEncontrado(t.visto_em, verificadoEm))))
+          throw new Error("A gravação dos arquivos não foi confirmada na leitura. Verifique as permissões de acesso.");
+        const lista: ArquivoPainel[] = todos.map((r) => ({
           id: r.id,
           itemId: r.item_id,
           nome: r.nome ?? "",
@@ -156,20 +174,17 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
           etiquetas: r.etiquetas,
           possivelVersaoDe: r.possivel_versao_de,
           statusManual: r.status_manual,
-          naoEncontrado: r.visto_em !== verificadoEm,
-        }));
-        const presentes = lista.filter((a) => !a.naoEncontrado);
+          naoEncontrado: !vistos.has(r.item_id) && arquivoNaoEncontrado(r.visto_em, verificadoEm),
+          sociedadeSugerida: r.sociedade_sugerida,
+        })).sort((a, b) => (a.subpasta ?? "").localeCompare(b.subpasta ?? "", "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"));
         total += atualizacoes.length;
         resultados.push({
           sociedadeId: sociedade.id,
           sigla: sociedade.sigla,
           nome: sociedade.nome,
-          contadores: {
-            novos: presentes.filter((a) => a.status === "novo").length,
-            ignorados: presentes.filter((a) => a.status === "ignorado").length,
-            cadastrados: presentes.filter((a) => a.status === "cadastrado").length,
-          },
+          contadores: contarArquivos(lista),
           arquivos: lista,
+          atosSemArquivo: compararArquivosComAtos(sociedade, arquivos, atosSociedade).atosSemArquivo,
           linksAtualizados: atualizacoes.map((a) => ({
             numero: a.numero,
             titulo: a.titulo,
@@ -184,15 +199,18 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
 
     // Pastas novas: filhos da pasta pai que não correspondem a nenhum pasta_uri.
     const pastasNovas: ResultadoPainelSharePoint["pastasNovas"] = [];
-    const primeira = extrairPastaSharePoint(sociedades[0]!.pasta_uri!);
+    const primeiraUri = sociedades[0]?.pasta_uri;
+    if (!primeiraUri) return { verificadoEm, sociedades: resultados, pastasNovas, totalLinksAtualizados: total };
+    const primeira = extrairPastaSharePoint(primeiraUri);
     const item = await obterGraph<{ parentReference?: { id?: string } }>(
       `/drives/${encodeURIComponent(primeira.driveId)}/items/${encodeURIComponent(primeira.itemId)}?$select=id,parentReference`,
     );
     const paiId = item.parentReference?.id;
     if (paiId) {
       const todas = await db.from("sociedades").select("pasta_uri").not("pasta_uri", "is", null);
+      if (todas.error) throw new Error(`Não foi possível ler as pastas conhecidas: ${todas.error.message}`);
       const conhecidas = new Set(
-        (todas.data ?? []).map((s) => s.pasta_uri!.trim().replace(/\/+$/, "").split("/").pop()),
+        (todas.data ?? []).map((s) => s.pasta_uri?.trim().replace(/\/+$/, "").split("/").pop()),
       );
       let proximo: string | undefined =
         `/drives/${encodeURIComponent(primeira.driveId)}/items/${encodeURIComponent(paiId)}/children?$select=id,name,folder,webUrl`;
@@ -232,7 +250,19 @@ export const alterarStatusArquivo = createServerFn({ method: "POST" })
       data.acao === "ignorar"
         ? { status: "ignorado", motivo: data.motivo || "ignorado manualmente", status_manual: true }
         : { status: "novo", motivo: null, status_manual: true };
-    const r = await context.supabase.from("sharepoint_arquivos").update(campos).eq("id", data.id);
+    const r = await context.supabase.from("sharepoint_arquivos").update(campos).eq("id", data.id).select("id").single();
     if (r.error) throw new Error(`Não foi possível salvar: ${r.error.message}`);
     return campos;
+  });
+
+export const vincularArquivoAto = createServerFn({ method: "POST" })
+  .middleware([requireAuthorizedUser])
+  .inputValidator((d) => z.object({ atoId: z.string().uuid(), arquivoId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const r = await context.supabase.rpc("vincular_arquivo_societario", {
+      p_ato_id: data.atoId,
+      p_arquivo_id: data.arquivoId,
+    });
+    if (r.error) throw new Error(`Não foi possível vincular o arquivo: ${r.error.message}`);
+    return { atoId: data.atoId, arquivoId: data.arquivoId };
   });

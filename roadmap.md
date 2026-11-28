@@ -21,10 +21,10 @@
 - [x] Guardar arquivos da pasta com status, regras e subpastas_atos vazia.
 - [x] Atualizar nome/link/URI dos atos casados quando o arquivo é movido ou renomeado.
 - [x] Painel com novos, ignorados, links atualizados e pastas novas.
-- [ ] Rodar a verificação real (aguarda clique de usuária autorizada no app).
+- [x] Rodar a verificação real com conta temporária autorizada; sem escrita no SharePoint.
 
 ## SharePoint C2a.1
-- [ ] Corrigir presença e contadores com confirmação de gravação e erros visíveis.
-- [ ] Classificar documentos de apoio, prefixos de outras sociedades, Clicksign e minutas da constituição.
-- [ ] Mostrar atos sem arquivo e permitir vinculação confirmada somente no banco.
-- [ ] Testar regras e vinculação; executar verificação real e informar resultados.
+- [x] Corrigir presença e contadores com confirmação de gravação e erros visíveis.
+- [x] Classificar documentos de apoio, prefixos de outras sociedades, Clicksign e minutas da constituição.
+- [x] Mostrar atos sem arquivo e permitir vinculação confirmada somente no banco.
+- [x] Testar regras e vinculação; executar verificação real e informar resultados.

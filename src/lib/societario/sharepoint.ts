@@ -26,6 +26,7 @@ export interface RegistroArquivo {
   etiquetas: string | null;
   possivel_versao_de: number | null;
   status_manual: boolean;
+  sociedade_sugerida: string | null;
 }
 
 export interface AtualizacaoLinkAto {
@@ -35,7 +36,40 @@ export interface AtualizacaoLinkAto {
   campos: { arquivo_nome: string; arquivo_url: string | null; arquivo_uri?: string };
 }
 
-const ETIQUETAS = ["registrada", "assinada", "minuta", "rascunho", "limpa"] as const;
+const ETIQUETAS = ["registrada", "assinada", "minuta", "rascunho", "limpa", "clicksign"] as const;
+const APOIO = ["cartão cnpj", "qsa", "certidão", "comprovante", "protocolo", "capa", "recibo", "guia"] as const;
+
+export interface SociedadeIdentificacao {
+  id: string;
+  sigla: string;
+  nome: string;
+  nome_fantasia: string | null;
+}
+
+export function sociedadeSugerida(nome: string, sociedadeId: string, sociedades: SociedadeIdentificacao[]): string | null {
+  const prefixo = /^\(([^)]+)\)/u.exec(nome.trim())?.[1];
+  if (!prefixo) return null;
+  const normalizar = (valor: string) => normalizarNomeArquivo(valor).replace(/\s*\(.*\)\s*$/u, "").replace(/\s+(?:ltda\.?|s\/?a\.?)$/u, "");
+  const procurado = normalizar(prefixo);
+  const encontrada = sociedades.find((s) => [s.sigla, s.nome, s.nome_fantasia, `CA-${s.sigla}`]
+    .some((alias) => alias && normalizar(alias) === procurado));
+  return encontrada && encontrada.id !== sociedadeId ? encontrada.sigla : null;
+}
+
+/** Datas equivalentes vêm do banco com +00:00 e do Graph/app com Z. */
+export function arquivoNaoEncontrado(vistoEm: string | null, verificadoEm: string): boolean {
+  const visto = vistoEm ? Date.parse(vistoEm) : NaN;
+  return !Number.isFinite(visto) || visto < Date.parse(verificadoEm);
+}
+
+export function contarArquivos(arquivos: { status: string; naoEncontrado: boolean }[]) {
+  const presentes = arquivos.filter((a) => !a.naoEncontrado);
+  return {
+    novos: presentes.filter((a) => a.status === "novo").length,
+    ignorados: presentes.filter((a) => a.status === "ignorado").length,
+    cadastrados: presentes.filter((a) => a.status === "cadastrado").length,
+  };
+}
 
 /** "36ª ACS", "14º Alteração" → número; "Contrato social"/"Constituição" sem número → 0. */
 export function detectarNumero(nome: string): number | null {
@@ -48,7 +82,7 @@ export function detectarNumero(nome: string): number | null {
 
 export function detectarEtiquetas(nome: string): string | null {
   const n = normalizarNomeArquivo(nome);
-  const achadas = ETIQUETAS.filter((e) => new RegExp(`\\b${e}s?\\b`, "u").test(n));
+  const achadas = ETIQUETAS.filter((e) => e === "clicksign" ? n.includes(e) : new RegExp(`\\b${e}s?\\b`, "u").test(n));
   return achadas.length ? achadas.join(", ") : null;
 }
 
@@ -72,8 +106,11 @@ export function classificarArquivos(params: {
   atos: AtoParaVerificacao[];
   subpastasAtos: string | null;
   existentes: RegistroExistente[];
+  sociedadeId?: string;
+  sociedades?: SociedadeIdentificacao[];
 }): { registros: RegistroArquivo[]; atualizacoes: AtualizacaoLinkAto[] } {
-  const { pasta, arquivos, atos, existentes } = params;
+  const { pasta, arquivos, existentes } = params;
+  const atos = params.sociedadeId ? params.atos.filter((a) => a.sociedade_id === params.sociedadeId) : params.atos;
   const subpastasAtos = listaSubpastasAtos(params.subpastasAtos);
   const numerosCadastrados = new Set(atos.map((a) => a.numero));
   const porItem = new Map(existentes.map((e) => [e.item_id, e]));
@@ -109,6 +146,7 @@ export function classificarArquivos(params: {
       numero_detectado: numero,
       etiquetas: detectarEtiquetas(arquivo.nome),
       possivel_versao_de: null as number | null,
+      sociedade_sugerida: sociedadeSugerida(arquivo.nome, params.sociedadeId ?? "", params.sociedades ?? []),
     };
     if (casados.length > 0)
       return { ...base, status: "cadastrado", motivo: null, status_manual: false };
@@ -121,6 +159,20 @@ export function classificarArquivos(params: {
         motivo: anterior.motivo,
         status_manual: true,
       };
+
+    if (base.sociedade_sugerida)
+      return { ...base, status: "novo", motivo: null, status_manual: false };
+
+    const nome = normalizarNomeArquivo(arquivo.nome);
+    const palavraApoio = APOIO.find((palavra) => nome.includes(normalizarNomeArquivo(palavra)));
+    if (palavraApoio)
+      return { ...base, status: "ignorado", motivo: `documento de apoio: ${palavraApoio}`, status_manual: false };
+
+    if (numero !== null && numerosCadastrados.has(numero) && nome.includes("clicksign"))
+      return { ...base, status: "ignorado", motivo: `cópia assinada (Clicksign) do ato ${numero}`, status_manual: false };
+
+    if (numero === 0 && numerosCadastrados.has(0) && /\.docx$/u.test(nome) && nome.includes("constituicao"))
+      return { ...base, status: "ignorado", motivo: "minuta da constituição", status_manual: false };
 
     const primeiraSubpasta = arquivo.subpasta.split("/")[0] ?? "";
     if (arquivo.subpasta && !subpastasAtos.includes(normalizarNomeArquivo(primeiraSubpasta)))

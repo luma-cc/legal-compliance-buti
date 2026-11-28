@@ -279,6 +279,7 @@ export type Database = {
           numero_detectado: number | null
           possivel_versao_de: number | null
           sociedade_id: string
+          sociedade_sugerida: string | null
           status: string
           status_manual: boolean
           subpasta: string | null
@@ -296,6 +297,7 @@ export type Database = {
           numero_detectado?: number | null
           possivel_versao_de?: number | null
           sociedade_id: string
+          sociedade_sugerida?: string | null
           status?: string
           status_manual?: boolean
           subpasta?: string | null
@@ -313,6 +315,7 @@ export type Database = {
           numero_detectado?: number | null
           possivel_versao_de?: number | null
           sociedade_id?: string
+          sociedade_sugerida?: string | null
           status?: string
           status_manual?: boolean
           subpasta?: string | null
@@ -491,6 +494,10 @@ export type Database = {
     }
     Functions: {
       usuario_autorizado: { Args: never; Returns: boolean }
+      vincular_arquivo_societario: {
+        Args: { p_arquivo_id: string; p_ato_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
