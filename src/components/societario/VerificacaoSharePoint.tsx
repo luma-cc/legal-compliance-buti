@@ -12,11 +12,14 @@ import {
   alterarVersaoAssinada,
   verificarSharePointSocietario,
   vincularArquivoAto,
+  lerArquivoSocietario,
   type ArquivoPainel,
+  type LeituraIA,
   type ResultadoPainelSharePoint,
 } from "@/lib/societario/sharepoint-societario.functions";
 import { CHAVE_CONTRATOS_SOCIAIS, rotuloAlteracao } from "@/lib/societario/contratos-sociais";
 import { contarArquivos } from "@/lib/societario/sharepoint";
+import { RevisaoLeituraIA, type DecisaoLeitura } from "./RevisaoLeituraIA";
 
 function dataHora(valor: string | null): string {
   if (!valor) return "—";
@@ -46,6 +49,8 @@ export function VerificacaoSharePoint() {
   const alterar = useServerFn(alterarStatusArquivo);
   const vincular = useServerFn(vincularArquivoAto);
   const alterarAssinada = useServerFn(alterarVersaoAssinada);
+  const lerIA = useServerFn(lerArquivoSocietario);
+  const [revisao, setRevisao] = useState<{ arquivo: ArquivoPainel; leitura: LeituraIA } | null>(null);
   const [assinatura, setAssinatura] = useState<{ arquivo: ArquivoPainel; atoId: string | null } | null>(null);
   const [confirmarAssinatura, setConfirmarAssinatura] = useState(false);
   const queryClient = useQueryClient();
@@ -112,6 +117,23 @@ export function VerificacaoSharePoint() {
     },
   });
 
+  const leitura = useMutation({
+    mutationFn: (a: ArquivoPainel) => lerIA({ data: { arquivoId: a.id } }),
+    onSuccess: (l, a) => setRevisao({ arquivo: a, leitura: l }),
+  });
+
+  function aplicarDecisao(arquivoId: string, d: DecisaoLeitura) {
+    setRevisao(null);
+    if (d.acao === "descartar") return;
+    const campos = d.acao === "cadastrar"
+      ? { status: "cadastrado", motivo: null, statusManual: false }
+      : { status: "ignorado", motivo: d.acao === "copia" ? `cópia do ato ${d.numero}` : d.motivo, statusManual: true };
+    setResultado((r) => r && ({ ...r, sociedades: r.sociedades.map((s) => {
+      const arquivos = s.arquivos.map((a) => a.id === arquivoId ? { ...a, ...campos, possivelVersaoDe: null } : a);
+      return { ...s, arquivos, contadores: contarArquivos(arquivos) };
+    }) }));
+  }
+
   const comLinks = resultado?.sociedades.filter((s) => s.linksAtualizados.length > 0) ?? [];
 
   function itemArquivo(a: ArquivoPainel) {
@@ -162,9 +184,12 @@ export function VerificacaoSharePoint() {
                 onClick={() => { setAssinatura({ arquivo: a, atoId: null }); setConfirmarAssinatura(false); versao.reset(); }}>
                 Marcar como versão assinada do ato…
               </Button>
-              <Button type="button" size="sm" variant="outline" disabled>
-                Cadastrar ato (em breve)
+              <Button type="button" size="sm" variant="outline"
+                disabled={a.naoEncontrado || leitura.isPending}
+                onClick={() => leitura.mutate(a)}>
+                {leitura.isPending && leitura.variables?.id === a.id ? "Lendo com IA…" : "Ler com IA"}
               </Button>
+              <span className="text-xs text-muted-foreground">O conteúdo do arquivo será enviado ao modelo de IA do Lovable para leitura.</span>
             </>
           ) : a.status === "ignorado" ? (
             <Button
@@ -204,12 +229,12 @@ export function VerificacaoSharePoint() {
         Somente leitura no SharePoint; executada uma vez a cada clique.
       </p>
 
-      {(mutacao.error ?? mudanca.error ?? vinculacao.error ?? versao.error) && (
+      {(mutacao.error ?? mudanca.error ?? vinculacao.error ?? versao.error ?? leitura.error) && (
         <p
           role="alert"
           className="mt-4 whitespace-pre-wrap break-words rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"
         >
-          {(mutacao.error ?? mudanca.error ?? vinculacao.error ?? versao.error)?.message}
+          {(mutacao.error ?? mudanca.error ?? vinculacao.error ?? versao.error ?? leitura.error)?.message}
         </p>
       )}
 
@@ -262,7 +287,8 @@ export function VerificacaoSharePoint() {
                 const novos = s.arquivos.filter((a) => a.status === "novo" && !a.naoEncontrado);
                 const ignorados = s.arquivos.filter((a) => a.status === "ignorado" && !a.naoEncontrado);
                 const complementares = s.arquivos.filter((a) => a.status === "complementar" && !a.naoEncontrado);
-                const ausentes = s.arquivos.filter((a) => a.naoEncontrado);
+                const ausentes = s.arquivos.filter((a) => a.naoEncontrado && a.status !== "removido");
+                const removidos = s.arquivos.filter((a) => a.status === "removido");
                 return (
                   <article key={s.sociedadeId} className="rounded-lg border p-4">
                     <div className="flex flex-wrap items-center gap-2">
@@ -333,6 +359,14 @@ export function VerificacaoSharePoint() {
                       <h4 className="mt-5 text-sm font-semibold text-primary">Arquivos não encontrados na última verificação</h4>
                       <ul className="mt-3 space-y-3">{ausentes.map(itemArquivo)}</ul>
                     </>}
+                    {removidos.length > 0 && (
+                      <details className="mt-5">
+                        <summary className="cursor-pointer text-sm font-semibold text-primary">
+                          Removidos do SharePoint <Badge variant="secondary" className="ml-1">{removidos.length}</Badge>
+                        </summary>
+                        <ul className="mt-3 space-y-3">{removidos.map(itemArquivo)}</ul>
+                      </details>
+                    )}
                   </article>
                 );
               })}
@@ -400,6 +434,14 @@ export function VerificacaoSharePoint() {
           </li>)}</ul>}
         </DialogContent>
       </Dialog>
+      {revisao && (
+        <RevisaoLeituraIA
+          arquivo={revisao.arquivo}
+          leitura={revisao.leitura}
+          onFechar={() => setRevisao(null)}
+          onDecidido={(d) => aplicarDecisao(revisao.arquivo.id, d)}
+        />
+      )}
     </section>
   );
 }

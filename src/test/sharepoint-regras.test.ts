@@ -85,7 +85,7 @@ describe("regras do SharePoint societário", () => {
 
   it("complementares não entram no contador de novos", () => {
     expect(contarArquivos([{ status: "complementar", naoEncontrado: false }, { status: "novo", naoEncontrado: false }]))
-      .toEqual({ novos: 1, complementares: 1, cadastrados: 0, ignorados: 0 });
+      .toMatchObject({ novos: 1, complementares: 1, cadastrados: 0, ignorados: 0 });
   });
 
   it("DOCX de constituição com ato 0 cadastrado é minuta ignorada", () => {
@@ -122,7 +122,7 @@ describe("regras do SharePoint societário", () => {
   it("contadores usam arquivos presentes após releitura da gravação", () => {
     const vistos = Array.from({ length: 39 }, () => ({ status: "cadastrado", naoEncontrado: false }));
     expect(contarArquivos([...vistos, ...Array.from({ length: 8 }, () => ({ status: "novo", naoEncontrado: false })),
-      { status: "novo", naoEncontrado: true }])).toEqual({ novos: 8, ignorados: 0, cadastrados: 39, complementares: 0 });
+      { status: "novo", naoEncontrado: true }])).toMatchObject({ novos: 8, ignorados: 0, cadastrados: 39, complementares: 0 });
   });
   it("constituição e contrato social sem número viram 0", () => {
     expect(detectarNumero("Contrato Social de Constituição.pdf")).toBe(0);

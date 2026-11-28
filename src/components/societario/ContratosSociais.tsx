@@ -53,7 +53,7 @@ export function ContratosSociais({ selecionada, selecionar }: { selecionada?: st
 }
 
 function Detalhe({ sociedade: s, dados }: { sociedade: Sociedade; dados: DadosContratosSociais }) {
-  const atos = atosDaSociedade(dados.atos, s.id);
+  const atos = atosDaSociedade(dados.atos, s.id, s.ordenacao_atos === "data" ? "data" : "numero");
   const vigente = atoVigente(s, dados.atos);
   const alertas = alertasAbertos(dados.alertas, s.id);
   const socios = dados.socios.filter((x) => x.sociedade_id === s.id);

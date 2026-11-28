@@ -5,7 +5,7 @@ import {
   type PastaSharePoint,
 } from "./sharepoint-societario";
 
-export type StatusArquivo = "novo" | "ignorado" | "cadastrado" | "complementar";
+export type StatusArquivo = "novo" | "ignorado" | "cadastrado" | "complementar" | "removido";
 
 export interface RegistroExistente {
   item_id: string;
@@ -73,6 +73,7 @@ export function contarArquivos(arquivos: { status: string; naoEncontrado: boolea
     ignorados: presentes.filter((a) => a.status === "ignorado").length,
     cadastrados: presentes.filter((a) => a.status === "cadastrado").length,
     complementares: presentes.filter((a) => a.status === "complementar").length,
+    removidos: arquivos.filter((a) => a.status === "removido").length,
   };
 }
 

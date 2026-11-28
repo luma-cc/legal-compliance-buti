@@ -33,3 +33,8 @@
 - [x] Adicionar vínculo opcional e papel com proteção contra duplicatas.
 - [x] Classificar complementares, permitir vincular/desvincular e exibir segundo link.
 - [x] Testar e executar verificação real; informar contadores e atos vinculados.
+
+## C3 — Arrumação e leitura por IA
+- [x] Status 'removido' e seção recolhida no painel
+- [x] Ordenação dos atos por número ou data (BPSA por data)
+- [x] Leitura de PDF por IA com revisão humana e histórico

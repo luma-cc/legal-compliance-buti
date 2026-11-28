@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { ordenarAtos, type OrdenacaoAtos } from "./leitura-ia";
 
 export type Sociedade = Tables<"sociedades">;
 export type Ato = Tables<"atos_societarios">;
@@ -32,14 +33,14 @@ async function carregar(): Promise<DadosContratosSociais> {
 
 export const contratosSociaisQuery = queryOptions({ queryKey: CHAVE_CONTRATOS_SOCIAIS, queryFn: carregar });
 
-/** Atos da sociedade, do mais recente (maior número) para o mais antigo. */
-export function atosDaSociedade(atos: Ato[], sociedadeId: string): Ato[] {
-  return atos.filter((a) => a.sociedade_id === sociedadeId).sort((x, y) => y.numero - x.numero);
+/** Atos da sociedade, do mais recente para o mais antigo (por número ou por data, conforme a sociedade). */
+export function atosDaSociedade(atos: Ato[], sociedadeId: string, modo: OrdenacaoAtos = "numero"): Ato[] {
+  return ordenarAtos(atos.filter((a) => a.sociedade_id === sociedadeId), modo);
 }
 
 /** Ato vigente: o número marcado na sociedade; sem marcação, o ato mais recente. */
 export function atoVigente(sociedade: Sociedade, atos: Ato[]): Ato | undefined {
-  const lista = atosDaSociedade(atos, sociedade.id);
+  const lista = atosDaSociedade(atos, sociedade.id, sociedade.ordenacao_atos === "data" ? "data" : "numero");
   if (sociedade.ato_vigente != null) return lista.find((a) => a.numero === sociedade.ato_vigente);
   return lista[0];
 }

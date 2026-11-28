@@ -10,6 +10,9 @@ vi.mock("@/lib/societario/sharepoint-societario.functions", () => ({
   alterarStatusArquivo: {},
   vincularArquivoAto: {},
   alterarVersaoAssinada: {},
+  lerArquivoSocietario: {},
+  listarLeiturasArquivo: {},
+  decidirLeituraIA: {},
 }));
 
 function desenhar() {

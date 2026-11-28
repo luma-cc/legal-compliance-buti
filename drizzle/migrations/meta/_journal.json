@@ -64,6 +64,13 @@
       "when": 1795871557357,
       "tag": "0008_sharepoint_versoes_assinadas",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795872950052,
+      "tag": "0009_leituras_ia_removidos_ordenacao",
+      "breakpoints": true
     }
   ]
 }

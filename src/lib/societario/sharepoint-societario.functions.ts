@@ -13,6 +13,7 @@ import {
   type GraphListResponse,
 } from "./sharepoint-societario";
 import { arquivoNaoEncontrado, classificarArquivos, contarArquivos, type RegistroExistente } from "./sharepoint";
+import { executarLeitura, itensRemovidos, MODELO_LEITURA, ESQUEMA_RESULTADO, type ResultadoLeitura } from "./leitura-ia";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/microsoft_sharepoint";
 const CAMPOS_ATOS = "id, sociedade_id, numero, titulo, arquivo_nome, arquivo_uri, arquivo_url";
@@ -40,7 +41,7 @@ export interface SociedadePainel {
   sociedadeId: string;
   sigla: string;
   nome: string;
-  contadores: { novos: number; ignorados: number; cadastrados: number; complementares: number };
+  contadores: { novos: number; ignorados: number; cadastrados: number; complementares: number; removidos: number };
   arquivos: ArquivoPainel[];
   linksAtualizados: { numero: number; titulo: string; nome: string }[];
   atosSemArquivo: AtoSemArquivo[];
@@ -151,6 +152,14 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
           if (up.error) throw new Error(`Não foi possível gravar os arquivos: ${up.error.message}`);
           if (up.data?.length !== lote.length)
             throw new Error("Não foi possível confirmar a gravação de todos os arquivos.");
+        }
+
+        const removidos = itensRemovidos(existentes, new Set(arquivos.map((a) => a.id)));
+        for (let inicio = 0; inicio < removidos.length; inicio += 200) {
+          const lote = removidos.slice(inicio, inicio + 200);
+          const rm = await db.from("sharepoint_arquivos").update({ status: "removido", status_manual: false })
+            .eq("sociedade_id", sociedade.id).in("item_id", lote).select("id");
+          if (rm.error) throw new Error(`Não foi possível marcar arquivos removidos: ${rm.error.message}`);
         }
 
         const todos: Tables<"sharepoint_arquivos">[] = [];
@@ -280,4 +289,139 @@ export const alterarVersaoAssinada = createServerFn({ method: "POST" })
     const r = await context.supabase.rpc("alterar_versao_assinada", { p_arquivo_id: data.arquivoId, ...(data.atoId === null ? {} : { p_ato_id: data.atoId }) });
     if (r.error) throw new Error(`Não foi possível alterar a versão assinada: ${r.error.message}`);
     return { arquivoId: data.arquivoId, atoId: data.atoId };
+  });
+
+export interface LeituraIA {
+  id: string;
+  arquivoId: string;
+  modelo: string;
+  resultado: ResultadoLeitura;
+  status: string;
+  createdAt: string;
+  revisadoEm: string | null;
+}
+
+/** Baixa o PDF pelo Graph (GET) no servidor, envia ao modelo e grava a leitura como pendente de revisão. */
+export const lerArquivoSocietario = createServerFn({ method: "POST" })
+  .middleware([requireAuthorizedUser])
+  .inputValidator((d) => z.object({ arquivoId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }): Promise<LeituraIA> => {
+    const db = context.supabase;
+    const arq = await db.from("sharepoint_arquivos").select("id, item_id, nome, status, sociedade_id").eq("id", data.arquivoId).single();
+    if (arq.error) throw new Error("Arquivo não encontrado.");
+    if (arq.data.status !== "novo") throw new Error("Só arquivos novos podem ser lidos.");
+    const soc = await db.from("sociedades").select("sigla, pasta_uri").eq("id", arq.data.sociedade_id).single();
+    if (soc.error || !soc.data.pasta_uri) throw new Error("A sociedade não tem pasta do SharePoint.");
+    const pasta = extrairPastaSharePoint(soc.data.pasta_uri);
+    const atosR = await db.from("atos_societarios").select("numero, titulo, data_registro, resumo")
+      .eq("sociedade_id", arq.data.sociedade_id).order("numero").limit(1000);
+    if (atosR.error) throw new Error(`Não foi possível ler os atos: ${atosR.error.message}`);
+    const caminhoItem = `/drives/${encodeURIComponent(pasta.driveId)}/items/${encodeURIComponent(arq.data.item_id)}`;
+    const meta = await obterGraph<{ name?: string; size?: number }>(`${caminhoItem}?$select=id,name,size`);
+
+    const resultado = await executarLeitura({
+      nome: meta.name ?? arq.data.nome ?? "",
+      tamanho: typeof meta.size === "number" ? meta.size : null,
+      sigla: soc.data.sigla,
+      atos: atosR.data ?? [],
+      baixar: async () => {
+        const lovableKey = process.env["LOVABLE_API_KEY"];
+        const connectionKey = process.env["MICROSOFT_SHAREPOINT_API_KEY"];
+        if (!lovableKey || !connectionKey) throw new Error("A conexão com o SharePoint não está configurada neste projeto.");
+        const r = await fetch(`${GATEWAY_URL}${caminhoItem}/content`, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey },
+        });
+        if (!r.ok) {
+          const corpo = await r.text();
+          console.error(`Microsoft Graph [${r.status}]: ${corpo}`);
+          throw new Error(mensagemErroGraph(r.status, corpo));
+        }
+        return new Uint8Array(await r.arrayBuffer());
+      },
+      chamarModelo: async (pdfBase64, instrucoes) => {
+        const { generateResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
+        try {
+          const resposta = await generateResponse({
+            model: MODELO_LEITURA,
+            input: [
+              { role: "system", content: [{ type: "input_text", text: instrucoes }] },
+              {
+                role: "user",
+                content: [
+                  { type: "input_file", filename: meta.name ?? "documento.pdf", file_data: `data:application/pdf;base64,${pdfBase64}` },
+                  { type: "input_text", text: "Leia o documento e responda em JSON no formato pedido." },
+                ],
+              },
+            ],
+            text: { format: { type: "json_schema", name: "leitura_ato_societario", schema: ESQUEMA_RESULTADO, strict: true } },
+          });
+          const partes: string[] = [];
+          for (const item of resposta.output ?? [])
+            if (item.type === "message")
+              for (const c of item.content) if (c.type === "output_text") partes.push(c.text);
+          if (!partes.length) throw new Error("O modelo não devolveu resposta.");
+          return partes.join("");
+        } catch (error) {
+          if (error instanceof GatewayError) {
+            console.error("AI Gateway:", error.code, error.httpStatus, error.ids);
+            if (error.httpStatus === 402) throw new Error("Os créditos de IA do workspace acabaram.");
+            if (error.httpStatus === 429) throw new Error("Muitas leituras em pouco tempo. Tente de novo em instantes.");
+            throw new Error("A leitura por IA falhou. Tente novamente mais tarde.");
+          }
+          throw error;
+        }
+      },
+    });
+
+    const ins = await db.from("leituras_ia").insert({
+      arquivo_id: arq.data.id, modelo: MODELO_LEITURA, resultado: resultado as never, status: "pendente_revisao",
+    }).select("*").single();
+    if (ins.error) throw new Error(`Não foi possível gravar a leitura: ${ins.error.message}`);
+    return paraLeitura(ins.data);
+  });
+
+function paraLeitura(r: Tables<"leituras_ia">): LeituraIA {
+  return {
+    id: r.id, arquivoId: r.arquivo_id, modelo: r.modelo, resultado: r.resultado as unknown as ResultadoLeitura,
+    status: r.status, createdAt: r.created_at, revisadoEm: r.revisado_em,
+  };
+}
+
+export const listarLeiturasArquivo = createServerFn({ method: "POST" })
+  .middleware([requireAuthorizedUser])
+  .inputValidator((d) => z.object({ arquivoId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }): Promise<LeituraIA[]> => {
+    const r = await context.supabase.from("leituras_ia").select("*").eq("arquivo_id", data.arquivoId)
+      .order("created_at", { ascending: false }).limit(50);
+    if (r.error) throw new Error(`Não foi possível ler o histórico: ${r.error.message}`);
+    return (r.data ?? []).map(paraLeitura);
+  });
+
+const DATA = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal(""));
+
+export const decidirLeituraIA = createServerFn({ method: "POST" })
+  .middleware([requireAuthorizedUser])
+  .inputValidator((d) =>
+    z.discriminatedUnion("acao", [
+      z.object({
+        leituraId: z.string().uuid(), acao: z.literal("cadastrar"),
+        dados: z.object({
+          titulo: z.string().trim().min(1).max(300), data_registro: DATA, data_efeitos: DATA,
+          atos: z.string().max(2000), resumo: z.string().max(600),
+        }),
+      }),
+      z.object({ leituraId: z.string().uuid(), acao: z.literal("copia"), dados: z.object({ numero: z.number().int().min(0) }) }),
+      z.object({ leituraId: z.string().uuid(), acao: z.literal("nao_e_ato"), dados: z.object({ motivo: z.string().trim().min(1).max(200) }) }),
+      z.object({ leituraId: z.string().uuid(), acao: z.literal("descartar") }),
+    ]).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const r = await context.supabase.rpc("decidir_leitura_ia", {
+      p_leitura_id: data.leituraId,
+      p_acao: data.acao,
+      p_dados: data.acao === "descartar" ? {} : data.dados,
+    });
+    if (r.error) throw new Error(r.error.message);
+    return { numero: r.data ?? null };
   });

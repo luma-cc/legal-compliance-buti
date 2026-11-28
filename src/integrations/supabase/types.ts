@@ -178,6 +178,44 @@ export type Database = {
           },
         ]
       }
+      leituras_ia: {
+        Row: {
+          arquivo_id: string
+          created_at: string
+          id: string
+          modelo: string
+          resultado: Json
+          revisado_em: string | null
+          status: string
+        }
+        Insert: {
+          arquivo_id: string
+          created_at?: string
+          id?: string
+          modelo: string
+          resultado: Json
+          revisado_em?: string | null
+          status?: string
+        }
+        Update: {
+          arquivo_id?: string
+          created_at?: string
+          id?: string
+          modelo?: string
+          resultado?: Json
+          revisado_em?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leituras_ia_arquivo_id_fkey"
+            columns: ["arquivo_id"]
+            isOneToOne: false
+            referencedRelation: "sharepoint_arquivos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       procuracoes: {
         Row: {
           codigo: string | null
@@ -362,6 +400,7 @@ export type Database = {
           objeto_social: string | null
           ordem: number
           ordem_organograma: number | null
+          ordenacao_atos: string
           pasta_uri: string | null
           pasta_url: string | null
           prazo: string | null
@@ -387,6 +426,7 @@ export type Database = {
           objeto_social?: string | null
           ordem?: number
           ordem_organograma?: number | null
+          ordenacao_atos?: string
           pasta_uri?: string | null
           pasta_url?: string | null
           prazo?: string | null
@@ -412,6 +452,7 @@ export type Database = {
           objeto_social?: string | null
           ordem?: number
           ordem_organograma?: number | null
+          ordenacao_atos?: string
           pasta_uri?: string | null
           pasta_url?: string | null
           prazo?: string | null
@@ -509,6 +550,10 @@ export type Database = {
       alterar_versao_assinada: {
         Args: { p_arquivo_id: string; p_ato_id?: string }
         Returns: undefined
+      }
+      decidir_leitura_ia: {
+        Args: { p_acao: string; p_dados?: Json; p_leitura_id: string }
+        Returns: number
       }
       usuario_autorizado: { Args: never; Returns: boolean }
       vincular_arquivo_societario: {
