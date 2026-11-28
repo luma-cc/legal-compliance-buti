@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { organogramaQuery, type DadosOrganograma } from '@/lib/societario/organograma-query';
 import { identidadePessoa, percentualSocio } from '@/lib/societario/organograma';
-import { formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, tituloArquivoOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
+import { composicaoOrganograma, formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, tituloArquivoOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
 import { ConteudoCartao, OrganogramaDiagrama } from './OrganogramaDiagrama';
 import { OrganogramaImpressao } from './OrganogramaImpressao';
 import { ROTAS_LEGAL } from '@/config/rotas';
@@ -19,10 +19,12 @@ import { ROTAS_LEGAL } from '@/config/rotas';
 export function Organograma() {
   const { data } = useSuspenseQuery(organogramaQuery);
   const { grafo } = data;
-  const desenho = useMemo(() => posicionarOrganogramaVisual(grafo), [grafo]);
-  const impressao = useMemo(() => posicionarOrganogramaVisual(grafo, true), [grafo]);
+  const composicao = useMemo(() => composicaoOrganograma(data.sociedades, data.socios), [data.sociedades, data.socios]);
   const referencia = useMemo(() => referenciaOrganograma(data.atos, data.sociedades), [data.atos, data.sociedades]);
   const [incluirDocumentos, setIncluirDocumentos] = useState(true);
+  const [incluirComposicao, setIncluirComposicao] = useState(true);
+  const [composicaoDialogo, setComposicaoDialogo] = useState(false);
+  const [composicaoImpressao, setComposicaoImpressao] = useState(false);
   const [destacado, setDestacado] = useState<string | null>(null);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [dialogoImpressao, setDialogoImpressao] = useState(false);
@@ -31,6 +33,8 @@ export function Organograma() {
   const [periodoImpressao, setPeriodoImpressao] = useState(referencia.periodo);
   const [incluirImpressao, setIncluirImpressao] = useState(true);
   const [geradoEm, setGeradoEm] = useState(() => new Date());
+  const desenho = useMemo(() => posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao, incluirDocumentos }), [grafo, composicao, incluirComposicao, incluirDocumentos]);
+  const impressao = useMemo(() => posicionarOrganogramaVisual(grafo, true, { composicao, incluirComposicao: composicaoImpressao, incluirDocumentos: incluirImpressao }), [grafo, composicao, composicaoImpressao, incluirImpressao]);
   const tituloOriginal = useRef<string | null>(null);
   const destacados = useMemo(() => relacionadosOrganograma(grafo, destacado), [grafo, destacado]);
   const noSelecionado = desenho.nos.find(n => n.id === selecionado);
@@ -44,7 +48,7 @@ export function Organograma() {
   }, []);
 
   function abrirImpressao() {
-    setMesDialogo(referencia.chave); setIncluirDialogo(incluirDocumentos); setDialogoImpressao(true);
+    setComposicaoDialogo(false); setMesDialogo(referencia.chave); setIncluirDialogo(incluirDocumentos); setDialogoImpressao(true);
   }
 
   function confirmarImpressao(evento: FormEvent<HTMLFormElement>) {
@@ -52,7 +56,7 @@ export function Organograma() {
     if (!mesDialogo) return;
     tituloOriginal.current = document.title;
     flushSync(() => {
-      setPeriodoImpressao(formatarMesAno(mesDialogo)); setIncluirImpressao(incluirDialogo);
+      setComposicaoImpressao(composicaoDialogo); setPeriodoImpressao(formatarMesAno(mesDialogo)); setIncluirImpressao(incluirDialogo);
       setGeradoEm(new Date()); setDialogoImpressao(false);
     });
     document.title = tituloArquivoOrganograma(mesDialogo);
@@ -71,12 +75,13 @@ export function Organograma() {
         <Switch id="mostrar-documentos" checked={incluirDocumentos} onCheckedChange={setIncluirDocumentos} />
         <Label htmlFor="mostrar-documentos" className="cursor-pointer">Mostrar CPF/CNPJ</Label>
       </div>
+      <div className="flex items-center gap-2"><Switch id="mostrar-composicao" checked={incluirComposicao} onCheckedChange={setIncluirComposicao} /><Label htmlFor="mostrar-composicao" className="cursor-pointer">Mostrar composição nos cartões</Label></div>
       <Button onClick={abrirImpressao} disabled={!grafo.nos.length}><Printer />Gerar PDF</Button>
     </div>
 
     <div className="organograma-tela">
       <div className="organograma-atualizacao">
-        <span>Atualizado até <strong>{referencia.periodo}</strong>{referencia.semAto && <span className="organograma-sem-referencia"> · sem ato de referência</span>}</span>
+        <span>Última alteração: <strong>{referencia.periodo}</strong>{referencia.semAto && <span className="organograma-sem-referencia"> · sem ato de referência</span>}</span>
         <span className="organograma-info" tabIndex={0} aria-label={`Fonte da data: ${referencia.fonte}`}>
           <Info aria-hidden="true" />
           <span role="tooltip">{referencia.fonte}</span>
@@ -122,6 +127,7 @@ export function Organograma() {
             <p className="text-xs text-muted-foreground">Origem: {referencia.fonte}</p>
           </div>
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={incluirDialogo} onCheckedChange={v => setIncluirDialogo(v === true)} />Incluir CPF/CNPJ</label>
+          <label className="flex items-center gap-2 text-sm"><Checkbox checked={composicaoDialogo} onCheckedChange={v => setComposicaoDialogo(v === true)} />Incluir composição nos cartões</label>
           <p className="rounded-md bg-secondary p-3 text-xs text-secondary-foreground">Na janela de impressão, escolha Salvar como PDF e marque Gráficos de segundo plano.</p>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setDialogoImpressao(false)}>Cancelar</Button>

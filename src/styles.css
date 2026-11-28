@@ -204,7 +204,7 @@
 .organograma-percentual { fill: var(--organograma-tinta); font-size: 12px; font-weight: 500; }
 .organograma-cartao-html, .organograma-cartao-lista {
   --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo);
-  position: absolute; display: block; overflow: hidden; padding: 12px 12px 12px 17px; border: 1px solid var(--border);
+  position: absolute; display: block; overflow: visible; padding: 12px 12px 12px 17px; border: 1px solid var(--border);
   border-radius: 12px; background: var(--no-fundo); color: var(--organograma-tinta); text-align: left;
   box-shadow: 0 6px 20px -14px var(--organograma-azul); font-size: 13px; transition: opacity 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
@@ -215,6 +215,7 @@
 .organograma-cartao-html[data-cor="verde"], .organograma-cartao-lista[data-cor="verde"] { --no-barra: var(--organograma-verde); --no-fundo: var(--organograma-verde-fundo); }
 .organograma-cartao-nome { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 18px; }
 .organograma-cartao-documento { font-size: 13px; line-height: 18px; color: var(--organograma-tinta); }
+.organograma-cartao-socios > strong { line-height: 18px; margin-bottom: 4px; font-size: 12px; }
 .organograma-cartao-socios { display: flex; flex-direction: column; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--no-barra); font-size: 13px; line-height: 16px; }
 .organograma-diagrama-interativo .organograma-cartao-html { cursor: pointer; }
 .organograma-diagrama-interativo .organograma-cartao-html:hover,
@@ -234,6 +235,15 @@
 .organograma-participacao-mobile { display: block; margin-top: 6px; color: var(--accent); font-size: 13px; }
 .organograma-vazio { min-height: 180px; display: grid; place-items: center; text-align: center; }
 .organograma-impressao { display: none; }
+.organograma-impressao-svg { display: block; width: 100%; height: 100%; }
+.organograma-cartao-svg { --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo); }
+.organograma-cartao-svg[data-cor="azul"] { --no-barra: var(--organograma-azul); --no-fundo: var(--organograma-azul-fundo); }
+.organograma-cartao-svg[data-cor="verde"] { --no-barra: var(--organograma-verde); --no-fundo: var(--organograma-verde-fundo); }
+.organograma-svg-fundo { fill: var(--no-fundo); stroke: var(--no-barra); stroke-width: 0.6; }
+.organograma-svg-barra { fill: var(--no-barra); }
+.organograma-svg-divisoria { fill: none; stroke: var(--no-barra); stroke-width: 0.5; }
+.organograma-svg-nome { fill: var(--organograma-tinta); font-size: 10.5px; font-weight: 600; }
+.organograma-svg-texto { fill: var(--organograma-tinta); font-size: 10px; }
 @page { size: A4 landscape; margin: 10mm; }
 @media (max-width: 1100px) {
   .organograma-grade-com-painel { grid-template-columns: minmax(0, 1fr); }
@@ -251,6 +261,7 @@
   body:has(.organograma-page) .group.peer,
   body:has(.organograma-page) [data-sidebar="sidebar"],
   body:has(.organograma-page) header,
+  body:has(.organograma-page) > .fixed[data-state],
   .organograma-controles, .organograma-tela, .organograma-dialogo-impressao { display: none !important; }
   body:has(.organograma-page) [data-sidebar="sidebar"] ~ div { margin: 0 !important; }
   body:has(.organograma-page) .min-h-screen { min-height: 0 !important; }
@@ -265,13 +276,14 @@
   .organograma-cabecalho-impressao p { margin: 0 0 12px; text-align: center; font-size: 11pt; font-weight: 600; }
   .organograma-cabecalho-impressao img { position: absolute; top: 0; right: 0; width: 108px; height: 34px; object-fit: contain; }
   .organograma-cabecalho-impressao h2 { margin: 0 0 8px; padding: 8px 0 6px; border-top: 1px solid var(--organograma-linha); font-size: 11pt; font-weight: 600; }
-  .organograma-impressao-area { flex: 1; min-height: 0; margin: 0 auto; overflow: visible; }
+  .organograma-impressao-area { flex: 1; min-height: 0; width: 100%; overflow: hidden; }
   .organograma-impressao .organograma-diagrama { margin: 0; }
   .organograma-impressao .organograma-cartao-html { padding: 8px 8px 8px 13px; border-radius: 7px; box-shadow: none; font-size: 10px; }
   .organograma-impressao .organograma-cartao-html::before { width: 4px; }
   .organograma-impressao .organograma-cartao-nome { font-size: 10.5px; line-height: 13px; }
   .organograma-impressao .organograma-cartao-documento { font-size: 10px; line-height: 13px; }
-  .organograma-impressao .organograma-cartao-socios { margin-top: 2px; padding-top: 3px; font-size: 10px; line-height: 12px; }
+  .organograma-impressao .organograma-cartao-socios > strong { line-height: 18px; margin-bottom: 4px; font-size: 12px; }
+.organograma-cartao-socios { margin-top: 2px; padding-top: 3px; font-size: 10px; line-height: 12px; }
   .organograma-impressao .organograma-percentual { font-size: 10px; }
   .organograma-rodape { flex-shrink: 0; padding-top: 4px; text-align: right; font-size: 8pt; }
 }

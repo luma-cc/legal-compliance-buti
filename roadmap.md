@@ -59,3 +59,8 @@
 - [x] Corrigir camadas laterais, ligações ortogonais, rótulos e listas nos cartões.
 - [x] Adicionar painel de detalhes, lista mobile, referência por atos e diálogo de PDF.
 - [x] Testar regras novas e conferir tela, interações e impressão sem publicar.
+
+## Ajustes de composição e impressão
+- [x] Mostrar composição completa e ordenada, com opções independentes para tela e PDF.
+- [x] Empilhar satélites e separar canais das ligações.
+- [x] Imprimir SVG ajustado à página A4 e conferir tela, PDF e testes.

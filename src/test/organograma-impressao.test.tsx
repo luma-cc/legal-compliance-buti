@@ -50,4 +50,22 @@ describe("nome do PDF do organograma", () => {
     expect(tituloNaImpressao).toBe("butia_organograma_societario_2026-03");
     expect(document.title).toBe(TITULO_DA_PAGINA);
   });
+
+  it("mantém a composição ligada na tela e desligada inicialmente no PDF, podendo incluí-la sem mudar o título", () => {
+    desenhar();
+    expect(screen.getByRole("switch", { name: "Mostrar composição nos cartões" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Gerar PDF" }));
+    const janela = screen.getByRole("dialog");
+    const opcao = within(janela).getByRole("checkbox", { name: "Incluir composição nos cartões" });
+    expect(opcao.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(opcao);
+    let titulo = ""; let temComposicao = false;
+    vi.spyOn(window, "print").mockImplementation(() => {
+      titulo = document.title;
+      temComposicao = Boolean(document.querySelector(".organograma-impressao")?.textContent?.includes("Composição"));
+    });
+    fireEvent.click(within(janela).getByRole("button", { name: "Gerar PDF" }));
+    expect(temComposicao).toBe(true);
+    expect(titulo).toBe("butia_organograma_societario_2026-05");
+  });
 });

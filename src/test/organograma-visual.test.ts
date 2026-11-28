@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, tituloArquivoOrganograma } from '@/lib/societario/organograma-visual';
+import { composicaoOrganograma, formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, tituloArquivoOrganograma } from '@/lib/societario/organograma-visual';
 import { construirOrganograma, type SociedadeOrganograma, type SocioOrganograma } from '@/lib/societario/organograma';
-import type { Ato } from '@/lib/societario/contratos-sociais';
+import type { Ato, Sociedade, Socio } from '@/lib/societario/contratos-sociais';
 
 const sociedade = (id: string, externa = false): SociedadeOrganograma => ({ id, nome: id, sigla: id, cnpj: null, externa, ordem: 0, ordem_organograma: null, camada_organograma: null });
 const ato = (id: string, sociedade_id: string, data_registro: string | null, data_efeitos: string | null = null): Ato => ({
@@ -64,5 +64,53 @@ describe('layout visual em camadas', () => {
     const grafo = construirOrganograma([sociedade('BPSA')], [socio]);
     expect(grafo.nos.find(n => n.id.startsWith('pessoa:'))?.nome).toBe('Associados Butiá');
     expect(socio.nome).toBe('Nome completo do associado');
+  });
+});
+
+const socioComposicao = (id: string, percentual: number | null, quotas: string | null = null): Socio => ({
+  id, created_at: '2026-05-01T00:00:00Z', sociedade_id: 'BPSA', sociedade_socia_id: null, nome: id, documento: null, quotas, percentual,
+  rotulo_organograma: null, mostrar_no_organograma: true, cor_organograma: null, ordem_organograma: null, camada_organograma: null,
+});
+
+describe('composição completa dos cartões', () => {
+  it('inclui todos os sócios, mesmo ligados, ordena percentuais e deixa ausentes por último', () => {
+    const socios = [socioComposicao('ausente', null), socioComposicao('Matheus', 4), socioComposicao('Vandeir', 1.2),
+      { ...socioComposicao('holding', 94.8), sociedade_socia_id: 'holding', rotulo_organograma: 'Associados Butiá' }];
+    const sociedades = [sociedade('BPSA'), sociedade('holding')] as Sociedade[];
+    const composicao = composicaoOrganograma(sociedades, socios);
+    expect(composicao.get('BPSA')).toEqual([
+      { nome: 'Associados Butiá', percentual: '94,8%' }, { nome: 'Matheus', percentual: '4%' },
+      { nome: 'Vandeir', percentual: '1,2%' }, { nome: 'ausente', percentual: '—' },
+    ]);
+    const grafo = construirOrganograma(sociedades, socios);
+    const layout = posicionarOrganogramaVisual(grafo, false, { composicao });
+    const cartao = layout.nos.find(n => n.id === 'BPSA');
+    expect(cartao?.linhasSocios).toHaveLength(4);
+    expect(cartao?.altura).toBeGreaterThanOrEqual(30 + 18 + 26 + 4 * 16);
+  });
+  it('preserva o cálculo por quotas e não inventa percentual quando falta quota', () => {
+    const sociedades = [sociedade('BPSA')] as Sociedade[];
+    expect(composicaoOrganograma(sociedades, [socioComposicao('menor', null, '20'), socioComposicao('maior', null, '80')]).get('BPSA'))
+      .toEqual([{ nome: 'maior', percentual: '80%' }, { nome: 'menor', percentual: '20%' }]);
+    expect(composicaoOrganograma(sociedades, [socioComposicao('quota', null, '20'), socioComposicao('ausente', null)]).get('BPSA')?.map(s => s.percentual)).toEqual(['—', '—']);
+  });
+  it('permite desligar a composição independentemente no desenho para impressão', () => {
+    const sociedades = [sociedade('BPSA')] as Sociedade[]; const socios = [socioComposicao('Matheus', 4)];
+    const grafo = construirOrganograma(sociedades, socios); const composicao = composicaoOrganograma(sociedades, socios);
+    expect(posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao: true }).nos.find(n => n.id === 'BPSA')?.linhasSocios).toEqual(['Matheus · 4%']);
+    expect(posicionarOrganogramaVisual(grafo, true, { composicao, incluirComposicao: false }).nos.find(n => n.id === 'BPSA')?.linhasSocios).toEqual([]);
+  });
+  it('empilha Matheus e Vandeir com vão de 80px ou mais e percentuais legíveis em linhas independentes', () => {
+    const socios = [{ ...socioComposicao('Matheus', 4), camada_organograma: 2 }, { ...socioComposicao('Vandeir', 1.2), camada_organograma: 2 }];
+    const layout = posicionarOrganogramaVisual(construirOrganograma([sociedade('BPSA')], socios));
+    const bpsa = layout.nos.find(n => n.id === 'BPSA'); const m = layout.nos.find(n => n.nome === 'Matheus'); const v = layout.nos.find(n => n.nome === 'Vandeir');
+    if (!bpsa || !m || !v) throw new Error('Nós esperados não encontrados');
+    expect(m.x).toBe(v.x); expect(v.y).toBeGreaterThanOrEqual(m.y + m.altura + 24);
+    expect(m.x - bpsa.x - bpsa.largura).toBeGreaterThanOrEqual(80);
+    expect(layout.ligacoes.map(l => l.percentual)).toEqual(['4,0%', '1,2%']);
+    for (const l of layout.ligacoes) {
+      expect(l.xEtiqueta).toBeGreaterThanOrEqual(bpsa.x + bpsa.largura + 24);
+      expect(l.xEtiqueta + l.larguraEtiqueta).toBeLessThan(m.x);
+    }
   });
 });
