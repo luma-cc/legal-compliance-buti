@@ -43,3 +43,9 @@
 - [x] Permitir editar qualquer ato com documento somente para consulta.
 - [x] Validar número inteiro e único, aceitar datas vazias e atualizar a ordenação.
 - [x] Testar edição de ato não vigente e recusa de número duplicado, sem escrever no SharePoint.
+
+## Organograma societário
+- [x] Construir grafo somente de leitura, percentuais exatos e camadas tolerantes a ciclos.
+- [x] Exibir folha paisagem com ligações, cartões e acesso às sociedades do grupo.
+- [x] Gerar PDF vetorial por impressão, com documentos opcionais e data de geração.
+- [x] Rodar 138 testes e conferir tela e impressão com dados reais usando conta temporária autorizada, sem publicar.

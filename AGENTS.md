@@ -27,3 +27,4 @@
 - AI reading of SharePoint PDFs uses `@lovable.dev/ai-gateway` server-side only (`lerArquivoSocietario`), with pure rules in `src/lib/societario/leitura-ia.ts`; the model never writes records: every decision goes through the authorized SECURITY INVOKER `decidir_leitura_ia` so act creation, file status and review status change atomically.
 - Files missing from SharePoint that are not linked to an act become `removido` (kept for history); timeline order follows `sociedades.ordenacao_atos` via `ordenarAtos`.
 - Timeline editing reuses `FormAto` with an explicit act and writes only its editable fields through the RLS browser client; linked document metadata stays untouched and cache invalidation reapplies society-specific ordering.
+- Organograma uses a paginated RLS browser read under the authenticated layout; pure graph rules and cycle condensation live in `organograma.ts`, and SVG plus scoped browser-print CSS keeps PDF text vector-based without writing data.
