@@ -51,3 +51,15 @@ describe("Restricted app routes", () => {
     expect(matches.map(match => match.routeId)).not.toContain("/_authenticated");
   });
 });
+
+
+describe("Standalone Organograma print route", () => {
+  it("retains the login/allowlist guard while bypassing the app frame and content parent", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/legal/societario/organograma/imprimir");
+    expect(matches.map(m => m.routeId)).toContain("/_authenticated");
+    expect(matches.map(m => m.routeId)).not.toContain("/_authenticated/legal/societario/organograma");
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/legal/societario/organograma_/imprimir");
+    expect(matches.at(-1)?.staticData.standalonePrint).toBe(true);
+  });
+});

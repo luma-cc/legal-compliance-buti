@@ -64,3 +64,8 @@
 - [x] Mostrar composição completa e ordenada, com opções independentes para tela e PDF.
 - [x] Empilhar satélites e separar canais das ligações.
 - [x] Imprimir SVG ajustado à página A4 e conferir tela, PDF e testes.
+
+## Documentos, legenda e aba própria de PDF
+- [x] Incluir documentos na composição e atualizar legenda da tela/PDF.
+- [x] Abrir impressão em rota protegida sem moldura do app e aguardar fontes/logo.
+- [x] Conferir parâmetros, tamanho mínimo de texto, PDF com dados reais e testes.

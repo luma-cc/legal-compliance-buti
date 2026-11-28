@@ -34,6 +34,7 @@ import { Route as AuthenticatedLegalVisaoGeralVencimentosRouteImport } from './r
 import { Route as AuthenticatedLegalWealthPlanningFamiliasRouteImport } from './routes/_authenticated/legal/wealth-planning.familias'
 import { Route as AuthenticatedLegalWealthPlanningGuiaDeEstudoRouteImport } from './routes/_authenticated/legal/wealth-planning.guia-de-estudo'
 import { Route as AuthenticatedLegalContratosMfoClientesRouteImport } from './routes/_authenticated/legal/contratos.mfo.clientes'
+import { Route as AuthenticatedLegalSocietarioOrganogramaImprimirRouteImport } from './routes/_authenticated/legal/societario.organograma_.imprimir'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -180,6 +181,12 @@ const AuthenticatedLegalContratosMfoClientesRoute =
     path: '/legal/contratos/mfo/clientes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLegalSocietarioOrganogramaImprimirRoute =
+  AuthenticatedLegalSocietarioOrganogramaImprimirRouteImport.update({
+    id: '/legal/societario/organograma_/imprimir',
+    path: '/legal/societario/organograma/imprimir',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/legal/wealth-planning/familias': typeof AuthenticatedLegalWealthPlanningFamiliasRoute
   '/legal/wealth-planning/guia-de-estudo': typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
   '/legal/contratos/mfo/clientes': typeof AuthenticatedLegalContratosMfoClientesRoute
+  '/legal/societario/organograma/imprimir': typeof AuthenticatedLegalSocietarioOrganogramaImprimirRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -232,6 +240,7 @@ export interface FileRoutesByTo {
   '/legal/wealth-planning/familias': typeof AuthenticatedLegalWealthPlanningFamiliasRoute
   '/legal/wealth-planning/guia-de-estudo': typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
   '/legal/contratos/mfo/clientes': typeof AuthenticatedLegalContratosMfoClientesRoute
+  '/legal/societario/organograma/imprimir': typeof AuthenticatedLegalSocietarioOrganogramaImprimirRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -260,6 +269,7 @@ export interface FileRoutesById {
   '/_authenticated/legal/wealth-planning/familias': typeof AuthenticatedLegalWealthPlanningFamiliasRoute
   '/_authenticated/legal/wealth-planning/guia-de-estudo': typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
   '/_authenticated/legal/contratos/mfo/clientes': typeof AuthenticatedLegalContratosMfoClientesRoute
+  '/_authenticated/legal/societario/organograma_/imprimir': typeof AuthenticatedLegalSocietarioOrganogramaImprimirRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/legal/wealth-planning/familias'
     | '/legal/wealth-planning/guia-de-estudo'
     | '/legal/contratos/mfo/clientes'
+    | '/legal/societario/organograma/imprimir'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/legal/wealth-planning/familias'
     | '/legal/wealth-planning/guia-de-estudo'
     | '/legal/contratos/mfo/clientes'
+    | '/legal/societario/organograma/imprimir'
   id:
     | '__root__'
     | '/_authenticated'
@@ -341,6 +353,7 @@ export interface FileRouteTypes {
     | '/_authenticated/legal/wealth-planning/familias'
     | '/_authenticated/legal/wealth-planning/guia-de-estudo'
     | '/_authenticated/legal/contratos/mfo/clientes'
+    | '/_authenticated/legal/societario/organograma_/imprimir'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -526,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLegalContratosMfoClientesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/legal/societario/organograma_/imprimir': {
+      id: '/_authenticated/legal/societario/organograma_/imprimir'
+      path: '/legal/societario/organograma/imprimir'
+      fullPath: '/legal/societario/organograma/imprimir'
+      preLoaderRoute: typeof AuthenticatedLegalSocietarioOrganogramaImprimirRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -552,6 +572,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLegalWealthPlanningFamiliasRoute: typeof AuthenticatedLegalWealthPlanningFamiliasRoute
   AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute: typeof AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute
   AuthenticatedLegalContratosMfoClientesRoute: typeof AuthenticatedLegalContratosMfoClientesRoute
+  AuthenticatedLegalSocietarioOrganogramaImprimirRoute: typeof AuthenticatedLegalSocietarioOrganogramaImprimirRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -594,6 +615,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedLegalWealthPlanningGuiaDeEstudoRoute,
   AuthenticatedLegalContratosMfoClientesRoute:
     AuthenticatedLegalContratosMfoClientesRoute,
+  AuthenticatedLegalSocietarioOrganogramaImprimirRoute:
+    AuthenticatedLegalSocietarioOrganogramaImprimirRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { flushSync } from 'react-dom';
-import { Link } from '@tanstack/react-router';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Link, useRouter } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Info, Printer, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,12 +10,13 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { organogramaQuery, type DadosOrganograma } from '@/lib/societario/organograma-query';
 import { identidadePessoa, percentualSocio } from '@/lib/societario/organograma';
-import { composicaoOrganograma, formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, tituloArquivoOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
+import { composicaoOrganograma, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
 import { ConteudoCartao, OrganogramaDiagrama } from './OrganogramaDiagrama';
-import { OrganogramaImpressao } from './OrganogramaImpressao';
+import { OrganogramaLegenda } from './OrganogramaLegenda';
 import { ROTAS_LEGAL } from '@/config/rotas';
 
 export function Organograma() {
+  const router = useRouter();
   const { data } = useSuspenseQuery(organogramaQuery);
   const { grafo } = data;
   const composicao = useMemo(() => composicaoOrganograma(data.sociedades, data.socios), [data.sociedades, data.socios]);
@@ -24,45 +24,31 @@ export function Organograma() {
   const [incluirDocumentos, setIncluirDocumentos] = useState(true);
   const [incluirComposicao, setIncluirComposicao] = useState(true);
   const [composicaoDialogo, setComposicaoDialogo] = useState(false);
-  const [composicaoImpressao, setComposicaoImpressao] = useState(false);
+  const [legendaDialogo, setLegendaDialogo] = useState(true);
+  const [erroImpressao, setErroImpressao] = useState('');
   const [destacado, setDestacado] = useState<string | null>(null);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [dialogoImpressao, setDialogoImpressao] = useState(false);
   const [mesDialogo, setMesDialogo] = useState(referencia.chave);
   const [incluirDialogo, setIncluirDialogo] = useState(true);
-  const [periodoImpressao, setPeriodoImpressao] = useState(referencia.periodo);
-  const [incluirImpressao, setIncluirImpressao] = useState(true);
-  const [geradoEm, setGeradoEm] = useState(() => new Date());
   const desenho = useMemo(() => posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao, incluirDocumentos }), [grafo, composicao, incluirComposicao, incluirDocumentos]);
-  const impressao = useMemo(() => posicionarOrganogramaVisual(grafo, true, { composicao, incluirComposicao: composicaoImpressao, incluirDocumentos: incluirImpressao }), [grafo, composicao, composicaoImpressao, incluirImpressao]);
-  const tituloOriginal = useRef<string | null>(null);
   const destacados = useMemo(() => relacionadosOrganograma(grafo, destacado), [grafo, destacado]);
   const noSelecionado = desenho.nos.find(n => n.id === selecionado);
 
-  useEffect(() => {
-    function restaurar() {
-      if (tituloOriginal.current != null) { document.title = tituloOriginal.current; tituloOriginal.current = null; }
-    }
-    window.addEventListener('afterprint', restaurar);
-    return () => { window.removeEventListener('afterprint', restaurar); restaurar(); };
-  }, []);
-
   function abrirImpressao() {
-    setComposicaoDialogo(false); setMesDialogo(referencia.chave); setIncluirDialogo(incluirDocumentos); setDialogoImpressao(true);
+    setLegendaDialogo(true); setErroImpressao(''); setComposicaoDialogo(false); setMesDialogo(referencia.chave); setIncluirDialogo(incluirDocumentos); setDialogoImpressao(true);
   }
 
   function confirmarImpressao(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!mesDialogo) return;
-    tituloOriginal.current = document.title;
-    flushSync(() => {
-      setComposicaoImpressao(composicaoDialogo); setPeriodoImpressao(formatarMesAno(mesDialogo)); setIncluirImpressao(incluirDialogo);
-      setGeradoEm(new Date()); setDialogoImpressao(false);
-    });
-    document.title = tituloArquivoOrganograma(mesDialogo);
-    try { window.print(); } finally {
-      if (tituloOriginal.current != null) { document.title = tituloOriginal.current; tituloOriginal.current = null; }
-    }
+    const destino = router.buildLocation({ to: '/legal/societario/organograma/imprimir', search: {
+      mes: mesDialogo, doc: incluirDialogo ? '1' : '0', comp: composicaoDialogo ? '1' : '0', leg: legendaDialogo ? '1' : '0',
+    } });
+    const aba = window.open(destino.href, '_blank');
+    if (!aba) { setErroImpressao('Permita abrir uma nova aba para gerar o PDF.'); return; }
+    aba.opener = null;
+    setDialogoImpressao(false);
   }
 
   return <main className="organograma-page w-full px-5 py-8">
@@ -87,9 +73,7 @@ export function Organograma() {
           <span role="tooltip">{referencia.fonte}</span>
         </span>
       </div>
-      <div className="organograma-legenda" aria-label="Legenda das cores">
-        <span data-cor="azul">Sociedades do grupo</span><span data-cor="cinza">Pessoas e externas</span><span data-cor="verde">Associados e minoritários</span>
-      </div>
+      <OrganogramaLegenda />
       <div className={noSelecionado ? 'organograma-grade-com-painel' : ''}>
         <div className="organograma-fundo">
           {grafo.nos.length ? <>
@@ -128,6 +112,8 @@ export function Organograma() {
           </div>
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={incluirDialogo} onCheckedChange={v => setIncluirDialogo(v === true)} />Incluir CPF/CNPJ</label>
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={composicaoDialogo} onCheckedChange={v => setComposicaoDialogo(v === true)} />Incluir composição nos cartões</label>
+          <label className="flex items-center gap-2 text-sm"><Checkbox checked={legendaDialogo} onCheckedChange={v => setLegendaDialogo(v === true)} />Incluir legenda</label>
+          {erroImpressao && <p role="alert" className="text-sm text-destructive">{erroImpressao}</p>}
           <p className="rounded-md bg-secondary p-3 text-xs text-secondary-foreground">Na janela de impressão, escolha Salvar como PDF e marque Gráficos de segundo plano.</p>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setDialogoImpressao(false)}>Cancelar</Button>
@@ -137,7 +123,6 @@ export function Organograma() {
       </DialogContent>
     </Dialog>
 
-    <OrganogramaImpressao layout={impressao} periodo={periodoImpressao} incluirDocumentos={incluirImpressao} geradoEm={geradoEm} />
   </main>;
 }
 

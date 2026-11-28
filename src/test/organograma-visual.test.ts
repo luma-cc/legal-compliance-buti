@@ -79,8 +79,8 @@ describe('composição completa dos cartões', () => {
     const sociedades = [sociedade('BPSA'), sociedade('holding')] as Sociedade[];
     const composicao = composicaoOrganograma(sociedades, socios);
     expect(composicao.get('BPSA')).toEqual([
-      { nome: 'Associados Butiá', percentual: '94,8%' }, { nome: 'Matheus', percentual: '4%' },
-      { nome: 'Vandeir', percentual: '1,2%' }, { nome: 'ausente', percentual: '—' },
+      { nome: 'Associados Butiá', percentual: '94,8%', documento: null }, { nome: 'Matheus', percentual: '4%', documento: null },
+      { nome: 'Vandeir', percentual: '1,2%', documento: null }, { nome: 'ausente', percentual: '—', documento: null },
     ]);
     const grafo = construirOrganograma(sociedades, socios);
     const layout = posicionarOrganogramaVisual(grafo, false, { composicao });
@@ -91,7 +91,7 @@ describe('composição completa dos cartões', () => {
   it('preserva o cálculo por quotas e não inventa percentual quando falta quota', () => {
     const sociedades = [sociedade('BPSA')] as Sociedade[];
     expect(composicaoOrganograma(sociedades, [socioComposicao('menor', null, '20'), socioComposicao('maior', null, '80')]).get('BPSA'))
-      .toEqual([{ nome: 'maior', percentual: '80%' }, { nome: 'menor', percentual: '20%' }]);
+      .toEqual([{ nome: 'maior', percentual: '80%', documento: null }, { nome: 'menor', percentual: '20%', documento: null }]);
     expect(composicaoOrganograma(sociedades, [socioComposicao('quota', null, '20'), socioComposicao('ausente', null)]).get('BPSA')?.map(s => s.percentual)).toEqual(['—', '—']);
   });
   it('permite desligar a composição independentemente no desenho para impressão', () => {
@@ -113,4 +113,14 @@ describe('composição completa dos cartões', () => {
       expect(l.xEtiqueta + l.larguraEtiqueta).toBeLessThan(m.x);
     }
   });
+});
+
+
+it('usa CPF de pessoa e CNPJ da sociedade na composição, sem preencher documentos ausentes', () => {
+  const sociedades = [sociedade('BPSA'), { ...sociedade('holding'), cnpj: '12.345.678/0001-90' }] as Sociedade[];
+  const socios = [{ ...socioComposicao('pessoa', 4), documento: '123.456.789-00' }, { ...socioComposicao('holding', 96), sociedade_socia_id: 'holding', documento: 'não usar' }, socioComposicao('ausente', null)];
+  const composicao = composicaoOrganograma(sociedades, socios);
+  expect(composicao.get('BPSA')?.map(s => s.documento)).toEqual(['12.345.678/0001-90', '123.456.789-00', null]);
+  const grafo = construirOrganograma(sociedades, socios);
+  expect(posicionarOrganogramaVisual(grafo, false, { composicao, incluirDocumentos: false }).nos.find(n => n.id === 'BPSA')?.composicaoVisual.map(s => s.documento)).toEqual([null, null, null]);
 });

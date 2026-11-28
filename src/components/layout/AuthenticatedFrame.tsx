@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from '@tanstack/react-router';
+import { Outlet, useNavigate, useMatches } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { LogOut } from 'lucide-react';
@@ -7,7 +7,12 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption { standalonePrint?: boolean }
+}
+
 export function AuthenticatedFrame() {
+  const imprimirSemMoldura = useMatches({ select: matches => matches.some(m => m.staticData.standalonePrint) });
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -20,6 +25,7 @@ export function AuthenticatedFrame() {
     if (result.error) { setError('Não foi possível sair. Tente novamente.'); setBusy(false); return; }
     await navigate({ to: '/auth', search: { redirect: '/', denied: false }, replace: true });
   }
+  if (imprimirSemMoldura) return <Outlet />;
   return <SidebarProvider><div className="flex min-h-screen w-full">
     <AppSidebar />
     <div className="flex min-w-0 flex-1 flex-col">
