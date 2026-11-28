@@ -16,3 +16,9 @@
 - [x] Criar consulta somente de leitura, restrita a usuários autorizados, com pastas recursivas, paginação e comparação de atos.
 - [x] Adicionar botão e painel de resultados em Contratos sociais, sem ações de escrita.
 - [x] Testar as regras, executar uma verificação real e informar totais e permissões da conexão.
+
+## SharePoint C2a (estado e regras)
+- [x] Guardar arquivos da pasta com status, regras e subpastas_atos vazia.
+- [x] Atualizar nome/link/URI dos atos casados quando o arquivo é movido ou renomeado.
+- [x] Painel com novos, ignorados, links atualizados e pastas novas.
+- [ ] Rodar a verificação real (aguarda clique de usuária autorizada no app).

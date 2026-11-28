@@ -7,6 +7,7 @@ const { executar } = vi.hoisted(() => ({ executar: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => executar }));
 vi.mock("@/lib/societario/sharepoint-societario.functions", () => ({
   verificarSharePointSocietario: {},
+  alterarStatusArquivo: {},
 }));
 
 function desenhar() {
@@ -21,7 +22,10 @@ function desenhar() {
 describe("acionamento da verificação do SharePoint", () => {
   beforeEach(() => {
     executar.mockReset();
-    executar.mockResolvedValue({ verificadoEm: "2026-11-28T12:00:00.000Z", sociedades: [] });
+    executar.mockResolvedValue({ verificadoEm: "2026-11-28T12:00:00.000Z", sociedades: [],
+      pastasNovas: [],
+      totalLinksAtualizados: 0,
+    });
   });
 
   it("não executa ao abrir e executa exatamente uma vez por clique", async () => {

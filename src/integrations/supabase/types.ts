@@ -267,6 +267,68 @@ export type Database = {
           },
         ]
       }
+      sharepoint_arquivos: {
+        Row: {
+          created_at: string
+          etiquetas: string | null
+          id: string
+          item_id: string
+          modificado_em: string | null
+          motivo: string | null
+          nome: string | null
+          numero_detectado: number | null
+          possivel_versao_de: number | null
+          sociedade_id: string
+          status: string
+          status_manual: boolean
+          subpasta: string | null
+          visto_em: string | null
+          web_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          etiquetas?: string | null
+          id?: string
+          item_id: string
+          modificado_em?: string | null
+          motivo?: string | null
+          nome?: string | null
+          numero_detectado?: number | null
+          possivel_versao_de?: number | null
+          sociedade_id: string
+          status?: string
+          status_manual?: boolean
+          subpasta?: string | null
+          visto_em?: string | null
+          web_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          etiquetas?: string | null
+          id?: string
+          item_id?: string
+          modificado_em?: string | null
+          motivo?: string | null
+          nome?: string | null
+          numero_detectado?: number | null
+          possivel_versao_de?: number | null
+          sociedade_id?: string
+          status?: string
+          status_manual?: boolean
+          subpasta?: string | null
+          visto_em?: string | null
+          web_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sharepoint_arquivos_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sociedades: {
         Row: {
           administracao: string | null
@@ -289,6 +351,7 @@ export type Database = {
           prazo: string | null
           sede: string | null
           sigla: string
+          subpastas_atos: string | null
           tipo_societario: string | null
           vigente_texto: string | null
         }
@@ -313,6 +376,7 @@ export type Database = {
           prazo?: string | null
           sede?: string | null
           sigla: string
+          subpastas_atos?: string | null
           tipo_societario?: string | null
           vigente_texto?: string | null
         }
@@ -337,6 +401,7 @@ export type Database = {
           prazo?: string | null
           sede?: string | null
           sigla?: string
+          subpastas_atos?: string | null
           tipo_societario?: string | null
           vigente_texto?: string | null
         }
