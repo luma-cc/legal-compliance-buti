@@ -1,7 +1,7 @@
 import type { Sociedade, Socio } from './contratos-sociais';
 
 export type SociedadeOrganograma = Pick<Sociedade, 'id' | 'nome' | 'sigla' | 'cnpj' | 'externa' | 'ordem' | 'ordem_organograma' | 'camada_organograma'>;
-export type SocioOrganograma = Pick<Socio, 'id' | 'sociedade_id' | 'sociedade_socia_id' | 'nome' | 'documento' | 'quotas' | 'percentual' | 'mostrar_no_organograma' | 'cor_organograma' | 'ordem_organograma' | 'camada_organograma'>;
+export type SocioOrganograma = Pick<Socio, 'id' | 'sociedade_id' | 'sociedade_socia_id' | 'nome' | 'documento' | 'quotas' | 'percentual' | 'mostrar_no_organograma' | 'cor_organograma' | 'ordem_organograma' | 'camada_organograma'> & Partial<Pick<Socio, 'rotulo_organograma'>>;
 export interface NoOrganograma {
   id: string; sociedadeId: string | null; nome: string; documento: string | null;
   cor: 'azul' | 'cinza' | 'verde'; externa: boolean; grupo: boolean;
@@ -93,8 +93,9 @@ export function construirOrganograma(sociedades: SociedadeOrganograma[], socios:
       if (!socio.mostrar_no_organograma) continue;
       origem = identidadePessoa(socio);
       if (!nos.has(origem)) {
-        const grupo = /^associados/i.test(socio.nome.trim());
-        nos.set(origem, { id: origem, sociedadeId: null, nome: socio.nome, documento: grupo ? null : socio.documento,
+        const rotulo = socio.rotulo_organograma?.trim() || socio.nome;
+        const grupo = /^associados/i.test(rotulo);
+        nos.set(origem, { id: origem, sociedadeId: null, nome: rotulo, documento: grupo ? null : socio.documento,
           cor: grupo || socio.cor_organograma === 'verde' ? 'verde' : socio.cor_organograma === 'azul' ? 'azul' : 'cinza', externa: false, grupo,
           ordem: sociedadesPorId.get(socio.sociedade_id)?.ordem ?? 0, ordemOrganograma: socio.ordem_organograma,
           camadaOverride: socio.camada_organograma, camada: 0, sociosOcultos: [],

@@ -53,3 +53,9 @@
 ## Campos de participação e rótulo
 - [x] Adicionar altera_participacao aos atos e rotulo_organograma aos sócios, sem mudar o desenho do organograma.
 - [x] Incluir os campos nos formulários, testar gravação e confirmar RLS.
+
+## Novo visual do Organograma
+- [x] Separar tela HTML interativa e impressão A4, mantendo dados e regras societárias.
+- [x] Corrigir camadas laterais, ligações ortogonais, rótulos e listas nos cartões.
+- [x] Adicionar painel de detalhes, lista mobile, referência por atos e diálogo de PDF.
+- [x] Testar regras novas e conferir tela, interações e impressão sem publicar.

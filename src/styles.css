@@ -173,47 +173,105 @@
   --organograma-verde: oklch(0.65 0.10 180);
   --organograma-verde-fundo: oklch(0.94 0.035 180);
 }
-.organograma-scroll { overflow-x: auto; }
-.organograma-folha {
-  background: var(--organograma-papel); color: var(--organograma-tinta);
-  width: 100%; min-width: 1000px; aspect-ratio: 297 / 210;
-  display: flex; flex-direction: column; padding: 28px 30px 18px;
-  border: 1px solid var(--border); margin: 0 auto;
+.organograma-atualizacao {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content;
+  margin: 0 auto 12px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); color: var(--card-foreground); font-size: 13px;
 }
-.organograma-cabecalho { position: relative; flex-shrink: 0; padding-top: 8px; }
-.organograma-executivo { text-align: center; font-size: 15px; font-weight: 600; margin: 0 0 20px; }
-.organograma-cabecalho h2 { border-top: 1px solid var(--organograma-linha); padding: 12px 0 8px; font-size: 16px; font-weight: 600; }
-.organograma-logo { position: absolute; top: 0; right: 0; width: 115px; height: 40px; object-fit: contain; }
-.organograma-desenho { display: block; width: 100%; flex: 1; min-height: 0; overflow: visible; }
-.organograma-no { --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo); }
-.organograma-azul { --no-barra: var(--organograma-azul); --no-fundo: var(--organograma-azul-fundo); }
-.organograma-verde { --no-barra: var(--organograma-verde); --no-fundo: var(--organograma-verde-fundo); }
-.organograma-cartao { fill: var(--no-fundo); stroke: var(--no-barra); stroke-width: 0.6; }
-.organograma-barra { stroke: var(--no-barra); }
-.organograma-nome { fill: var(--organograma-tinta); font-size: 13px; font-weight: 600; }
-.organograma-documento { fill: var(--organograma-tinta); font-size: 12px; }
-.organograma-socio { fill: var(--organograma-tinta); font-size: 11px; }
-.organograma-separador { stroke: var(--no-barra); stroke-width: 0.5; }
-.organograma-ligacao { fill: none; stroke: var(--organograma-linha); stroke-width: 1; }
-.organograma-percentual-fundo { fill: var(--organograma-papel); }
-.organograma-percentual { fill: var(--organograma-tinta); font-size: 12px; }
-.organograma-link { cursor: pointer; outline: none; }
-.organograma-link:hover .organograma-cartao, .organograma-link:focus-visible .organograma-cartao { stroke-width: 2.5; }
-.organograma-vazio { flex: 1; display: grid; place-items: center; }
-.organograma-rodape { font-size: 10px; flex-shrink: 0; text-align: right; padding-top: 8px; }
+.organograma-sem-referencia { color: var(--muted-foreground); }
+.organograma-info { position: relative; display: inline-flex; cursor: help; outline: none; }
+.organograma-info > svg { width: 16px; height: 16px; color: var(--accent); }
+.organograma-info [role="tooltip"] {
+  position: absolute; z-index: 40; left: 50%; bottom: calc(100% + 9px); width: 240px; padding: 8px 10px;
+  border-radius: 6px; background: var(--foreground); color: var(--background); font-size: 12px; line-height: 1.4;
+  opacity: 0; visibility: hidden; transform: translateX(-50%); pointer-events: none;
+}
+.organograma-info:hover [role="tooltip"], .organograma-info:focus [role="tooltip"] { opacity: 1; visibility: visible; }
+.organograma-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; margin-bottom: 16px; font-size: 13px; color: var(--muted-foreground); }
+.organograma-legenda span { display: inline-flex; align-items: center; gap: 7px; }
+.organograma-legenda span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--legenda-cor); }
+.organograma-legenda [data-cor="azul"] { --legenda-cor: var(--organograma-azul); }
+.organograma-legenda [data-cor="cinza"] { --legenda-cor: var(--organograma-cinza); }
+.organograma-legenda [data-cor="verde"] { --legenda-cor: var(--organograma-verde); }
+.organograma-grade-com-painel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.organograma-fundo { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--secondary); }
+.organograma-scroll { overflow: auto; border-radius: 10px; }
+.organograma-diagrama { position: relative; margin: 0 auto; }
+.organograma-ligacoes { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.organograma-aresta { transition: opacity 150ms ease; }
+.organograma-ligacao { fill: none; stroke: var(--organograma-linha); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.organograma-percentual-fundo { fill: var(--organograma-papel); stroke: var(--border); stroke-width: 0.5; }
+.organograma-percentual { fill: var(--organograma-tinta); font-size: 12px; font-weight: 500; }
+.organograma-cartao-html, .organograma-cartao-lista {
+  --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo);
+  position: absolute; display: block; overflow: hidden; padding: 12px 12px 12px 17px; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--no-fundo); color: var(--organograma-tinta); text-align: left;
+  box-shadow: 0 6px 20px -14px var(--organograma-azul); font-size: 13px; transition: opacity 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+.organograma-cartao-html::before, .organograma-cartao-lista::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--no-barra);
+}
+.organograma-cartao-html[data-cor="azul"], .organograma-cartao-lista[data-cor="azul"] { --no-barra: var(--organograma-azul); --no-fundo: var(--organograma-azul-fundo); }
+.organograma-cartao-html[data-cor="verde"], .organograma-cartao-lista[data-cor="verde"] { --no-barra: var(--organograma-verde); --no-fundo: var(--organograma-verde-fundo); }
+.organograma-cartao-nome { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 18px; }
+.organograma-cartao-documento { font-size: 13px; line-height: 18px; color: var(--organograma-tinta); }
+.organograma-cartao-socios { display: flex; flex-direction: column; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--no-barra); font-size: 13px; line-height: 16px; }
+.organograma-diagrama-interativo .organograma-cartao-html { cursor: pointer; }
+.organograma-diagrama-interativo .organograma-cartao-html:hover,
+.organograma-diagrama-interativo .organograma-cartao-html:focus-visible,
+.organograma-diagrama-interativo .organograma-cartao-html.is-active { border-color: var(--no-barra); box-shadow: 0 8px 24px -12px var(--no-barra); outline: none; }
+.organograma-diagrama .is-dimmed { opacity: 0.16; }
+.organograma-diagrama .is-active { opacity: 1; }
+.organograma-diagrama-interativo .organograma-aresta.is-active .organograma-ligacao { stroke: var(--organograma-azul); stroke-width: 2.25; }
+.organograma-painel {
+  position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding: 18px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--card); box-shadow: var(--shadow-folha);
+}
+.organograma-mobile { display: none; }
+.organograma-camada-mobile h2 { margin-bottom: 8px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--primary); }
+.organograma-camada-mobile > div { display: grid; gap: 10px; }
+.organograma-cartao-lista { position: relative; width: 100%; min-height: 66px; cursor: pointer; }
+.organograma-participacao-mobile { display: block; margin-top: 6px; color: var(--accent); font-size: 13px; }
+.organograma-vazio { min-height: 180px; display: grid; place-items: center; text-align: center; }
+.organograma-impressao { display: none; }
 @page { size: A4 landscape; margin: 10mm; }
+@media (max-width: 1100px) {
+  .organograma-grade-com-painel { grid-template-columns: minmax(0, 1fr); }
+  .organograma-painel { position: static; max-height: none; }
+}
+@media (max-width: 767px) {
+  .organograma-fundo { padding: 14px; }
+  .organograma-desktop { display: none; }
+  .organograma-mobile { display: grid; gap: 20px; }
+  .organograma-atualizacao { border-radius: 12px; text-align: center; }
+  .organograma-info [role="tooltip"] { left: auto; right: 0; width: min(240px, calc(100vw - 32px)); transform: none; }
+}
 @media print {
   body:has(.organograma-page) { background: var(--organograma-papel); color: var(--organograma-tinta); }
   body:has(.organograma-page) .group.peer,
   body:has(.organograma-page) [data-sidebar="sidebar"],
   body:has(.organograma-page) header,
-  .organograma-controles { display: none !important; }
+  .organograma-controles, .organograma-tela, .organograma-dialogo-impressao { display: none !important; }
   body:has(.organograma-page) [data-sidebar="sidebar"] ~ div { margin: 0 !important; }
   body:has(.organograma-page) .min-h-screen { min-height: 0 !important; }
   .organograma-page { padding: 0 !important; width: 277mm; }
-  .organograma-scroll { overflow: visible; }
-  .organograma-folha { border: 0; padding: 0; width: 277mm; height: 189mm; min-width: 0; aspect-ratio: auto; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .organograma-folha * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .organograma-cabecalho { padding-top: 0; }
-  .organograma-link .organograma-cartao { stroke-width: 0.6; }
+  .organograma-impressao {
+    display: flex !important; flex-direction: column; width: 277mm; height: 189mm; overflow: hidden;
+    background: var(--organograma-papel); color: var(--organograma-tinta); break-inside: avoid;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .organograma-impressao * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .organograma-cabecalho-impressao { position: relative; flex-shrink: 0; }
+  .organograma-cabecalho-impressao p { margin: 0 0 12px; text-align: center; font-size: 11pt; font-weight: 600; }
+  .organograma-cabecalho-impressao img { position: absolute; top: 0; right: 0; width: 108px; height: 34px; object-fit: contain; }
+  .organograma-cabecalho-impressao h2 { margin: 0 0 8px; padding: 8px 0 6px; border-top: 1px solid var(--organograma-linha); font-size: 11pt; font-weight: 600; }
+  .organograma-impressao-area { flex: 1; min-height: 0; margin: 0 auto; overflow: visible; }
+  .organograma-impressao .organograma-diagrama { margin: 0; }
+  .organograma-impressao .organograma-cartao-html { padding: 8px 8px 8px 13px; border-radius: 7px; box-shadow: none; font-size: 10px; }
+  .organograma-impressao .organograma-cartao-html::before { width: 4px; }
+  .organograma-impressao .organograma-cartao-nome { font-size: 10.5px; line-height: 13px; }
+  .organograma-impressao .organograma-cartao-documento { font-size: 10px; line-height: 13px; }
+  .organograma-impressao .organograma-cartao-socios { margin-top: 2px; padding-top: 3px; font-size: 10px; line-height: 12px; }
+  .organograma-impressao .organograma-percentual { font-size: 10px; }
+  .organograma-rodape { flex-shrink: 0; padding-top: 4px; text-align: right; font-size: 8pt; }
 }

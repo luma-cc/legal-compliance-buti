@@ -1,0 +1,46 @@
+import type { CSSProperties } from 'react';
+import type { LayoutOrganograma, NoVisual } from '@/lib/societario/organograma-visual';
+
+export function ConteudoCartao({ no, incluirDocumentos }: { no: NoVisual; incluirDocumentos: boolean }) {
+  return <>
+    <div className="organograma-cartao-nome">{no.linhas.map((linha, i) => <span key={i}>{linha}</span>)}</div>
+    {incluirDocumentos && no.documento && <div className="organograma-cartao-documento">{no.documento}</div>}
+    {no.linhasSocios.length > 0 && <div className="organograma-cartao-socios">{no.linhasSocios.map((linha, i) => <span key={i}>{linha}</span>)}</div>}
+  </>;
+}
+
+interface DiagramaProps {
+  layout: LayoutOrganograma;
+  incluirDocumentos: boolean;
+  destacados?: Set<string>;
+  aoPassar?: (id: string | null) => void;
+  aoSelecionar?: (id: string) => void;
+}
+
+export function OrganogramaDiagrama({ layout, incluirDocumentos, destacados, aoPassar, aoSelecionar }: DiagramaProps) {
+  const interativo = Boolean(aoSelecionar);
+  const estilo = { width: layout.largura, height: layout.altura } satisfies CSSProperties;
+  return <div className={`organograma-diagrama ${interativo ? 'organograma-diagrama-interativo' : ''}`} style={estilo}>
+    <svg className="organograma-ligacoes" width={layout.largura} height={layout.altura} viewBox={`0 0 ${layout.largura} ${layout.altura}`} aria-hidden="true">
+      {layout.ligacoes.map(l => {
+        const ativa = Boolean(destacados?.has(l.origem) && destacados.has(l.destino));
+        const estado = destacados?.size ? ativa ? 'is-active' : 'is-dimmed' : '';
+        return <g key={l.id} className={`organograma-aresta ${estado}`}>
+          <path d={l.d} className="organograma-ligacao" />
+          <rect x={l.xEtiqueta} y={l.yEtiqueta} width={l.larguraEtiqueta} height={18} rx={5} className="organograma-percentual-fundo" />
+          <text x={l.xEtiqueta + l.larguraEtiqueta / 2} y={l.yEtiqueta + 13} textAnchor="middle" className="organograma-percentual">{l.percentual}</text>
+        </g>;
+      })}
+    </svg>
+    {layout.nos.map(no => {
+      const ativo = Boolean(destacados?.has(no.id));
+      const estado = destacados?.size ? ativo ? 'is-active' : 'is-dimmed' : '';
+      const estiloCartao = { left: no.x, top: no.y, width: no.largura, height: no.altura } satisfies CSSProperties;
+      const classe = `organograma-cartao-html ${estado}`;
+      if (!interativo) return <div key={no.id} data-cor={no.cor} className={classe} style={estiloCartao}><ConteudoCartao no={no} incluirDocumentos={incluirDocumentos} /></div>;
+      return <button key={no.id} type="button" data-cor={no.cor} className={classe} style={estiloCartao} aria-label={`Detalhes de ${no.nome}`}
+        onMouseEnter={() => aoPassar?.(no.id)} onMouseLeave={() => aoPassar?.(null)} onFocus={() => aoPassar?.(no.id)} onBlur={() => aoPassar?.(null)}
+        onClick={() => aoSelecionar?.(no.id)}><ConteudoCartao no={no} incluirDocumentos={incluirDocumentos} /></button>;
+    })}
+  </div>;
+}
