@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma } from '@/lib/societario/organograma-visual';
+import { formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, tituloArquivoOrganograma } from '@/lib/societario/organograma-visual';
 import { construirOrganograma, type SociedadeOrganograma, type SocioOrganograma } from '@/lib/societario/organograma';
 import type { Ato } from '@/lib/societario/contratos-sociais';
 
@@ -32,6 +32,13 @@ describe('referência visual do organograma', () => {
   });
   it('formata o mês em português com inicial maiúscula', () => {
     expect(formatarMesAno('2026-05')).toBe('Maio 2026');
+  });
+  it('sufixa o nome do PDF com o mês de referência', () => {
+    expect(tituloArquivoOrganograma('2026-05')).toBe('butia_organograma_societario_2026-05');
+  });
+  it('mantém o título base quando a chave não é um mês', () => {
+    expect(tituloArquivoOrganograma('')).toBe('butia_organograma_societario');
+    expect(tituloArquivoOrganograma('2026-13')).toBe('butia_organograma_societario');
   });
 });
 

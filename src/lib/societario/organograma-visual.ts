@@ -19,6 +19,13 @@ export function formatarMesAno(chave: string): string {
   return `${nome.charAt(0).toUpperCase()}${nome.slice(1)} ${ano}`;
 }
 
+export const TITULO_IMPRESSAO_ORGANOGRAMA = 'butia_organograma_societario';
+
+/** Nome sugerido do arquivo PDF: o título base sufixado pelo mês de referência (AAAA-MM). */
+export function tituloArquivoOrganograma(chave: string): string {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(chave) ? `${TITULO_IMPRESSAO_ORGANOGRAMA}_${chave}` : TITULO_IMPRESSAO_ORGANOGRAMA;
+}
+
 function chaveLocal(data: Date): string {
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
 }

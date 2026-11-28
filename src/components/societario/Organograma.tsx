@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { organogramaQuery, type DadosOrganograma } from '@/lib/societario/organograma-query';
 import { identidadePessoa, percentualSocio } from '@/lib/societario/organograma';
-import { formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
+import { formatarMesAno, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, tituloArquivoOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
 import { ConteudoCartao, OrganogramaDiagrama } from './OrganogramaDiagrama';
 import { OrganogramaImpressao } from './OrganogramaImpressao';
 import { ROTAS_LEGAL } from '@/config/rotas';
@@ -55,7 +55,7 @@ export function Organograma() {
       setPeriodoImpressao(formatarMesAno(mesDialogo)); setIncluirImpressao(incluirDialogo);
       setGeradoEm(new Date()); setDialogoImpressao(false);
     });
-    document.title = 'butia_organograma_societario';
+    document.title = tituloArquivoOrganograma(mesDialogo);
     try { window.print(); } finally {
       if (tituloOriginal.current != null) { document.title = tituloOriginal.current; tituloOriginal.current = null; }
     }
