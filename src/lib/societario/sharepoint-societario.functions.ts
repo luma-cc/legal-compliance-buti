@@ -16,7 +16,8 @@ const CAMPOS_ATOS = "id, sociedade_id, numero, titulo, arquivo_nome, arquivo_uri
 async function obterGraph(caminho: string): Promise<GraphListResponse> {
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const connectionKey = process.env["MICROSOFT_SHAREPOINT_API_KEY"];
-  if (!lovableKey || !connectionKey) throw new Error("A conexão com o SharePoint não está configurada neste projeto.");
+  if (!lovableKey || !connectionKey)
+    throw new Error("A conexão com o SharePoint não está configurada neste projeto.");
 
   const resposta = await fetch(`${GATEWAY_URL}${caminho}`, {
     method: "GET",
@@ -46,9 +47,12 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
       .order("ordem")
       .order("sigla")
       .limit(1000);
-    if (sociedadesResposta.error) throw new Error(`Não foi possível ler as sociedades: ${sociedadesResposta.error.message}`);
+    if (sociedadesResposta.error)
+      throw new Error(`Não foi possível ler as sociedades: ${sociedadesResposta.error.message}`);
 
-    const sociedades = (sociedadesResposta.data ?? []).filter((sociedade) => Boolean(sociedade.pasta_uri?.trim()));
+    const sociedades = (sociedadesResposta.data ?? []).filter((sociedade) =>
+      Boolean(sociedade.pasta_uri?.trim()),
+    );
     if (sociedades.length === 0) return { verificadoEm: new Date().toISOString(), sociedades: [] };
 
     const atos: AtoParaVerificacao[] = [];
@@ -61,7 +65,8 @@ export const verificarSharePointSocietario = createServerFn({ method: "POST" })
         .order("sociedade_id")
         .order("numero", { ascending: false })
         .range(inicio, inicio + 999);
-      if (resposta.error) throw new Error(`Não foi possível ler os atos societários: ${resposta.error.message}`);
+      if (resposta.error)
+        throw new Error(`Não foi possível ler os atos societários: ${resposta.error.message}`);
       const pagina = resposta.data ?? [];
       atos.push(...pagina);
       if (pagina.length < 1000) break;

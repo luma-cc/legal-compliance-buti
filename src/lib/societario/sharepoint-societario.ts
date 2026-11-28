@@ -49,22 +49,27 @@ export interface GraphListResponse {
   "@odata.nextLink"?: string;
 }
 
-export type AtoParaVerificacao = Pick<Ato, "id" | "sociedade_id" | "numero" | "titulo" | "arquivo_nome" | "arquivo_uri" | "arquivo_url">;
+export type AtoParaVerificacao = Pick<
+  Ato,
+  "id" | "sociedade_id" | "numero" | "titulo" | "arquivo_nome" | "arquivo_uri" | "arquivo_url"
+>;
 export type SociedadeParaVerificacao = Pick<Sociedade, "id" | "sigla" | "nome">;
 
 export function mensagemErroGraph(status: number, corpo: string): string {
-  const orientacao = status === 401 || status === 403
-    ? "A conexão com o SharePoint perdeu a autorização ou não tem acesso à pasta. Reconecte em Connectors."
-    : status === 429
-      ? "O SharePoint limitou temporariamente as consultas. Aguarde e tente novamente."
-      : "O Microsoft Graph não conseguiu concluir a leitura.";
+  const orientacao =
+    status === 401 || status === 403
+      ? "A conexão com o SharePoint perdeu a autorização ou não tem acesso à pasta. Reconecte em Connectors."
+      : status === 429
+        ? "O SharePoint limitou temporariamente as consultas. Aguarde e tente novamente."
+        : "O Microsoft Graph não conseguiu concluir a leitura.";
   return `${orientacao} Microsoft Graph [${status}]: ${corpo}`;
 }
 
 /** Extrai somente o formato file:///b!.../itemId informado para as pastas. */
 export function extrairPastaSharePoint(uri: string): PastaSharePoint {
   const match = /^file:\/\/\/(b![^/]+)\/([^/]+)$/i.exec(uri.trim().replace(/\/+$/, ""));
-  if (!match?.[1] || !match[2]) throw new Error("A pasta_uri não tem o formato file:///b!{driveId}/{itemId}.");
+  if (!match?.[1] || !match[2])
+    throw new Error("A pasta_uri não tem o formato file:///b!{driveId}/{itemId}.");
   return { driveId: match[1], itemId: match[2] };
 }
 
@@ -76,7 +81,11 @@ export function normalizarNomeArquivo(nome: string | null): string {
 export function caminhoGraphNextLink(nextLink: string | undefined): string | undefined {
   if (!nextLink) return undefined;
   const url = new URL(nextLink);
-  if (url.protocol !== "https:" || url.hostname !== "graph.microsoft.com" || !url.pathname.startsWith("/v1.0/")) {
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "graph.microsoft.com" ||
+    !url.pathname.startsWith("/v1.0/")
+  ) {
     throw new Error("O Microsoft Graph retornou um link de paginação inválido.");
   }
   return `${url.pathname.slice("/v1.0".length)}${url.search}`;
@@ -91,9 +100,11 @@ export async function listarArquivosDaPasta(
   const caminhosVisitados = new Set<string>();
 
   async function visitar(itemId: string, profundidade: number, subpasta: string): Promise<void> {
-    let proximo: string | undefined = `/drives/${encodeURIComponent(pasta.driveId)}/items/${encodeURIComponent(itemId)}/children`;
+    let proximo: string | undefined =
+      `/drives/${encodeURIComponent(pasta.driveId)}/items/${encodeURIComponent(itemId)}/children`;
     while (proximo) {
-      if (caminhosVisitados.has(proximo)) throw new Error("O Microsoft Graph retornou uma paginação repetida.");
+      if (caminhosVisitados.has(proximo))
+        throw new Error("O Microsoft Graph retornou uma paginação repetida.");
       caminhosVisitados.add(proximo);
       const resposta = await obter(proximo);
       for (const item of resposta.value ?? []) {
@@ -107,7 +118,11 @@ export async function listarArquivosDaPasta(
             webUrl: item.webUrl ?? null,
           });
         } else if (item.folder && profundidade < 3) {
-          await visitar(item.id, profundidade + 1, subpasta ? `${subpasta}/${item.name}` : item.name);
+          await visitar(
+            item.id,
+            profundidade + 1,
+            subpasta ? `${subpasta}/${item.name}` : item.name,
+          );
         }
       }
       proximo = caminhoGraphNextLink(resposta["@odata.nextLink"]);
@@ -115,7 +130,11 @@ export async function listarArquivosDaPasta(
   }
 
   await visitar(pasta.itemId, 0, "");
-  return arquivos.sort((a, b) => a.subpasta.localeCompare(b.subpasta, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
+  return arquivos.sort(
+    (a, b) =>
+      a.subpasta.localeCompare(b.subpasta, "pt-BR") ||
+      a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
+  );
 }
 
 /** Compara por itemId quando o ato tem arquivo_uri; sem ele, usa o nome sem caixa e acentos. */
@@ -133,7 +152,8 @@ export function compararArquivosComAtos(
       const uri = ato.arquivo_uri?.trim();
       const casou = uri
         ? uri.includes(arquivo.id)
-        : Boolean(ato.arquivo_nome?.trim()) && normalizarNomeArquivo(ato.arquivo_nome) === normalizarNomeArquivo(arquivo.nome);
+        : Boolean(ato.arquivo_nome?.trim()) &&
+          normalizarNomeArquivo(ato.arquivo_nome) === normalizarNomeArquivo(arquivo.nome);
       if (casou) {
         atosCasados.add(ato.id);
         arquivosCasados.add(arquivo.id);
@@ -150,6 +170,12 @@ export function compararArquivosComAtos(
     atosSemArquivo: atosDaSociedade
       .filter((ato) => !atosCasados.has(ato.id))
       .sort((a, b) => b.numero - a.numero)
-      .map((ato) => ({ id: ato.id, numero: ato.numero, titulo: ato.titulo, arquivoNome: ato.arquivo_nome, arquivoUrl: ato.arquivo_url })),
+      .map((ato) => ({
+        id: ato.id,
+        numero: ato.numero,
+        titulo: ato.titulo,
+        arquivoNome: ato.arquivo_nome,
+        arquivoUrl: ato.arquivo_url,
+      })),
   };
 }

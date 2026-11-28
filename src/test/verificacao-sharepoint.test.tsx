@@ -5,11 +5,17 @@ import { VerificacaoSharePoint } from "@/components/societario/VerificacaoShareP
 
 const { executar } = vi.hoisted(() => ({ executar: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => executar }));
-vi.mock("@/lib/societario/sharepoint-societario.functions", () => ({ verificarSharePointSocietario: {} }));
+vi.mock("@/lib/societario/sharepoint-societario.functions", () => ({
+  verificarSharePointSocietario: {},
+}));
 
 function desenhar() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-  return render(<QueryClientProvider client={queryClient}><VerificacaoSharePoint /></QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <VerificacaoSharePoint />
+    </QueryClientProvider>,
+  );
 }
 
 describe("acionamento da verificação do SharePoint", () => {
