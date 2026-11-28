@@ -2,9 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContratosSociais } from "@/components/societario/ContratosSociais";
-import { CHAVE_CONTRATOS_SOCIAIS, type Ato, type DadosContratosSociais, type Sociedade } from "@/lib/societario/contratos-sociais";
+import { CHAVE_CONTRATOS_SOCIAIS, type Ato, type DadosContratosSociais, type Sociedade, type Socio } from "@/lib/societario/contratos-sociais";
 
-const { atualizar, from } = vi.hoisted(() => ({ atualizar: vi.fn(), from: vi.fn() }));
+const { atualizar, excluir, inserir, from } = vi.hoisted(() => ({ atualizar: vi.fn(), excluir: vi.fn(), inserir: vi.fn(), from: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from } }));
 vi.mock("@/components/societario/VerificacaoSharePoint", () => ({ VerificacaoSharePoint: () => null }));
 vi.mock("@/lib/societario/contratos-sociais", async (importOriginal) => {
@@ -34,20 +34,26 @@ describe("edição de qualquer ato", () => {
   afterEach(cleanup);
   beforeEach(() => {
     dados = { sociedades: [sociedade], atos: [criarAto(1, "2020-01-01"), criarAto(2, "2024-01-01")], socios: [], alertas: [] };
-    atualizar.mockReset(); from.mockReset();
-    from.mockImplementation((tabela: string) => ({ update: (campos: Partial<Ato>) => {
-      atualizar(tabela, campos);
-      const filtros: Record<string, unknown> = {};
-      const consulta = {
-        eq: (campo: string, valor: unknown) => { filtros[campo] = valor; return consulta; },
-        select: () => consulta,
-        single: async () => {
-          dados = { ...dados, atos: dados.atos.map((a) => a.id === filtros["id"] && a.sociedade_id === filtros["sociedade_id"] ? { ...a, ...campos } : a) };
-          return { data: { id: filtros["id"] }, error: null };
-        },
-      };
-      return consulta;
-    } }));
+    atualizar.mockReset(); excluir.mockReset(); inserir.mockReset(); from.mockReset();
+    from.mockImplementation((tabela: string) => ({
+      update: (campos: Partial<Ato>) => {
+        atualizar(tabela, campos);
+        const filtros: Record<string, unknown> = {};
+        const consulta = {
+          eq: (campo: string, valor: unknown) => { filtros[campo] = valor; return consulta; },
+          select: () => consulta,
+          single: async () => {
+            dados = { ...dados, atos: dados.atos.map((a) => a.id === filtros["id"] && a.sociedade_id === filtros["sociedade_id"] ? { ...a, ...campos } : a) };
+            return { data: { id: filtros["id"] }, error: null };
+          },
+        };
+        return consulta;
+      },
+      delete: () => ({
+        eq: async (campo: string, valor: unknown) => { excluir(tabela, campo, valor); return { error: null }; },
+      }),
+      insert: async (linhas: unknown[]) => { inserir(tabela, linhas); return { error: null }; },
+    }));
   });
 
   it("edita apenas as datas de ato não vigente e reordena por data sem tocar no documento ou no vigente", async () => {
@@ -61,7 +67,7 @@ describe("edição de qualquer ato", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(numerosNaLinha()).toEqual(["Editar ato 1", "Editar ato 2"]));
     expect(atualizar).toHaveBeenCalledExactlyOnceWith("atos_societarios", {
-      numero: 1, titulo: "Ato 1", data_registro: "2025-02-03", data_efeitos: "2025-02-01", atos: "Administração", resumo: "Resumo preservado",
+      numero: 1, titulo: "Ato 1", data_registro: "2025-02-03", data_efeitos: "2025-02-01", atos: "Administração", resumo: "Resumo preservado", altera_participacao: false,
     });
     expect(dados.atos.find((a) => a.numero === 1)?.arquivo_uri).toBe("file:///documento");
     expect(dados.sociedades[0]?.ato_vigente).toBe(2);
@@ -75,6 +81,25 @@ describe("edição de qualquer ato", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Já existe um ato com esse número nesta sociedade."));
     expect(atualizar).not.toHaveBeenCalled();
     expect(dados.atos.find((a) => a.id === "a1")?.numero).toBe(1);
+  });
+
+  it("grava a marcação de alteração de participações", async () => {
+    desenhar();
+    fireEvent.click(screen.getByRole("button", { name: "Editar ato 1" }));
+    const janela = screen.getByRole("dialog");
+    fireEvent.click(within(janela).getByRole("checkbox", { name: "Altera participações societárias (define o mês/ano do organograma)" }));
+    fireEvent.click(within(janela).getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(atualizar).toHaveBeenCalledWith("atos_societarios", expect.objectContaining({ altera_participacao: true })));
+  });
+
+  it("grava o rótulo curto do sócio para o organograma", async () => {
+    dados = { ...dados, socios: [{ id: "p1", sociedade_id: "s1", nome: "Sócio", quotas: "10", rotulo_organograma: null } as Socio] };
+    desenhar();
+    fireEvent.click(screen.getByRole("button", { name: "Editar sócios" }));
+    const janela = screen.getByRole("dialog");
+    fireEvent.change(within(janela).getByLabelText("Rótulo no organograma"), { target: { value: "Associados Butiá" } });
+    fireEvent.click(within(janela).getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(inserir).toHaveBeenCalledWith("socios", [expect.objectContaining({ nome: "Sócio", rotulo_organograma: "Associados Butiá" })]));
   });
 
   it("aceita datas vazias e coloca ato sem data no fim", async () => {

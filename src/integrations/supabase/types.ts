@@ -124,6 +124,7 @@ export type Database = {
       }
       atos_societarios: {
         Row: {
+          altera_participacao: boolean
           arquivo_nome: string | null
           arquivo_uri: string | null
           arquivo_url: string | null
@@ -139,6 +140,7 @@ export type Database = {
           titulo: string
         }
         Insert: {
+          altera_participacao?: boolean
           arquivo_nome?: string | null
           arquivo_uri?: string | null
           arquivo_url?: string | null
@@ -154,6 +156,7 @@ export type Database = {
           titulo: string
         }
         Update: {
+          altera_participacao?: boolean
           arquivo_nome?: string | null
           arquivo_uri?: string | null
           arquivo_url?: string | null
@@ -476,6 +479,7 @@ export type Database = {
           ordem_organograma: number | null
           percentual: number | null
           quotas: string | null
+          rotulo_organograma: string | null
           sociedade_id: string
           sociedade_socia_id: string | null
         }
@@ -490,6 +494,7 @@ export type Database = {
           ordem_organograma?: number | null
           percentual?: number | null
           quotas?: string | null
+          rotulo_organograma?: string | null
           sociedade_id: string
           sociedade_socia_id?: string | null
         }
@@ -504,6 +509,7 @@ export type Database = {
           ordem_organograma?: number | null
           percentual?: number | null
           quotas?: string | null
+          rotulo_organograma?: string | null
           sociedade_id?: string
           sociedade_socia_id?: string | null
         }

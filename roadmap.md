@@ -49,3 +49,7 @@
 - [x] Exibir folha paisagem com ligações, cartões e acesso às sociedades do grupo.
 - [x] Gerar PDF vetorial por impressão, com documentos opcionais e data de geração.
 - [x] Rodar 138 testes e conferir tela e impressão com dados reais usando conta temporária autorizada, sem publicar.
+
+## Campos de participação e rótulo
+- [x] Adicionar altera_participacao aos atos e rotulo_organograma aos sócios, sem mudar o desenho do organograma.
+- [x] Incluir os campos nos formulários, testar gravação e confirmar RLS.
