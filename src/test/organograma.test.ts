@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { construirOrganograma, converterQuotas, percentualSocio, posicionarOrganograma, type SociedadeOrganograma, type SocioOrganograma } from '@/lib/societario/organograma';
+import { consolidarSocios, construirOrganograma, converterQuotas, formatarPercentual, percentualSocio, posicionarOrganograma, type SociedadeOrganograma, type SocioOrganograma } from '@/lib/societario/organograma';
 const sociedade = (id: string, extra: Partial<SociedadeOrganograma> = {}): SociedadeOrganograma => ({ id, nome: id, sigla: id, cnpj: null, externa: false, ordem: 0, ordem_organograma: null, camada_organograma: null, ...extra });
 const socio = (id: string, destino: string, extra: Partial<SocioOrganograma> = {}): SocioOrganograma => ({ id, sociedade_id: destino, sociedade_socia_id: null, nome: id, documento: null, quotas: null, percentual: null, mostrar_no_organograma: false, cor_organograma: null, ordem_organograma: null, camada_organograma: null, ...extra });
 describe('Organograma societário', () => {
@@ -49,5 +49,47 @@ describe('Organograma societário', () => {
   it('ordena na camada por ordem_organograma com fallback em ordem', () => {
     const g = construirOrganograma([sociedade('a', { ordem: 10, ordem_organograma: 1 }), sociedade('b', { ordem: 2 })], [socio('p', 'a'), socio('q', 'b')]);
     expect(g.nos.map(n => n.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('composição consolidada', () => {
+  const membro = (id: string, quotas: string | null, extra: Partial<SocioOrganograma> = {}) => socio(id, 'Partners', { quotas, grupo_consolidado: 'Associados Butiá', mostrar_no_organograma: true, documento: '123.456.789-00', ...extra });
+  it('soma quotas numéricas e calcula o percentual sobre todas as quotas da sociedade', () => {
+    const entradas = consolidarSocios([socio('BPSA', 'Partners', { quotas: '6.981' }), membro('a', '10'), membro('b', '9')]);
+    expect(entradas.find(s => s.grupo_consolidado)?.quotas).toBe('19');
+    expect(formatarPercentual(entradas.find(s => s.grupo_consolidado)?.percentual ?? null)).toBe('0,271%');
+    expect(percentualSocio(socio('BPSA', 'Partners', { quotas: '6.981' }), [socio('BPSA', 'Partners', { quotas: '6.981' }), membro('a', '10'), membro('b', '9')])).toBe('99,729%');
+  });
+  it('mostra ausente se um membro não tem quota numérica nem percentual gravado', () => {
+    const grupo = consolidarSocios([membro('a', null), membro('b', '—')])[0];
+    expect(grupo?.quotas).toBeNull(); expect(grupo?.percentual).toBeNull();
+    expect(formatarPercentual(grupo?.percentual ?? null)).toBe('—');
+  });
+  it('soma percentuais gravados da BPSA mesmo sem quotas', () => {
+    const grupo = consolidarSocios([membro('Matheus', null, { sociedade_id: 'BPSA', percentual: 4 }), membro('Vandeir', null, { sociedade_id: 'BPSA', percentual: 1.2 })])[0];
+    expect(formatarPercentual(grupo?.percentual ?? null)).toBe('5,2%');
+  });
+  it('soma valores gravados e calculados antes de arredondar', () => {
+    const grupo = consolidarSocios([membro('a', '1', { percentual: 10 }), membro('b', '1'), socio('c', 'Partners', { quotas: '1' })]).find(s => s.grupo_consolidado);
+    expect(formatarPercentual(grupo?.percentual ?? null)).toBe('43,333%');
+  });
+  it('gera um único nó verde e ligação do grupo, sem membros individuais nem documentos', () => {
+    const grafo = construirOrganograma([sociedade('Partners')], [socio('BPSA', 'Partners', { quotas: '6.981' }), membro('a', '10'), membro('b', '9')]);
+    expect(grafo.ligacoes).toHaveLength(1);
+    expect(grafo.ligacoes[0]?.percentual).toBe('0,271%');
+    expect(grafo.nos.filter(n => n.grupo)).toHaveLength(1);
+    expect(grafo.nos.find(n => n.grupo)).toMatchObject({ nome: 'Associados Butiá', cor: 'verde', documento: null });
+    expect(grafo.nos.some(n => n.nome === 'a' || n.nome === 'b')).toBe(false);
+  });
+  it('não mistura grupos de sociedades distintas', () => {
+    const entradas = consolidarSocios([membro('a', '10'), membro('b', '30', { sociedade_id: 'BPSA' })]);
+    expect(entradas.map(s => s.quotas)).toEqual(['10', '30']);
+    expect(new Set(entradas.map(s => s.id)).size).toBe(2);
+  });
+  it('não estima um grupo parcialmente conhecido e não altera dados originais', () => {
+    const socios = [membro('a', '10'), membro('b', null)];
+    const copia = structuredClone(socios);
+    expect(consolidarSocios(socios)[0]).toMatchObject({ quotas: '10', percentual: null });
+    expect(socios).toEqual(copia);
   });
 });

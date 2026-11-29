@@ -9,6 +9,8 @@ import {
 } from "@/lib/societario/contratos-sociais";
 import { FormAlerta, FormAto, FormSociedade, FormSocios, useResolverAlerta } from "./Formularios";
 import { VerificacaoSharePoint } from "./VerificacaoSharePoint";
+import { consolidarSocios, formatarPercentual, percentualSocio } from '@/lib/societario/organograma';
+import { MembrosGrupo } from './MembrosGrupo';
 
 export function ContratosSociais({ selecionada, selecionar }: { selecionada?: string | undefined; selecionar: (id: string | undefined) => void }) {
   const { data } = useSuspenseQuery(contratosSociaisQuery);
@@ -57,6 +59,7 @@ function Detalhe({ sociedade: s, dados }: { sociedade: Sociedade; dados: DadosCo
   const vigente = atoVigente(s, dados.atos);
   const alertas = alertasAbertos(dados.alertas, s.id);
   const socios = dados.socios.filter((x) => x.sociedade_id === s.id);
+  const entradas = consolidarSocios(dados.socios).filter(x => x.sociedade_id === s.id);
   const resolver = useResolverAlerta();
   const campos: [string, string | null][] = [
     ["Nome fantasia", s.nome_fantasia], ["Tipo societário", s.tipo_societario], ["CNPJ", s.cnpj], ["NIRE", s.nire],
@@ -106,12 +109,12 @@ function Detalhe({ sociedade: s, dados }: { sociedade: Sociedade; dados: DadosCo
             {socios.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum sócio cadastrado.</p>
               : <div className="mt-3 rounded-lg border"><Table>
                 <TableHeader><TableRow><TableHead>Sócio</TableHead><TableHead>Quotas</TableHead><TableHead className="text-right">%</TableHead></TableRow></TableHeader>
-                <TableBody>{socios.map((x) => {
+                <TableBody>{entradas.map((x) => {
                   const grupo = dados.sociedades.find((g) => g.id === x.sociedade_socia_id);
                   return <TableRow key={x.id}>
-                    <TableCell>{x.nome}{grupo && <Badge variant="secondary" className="ml-2">{grupo.sigla}</Badge>}</TableCell>
+                    <TableCell>{x.nome}{grupo && <Badge variant="secondary" className="ml-2">{grupo.sigla}</Badge>}{x.membros.length > 0 && <MembrosGrupo membros={x.membros} />}</TableCell>
                     <TableCell>{x.quotas ?? "—"}</TableCell>
-                    <TableCell className="text-right">{x.percentual != null ? `${x.percentual.toLocaleString("pt-BR")}%` : "—"}</TableCell>
+                    <TableCell className="text-right">{x.grupo_consolidado ? formatarPercentual(x.percentual) : percentualSocio(x, dados.socios)}</TableCell>
                   </TableRow>;
                 })}</TableBody>
               </Table></div>}

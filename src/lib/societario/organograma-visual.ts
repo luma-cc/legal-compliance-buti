@@ -1,5 +1,5 @@
 import type { Ato, Sociedade, Socio } from './contratos-sociais';
-import { percentualSocio, quebrarLinhas, type GrafoOrganograma, type LigacaoOrganograma, type NoOrganograma } from './organograma';
+import { consolidarSocios, formatarPercentual, percentualSocio, quebrarLinhas, type GrafoOrganograma, type LigacaoOrganograma, type NoOrganograma } from './organograma';
 
 export type AtoReferencia = Pick<Ato, 'id' | 'sociedade_id' | 'numero' | 'titulo' | 'data_registro' | 'data_efeitos' | 'altera_participacao'>;
 type SociedadeReferencia = Pick<Sociedade, 'id' | 'sigla' | 'externa'>;
@@ -81,9 +81,10 @@ export interface SocioComposicao { nome: string; percentual: string; documento?:
 
 export function composicaoOrganograma(sociedades: Sociedade[], socios: Socio[]): Map<string, SocioComposicao[]> {
   const empresas = new Map(sociedades.map(s => [s.id, s]));
+  const entradas = consolidarSocios(socios);
   const valor = (p: string) => p === '—' ? -Infinity : Number(p.replace('%', '').replaceAll('.', '').replace(',', '.'));
-  return new Map(sociedades.map(s => [s.id, socios.filter(p => p.sociedade_id === s.id)
-    .map(p => ({ nome: p.rotulo_organograma?.trim() || empresas.get(p.sociedade_socia_id ?? '')?.nome || p.nome, percentual: percentualSocio(p, socios), documento: p.sociedade_socia_id ? empresas.get(p.sociedade_socia_id)?.cnpj ?? null : p.documento }))
+  return new Map(sociedades.map(s => [s.id, entradas.filter(p => p.sociedade_id === s.id)
+    .map(p => ({ nome: p.rotulo_organograma?.trim() || empresas.get(p.sociedade_socia_id ?? '')?.nome || p.nome, percentual: p.grupo_consolidado ? formatarPercentual(p.percentual) : percentualSocio(p, socios), documento: p.grupo_consolidado ? null : p.sociedade_socia_id ? empresas.get(p.sociedade_socia_id)?.cnpj ?? null : p.documento }))
     .sort((a, b) => valor(b.percentual) - valor(a.percentual) || a.nome.localeCompare(b.nome, 'pt-BR'))]));
 }
 
@@ -183,7 +184,7 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
   const mapa = new Map(nos.map(n => [n.id, n]));
   const ligacoes = grafo.ligacoes.map(l => {
     const origem = mapa.get(l.origem); const destino = mapa.get(l.destino);
-    const percentual = /^\d+%$/.test(l.percentual) ? l.percentual.replace('%', ',0%') : l.percentual;
+    const percentual = l.percentual;
     const larguraEtiqueta = Math.max(40, percentual.length * 7 + 14);
     if (!origem || !destino) return { ...l, percentual, d: '', xEtiqueta: 0, yEtiqueta: 0, larguraEtiqueta };
     const entradas = grafo.ligacoes.filter(e => e.destino === l.destino && !destinoSatelite.has(e.origem));

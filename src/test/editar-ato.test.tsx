@@ -112,4 +112,13 @@ describe("edição de qualquer ato", () => {
     expect(dados.atos.find((a) => a.numero === 2)?.data_efeitos).toBeNull();
     await waitFor(() => expect(numerosNaLinha()).toEqual(["Editar ato 1", "Editar ato 2"]));
   });
+
+  it('grava o grupo consolidado opcional sem perder o nome ou as quotas', async () => {
+    dados = { ...dados, socios: [{ id: 'p1', sociedade_id: 's1', nome: 'Luana', quotas: '10', grupo_consolidado: null } as Socio] };
+    desenhar();
+    fireEvent.click(screen.getByRole('button', { name: 'Editar sócios' }));
+    fireEvent.change(screen.getByLabelText('Grupo consolidado (ex.: Associados Butiá)'), { target: { value: 'Associados Butiá' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(inserir).toHaveBeenCalledWith('socios', [expect.objectContaining({ nome: 'Luana', quotas: '10', grupo_consolidado: 'Associados Butiá' })]));
+  });
 });

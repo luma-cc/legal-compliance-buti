@@ -78,6 +78,13 @@
       "when": 1795902094329,
       "tag": "0010_adicionar_campos_organograma_atos_socios",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795948784662,
+      "tag": "0011_grupo_consolidado_socios",
+      "breakpoints": true
     }
   ]
 }

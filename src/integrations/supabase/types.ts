@@ -473,6 +473,7 @@ export type Database = {
           cor_organograma: string | null
           created_at: string
           documento: string | null
+          grupo_consolidado: string | null
           id: string
           mostrar_no_organograma: boolean
           nome: string
@@ -488,6 +489,7 @@ export type Database = {
           cor_organograma?: string | null
           created_at?: string
           documento?: string | null
+          grupo_consolidado?: string | null
           id?: string
           mostrar_no_organograma?: boolean
           nome: string
@@ -503,6 +505,7 @@ export type Database = {
           cor_organograma?: string | null
           created_at?: string
           documento?: string | null
+          grupo_consolidado?: string | null
           id?: string
           mostrar_no_organograma?: boolean
           nome?: string

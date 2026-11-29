@@ -69,7 +69,7 @@ describe('layout visual em camadas', () => {
 
 const socioComposicao = (id: string, percentual: number | null, quotas: string | null = null): Socio => ({
   id, created_at: '2026-05-01T00:00:00Z', sociedade_id: 'BPSA', sociedade_socia_id: null, nome: id, documento: null, quotas, percentual,
-  rotulo_organograma: null, mostrar_no_organograma: true, cor_organograma: null, ordem_organograma: null, camada_organograma: null,
+  rotulo_organograma: null, grupo_consolidado: null, mostrar_no_organograma: true, cor_organograma: null, ordem_organograma: null, camada_organograma: null,
 });
 
 describe('composição completa dos cartões', () => {
@@ -107,7 +107,7 @@ describe('composição completa dos cartões', () => {
     if (!bpsa || !m || !v) throw new Error('Nós esperados não encontrados');
     expect(m.x).toBe(v.x); expect(v.y).toBeGreaterThanOrEqual(m.y + m.altura + 24);
     expect(m.x - bpsa.x - bpsa.largura).toBeGreaterThanOrEqual(80);
-    expect(layout.ligacoes.map(l => l.percentual)).toEqual(['4,0%', '1,2%']);
+    expect(layout.ligacoes.map(l => l.percentual)).toEqual(['4%', '1,2%']);
     for (const l of layout.ligacoes) {
       expect(l.xEtiqueta).toBeGreaterThanOrEqual(bpsa.x + bpsa.largura + 24);
       expect(l.xEtiqueta + l.larguraEtiqueta).toBeLessThan(m.x);
@@ -123,4 +123,18 @@ it('usa CPF de pessoa e CNPJ da sociedade na composição, sem preencher documen
   expect(composicao.get('BPSA')?.map(s => s.documento)).toEqual(['12.345.678/0001-90', '123.456.789-00', null]);
   const grafo = construirOrganograma(sociedades, socios);
   expect(posicionarOrganogramaVisual(grafo, false, { composicao, incluirDocumentos: false }).nos.find(n => n.id === 'BPSA')?.composicaoVisual.map(s => s.documento)).toEqual([null, null, null]);
+});
+
+it('consolida o cartão e a impressão sem documentos dos membros do grupo', () => {
+  const sociedades = [sociedade('BPSA')] as Sociedade[];
+  const socios = [{ ...socioComposicao('a', null, '10'), grupo_consolidado: 'Associados Butiá', documento: '111.111.111-11' },
+    { ...socioComposicao('b', null, '9'), grupo_consolidado: 'Associados Butiá', documento: '222.222.222-22' }, socioComposicao('BPSA', null, '6.981')];
+  const composicao = composicaoOrganograma(sociedades, socios);
+  expect(composicao.get('BPSA')).toEqual([{ nome: 'BPSA', percentual: '99,729%', documento: null }, { nome: 'Associados Butiá', percentual: '0,271%', documento: null }]);
+  for (const impressao of [false, true]) {
+    const cartao = posicionarOrganogramaVisual(construirOrganograma(sociedades, socios), impressao, { composicao, incluirDocumentos: true }).nos.find(n => n.id === 'BPSA');
+    expect(cartao?.composicaoVisual).toHaveLength(2);
+    expect(cartao?.composicaoVisual[1]?.documento).toBeNull();
+    expect(cartao?.composicaoVisual[1]?.linhas.join(' ')).toBe('Associados Butiá · 0,271%');
+  }
 });

@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { organogramaQuery, type DadosOrganograma } from '@/lib/societario/organograma-query';
-import { identidadePessoa, percentualSocio } from '@/lib/societario/organograma';
+import { consolidarSocios, formatarPercentual, identidadeNoSocio, percentualSocio } from '@/lib/societario/organograma';
 import { composicaoOrganograma, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
 import { ConteudoCartao, OrganogramaDiagrama } from './OrganogramaDiagrama';
 import { OrganogramaLegenda } from './OrganogramaLegenda';
+import { MembrosGrupo } from './MembrosGrupo';
 import { ROTAS_LEGAL } from '@/config/rotas';
 
 export function Organograma() {
@@ -128,8 +129,10 @@ export function Organograma() {
 
 function PainelDetalhes({ no, dados, incluirDocumentos, aoFechar }: { no: NoVisual; dados: DadosOrganograma; incluirDocumentos: boolean; aoFechar: () => void }) {
   const sociedade = dados.sociedades.find(s => s.id === no.id);
-  const sociosSociedade = sociedade ? dados.socios.filter(s => s.sociedade_id === sociedade.id) : [];
-  const participacoesPessoa = no.id.startsWith('pessoa:') ? dados.socios.filter(s => identidadePessoa(s) === no.id) : [];
+  const entradas = consolidarSocios(dados.socios);
+  const sociosSociedade = sociedade ? entradas.filter(s => s.sociedade_id === sociedade.id) : [];
+  const participacoesPessoa = no.id.startsWith('pessoa:') ? dados.socios.filter(s => !s.grupo_consolidado?.trim() && identidadeNoSocio(s) === no.id) : [];
+  const grupoConsolidado = entradas.find(s => s.membros.length > 0 && s.id === no.id);
   const alertas = sociedade ? dados.alertas.filter(a => a.sociedade_id === sociedade.id && !a.resolvido) : [];
   return <aside className="organograma-painel" aria-label={`Detalhes de ${no.nome}`}>
     <div className="flex items-start justify-between gap-3">
@@ -144,7 +147,7 @@ function PainelDetalhes({ no, dados, incluirDocumentos, aoFechar }: { no: NoVisu
       <section><h3 className="font-display text-sm font-semibold text-primary">Sócios</h3>
         {sociosSociedade.length ? <ul className="mt-2 space-y-2">{sociosSociedade.map(s => {
           const socia = s.sociedade_socia_id ? dados.sociedades.find(x => x.id === s.sociedade_socia_id) : undefined;
-          return <li key={s.id} className="rounded-md border p-2"><p className="font-medium">{socia?.nome ?? s.nome}</p><p className="text-xs text-muted-foreground">Quotas: {s.quotas || '—'} · {percentualSocio(s, dados.socios)}</p></li>;
+          return <li key={s.id} className="rounded-md border p-2"><p className="font-medium">{socia?.nome ?? s.nome}</p><p className="text-xs text-muted-foreground">Quotas: {s.quotas || '—'} · {s.grupo_consolidado ? formatarPercentual(s.percentual) : percentualSocio(s, dados.socios)}</p>{s.membros.length > 0 && <MembrosGrupo membros={s.membros} />}</li>;
         })}</ul> : <p className="mt-2 text-muted-foreground">Nenhum sócio cadastrado.</p>}
       </section>
       <section><h3 className="font-display text-sm font-semibold text-primary">Alertas pendentes</h3>
@@ -152,13 +155,14 @@ function PainelDetalhes({ no, dados, incluirDocumentos, aoFechar }: { no: NoVisu
       </section>
       {no.sociedadeId && <Link to={ROTAS_LEGAL.contratosSociais} search={{ sociedade: no.sociedadeId }} className="inline-flex text-sm font-medium text-accent hover:underline">Abrir Contratos sociais</Link>}
     </div> : <div className="mt-5 space-y-5 text-sm">
-      {incluirDocumentos && <div><p className="font-medium">Documento</p><p className="text-muted-foreground">{no.documento || '—'}</p></div>}
-      <section><h3 className="font-display text-sm font-semibold text-primary">Participações</h3>
+      {incluirDocumentos && !grupoConsolidado && <div><p className="font-medium">Documento</p><p className="text-muted-foreground">{no.documento || '—'}</p></div>}
+      {grupoConsolidado && <section><h3 className="font-display text-sm font-semibold text-primary">{grupoConsolidado.nome}</h3><p className="mt-2 text-xs text-muted-foreground">{dados.sociedades.find(s => s.id === grupoConsolidado.sociedade_id)?.nome} · Quotas: {grupoConsolidado.quotas || '—'} · {formatarPercentual(grupoConsolidado.percentual)}</p><MembrosGrupo membros={grupoConsolidado.membros} /></section>}
+      {!grupoConsolidado && <section><h3 className="font-display text-sm font-semibold text-primary">Participações</h3>
         {participacoesPessoa.length ? <ul className="mt-2 space-y-2">{participacoesPessoa.map(s => {
           const destino = dados.sociedades.find(x => x.id === s.sociedade_id);
           return <li key={s.id} className="rounded-md border p-2"><p className="font-medium">{s.nome}</p><p className="text-xs text-muted-foreground">{destino?.nome ?? 'Sociedade'} · Quotas: {s.quotas || '—'} · {percentualSocio(s, dados.socios)}</p></li>;
         })}</ul> : <p className="mt-2 text-muted-foreground">Nenhuma participação cadastrada.</p>}
-      </section>
+      </section>}
     </div>}
   </aside>;
 }

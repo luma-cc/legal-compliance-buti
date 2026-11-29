@@ -1,0 +1,1 @@
+ALTER TABLE public.socios ADD COLUMN grupo_consolidado text;

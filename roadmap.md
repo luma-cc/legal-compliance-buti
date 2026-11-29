@@ -69,3 +69,8 @@
 - [x] Incluir documentos na composição e atualizar legenda da tela/PDF.
 - [x] Abrir impressão em rota protegida sem moldura do app e aguardar fontes/logo.
 - [x] Conferir parâmetros, tamanho mínimo de texto, PDF com dados reais e testes.
+
+## Composição consolidada
+- [x] Adicionar grupo opcional aos sócios e ao formulário, preservando RLS.
+- [x] Compartilhar consolidação e percentuais entre grafo, composição, detalhes e Contratos sociais.
+- [x] Testar quotas, percentuais, ligação única, documentos e gravação; verificar tela e impressão com conta e sociedade temporárias (167 testes passaram).
