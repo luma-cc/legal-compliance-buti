@@ -20,7 +20,7 @@ export function resolverPosicoes(grafo: GrafoOrganograma, gravadas: PosicaoOrgan
 }
 const modelo = [
   ['Cecília Engelhardt Rosa',0,0], ['Luiz Sebastião de Araújo Rosa',0,1], ['Nanina Engelhardt Rosa',0,2], ['Gustavo Raposo Vieira',0,3],
-  ['Araçás Participações',1,1.5], ['Rodrigo de Freitas Dias',1,3.2], ['Associados Butiá',2,0.2], ['BPSA',2,1.7],
+  ['Araçás Participações',1,1.5], ['Rodrigo de Freitas Dias',1,3.2], ['Associados Butiá',3,0.2], ['BPSA',2,1.7],
   ['Matheus Virgílio',2,3.4], ['Vandeir Ribeiro Gontijo Filho',2.7,3.4], ['PARTNERS',3,1.7], ['BGI',4,0], ['BTA',4,1.7], ['BTAI',4,3.4],
 ] as const;
 const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');

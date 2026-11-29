@@ -23,7 +23,7 @@ export function EditorPosicoesOrganograma({ dados, composicao, documentos, inclu
   const [salvo,setSalvo] = useState(false);
   const padroes = useMemo(()=>resolverPosicoes(dados.grafo,dados.posicoes),[dados]);
   const layout = useMemo(()=>posicionarOrganogramaVisual(dados.grafo,false,{posicoes:rascunho.filter(p=>Number.isFinite(p.camada)&&Number.isFinite(p.coluna)),composicao,incluirDocumentos:documentos,incluirComposicao}),[dados.grafo,rascunho,composicao,documentos,incluirComposicao]);
-  const avisos = useMemo(()=>avisosLayout(layout),[layout]);
+  const avisos = useMemo(()=>avisosLayout(layout,true),[layout]);
   const aliases = new Map(dados.grafo.nos.map(n=>[n.id,[...dados.sociedades.filter(s=>s.id===n.id).flatMap(s=>[s.sigla,s.nome]),...dados.socios.filter(s=>!n.grupo && identidadeNoSocio(s)===n.id).map(s=>s.nome)]]));
   const modelo = posicoesModeloE01(dados.grafo,aliases);
   const salvar = useMutation({

@@ -16,6 +16,7 @@ describe('posições gravadas',()=>{
  it('modelo E.01 mantém colunas e camada decimal de Vandeir',()=>{
   const ps=posicoesModeloE01(grafo);
   expect(ps).toHaveLength(14);
+  expect(ps.find(p=>p.no_chave==='Associados Butiá')).toEqual({no_chave:'Associados Butiá',camada:3,coluna:0.2});
   expect(ps.find(p=>p.no_chave==='Vandeir Ribeiro Gontijo Filho')).toEqual({no_chave:'Vandeir Ribeiro Gontijo Filho',camada:2.7,coluna:3.4});
  });
  for(const doc of [false,true]) for(const comp of [false,true]) it(`E.01 não sobrepõe cartões nem cruza cartões: doc=${doc}, comp=${comp}`,()=>{
@@ -30,7 +31,7 @@ describe('posições gravadas',()=>{
   const doc=posicionarOrganogramaVisual({...grafo,nos:nos.map(n=>({...n,documento:'123.456.789-00'}))},false,{...base,incluirComposicao:false,incluirDocumentos:true});
   expect(sem.nos[0]?.largura).toBe(260);expect(doc.nos[0]?.largura).toBe(260);
   expect(doc.nos[0]?.altura).toBeGreaterThan(sem.nos[0]?.altura??0);
-  expect(posicionarOrganogramaVisual(grafo,false,{...base,incluirComposicao:true}).nos.find(n=>n.id==='BPSA')?.largura).toBe(460);
+  expect(posicionarOrganogramaVisual(grafo,false,{...base,incluirComposicao:true}).nos.find(n=>n.id==='BPSA')?.largura).toBe(420);
  });
  it('abrevia o nó sem mudar identidade, nome completo ou percentuais internos',()=>{
   const s={id:'s',nome:'Sociedade',sigla:'S',externa:false,cnpj:null,ordem:0,ordem_organograma:null,camada_organograma:null};

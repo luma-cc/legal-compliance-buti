@@ -205,7 +205,7 @@
 .organograma-percentual { fill: var(--organograma-tinta); font-size: 12px; font-weight: 500; }
 .organograma-cartao-html, .organograma-cartao-lista {
   --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo);
-  position: absolute; display: block; overflow: visible; padding: 12px 12px 12px 17px; border: 1px solid var(--border);
+  position: absolute; display: block; overflow: visible; padding: 16px; border: 1px solid var(--border);
   border-radius: 12px; background: var(--no-fundo); color: var(--organograma-tinta); text-align: left;
   box-shadow: 0 6px 20px -14px var(--organograma-azul); font-size: 13px; transition: opacity 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
@@ -217,14 +217,16 @@
 .organograma-cartao-nome { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 18px; }
 .organograma-cartao-documento { font-size: 13px; line-height: 18px; color: var(--organograma-tinta); }
 .organograma-composicao-tabela { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; line-height: 17px; }
-.organograma-composicao-tabela td { vertical-align: top; overflow-wrap: break-word; }
+.organograma-composicao-tabela td { vertical-align: top; white-space: nowrap; }
 .organograma-composicao-tabela td:first-child { padding-right: 12px; }
 .organograma-composicao-tabela td:nth-child(2) { color: var(--organograma-documento); white-space: nowrap; font-size: 12px; }
 .organograma-composicao-tabela td:last-child { text-align: right; white-space: nowrap; }
+.organograma-cartao-lista .organograma-cartao-socios { overflow-x: auto; }
+.organograma-cartao-lista .organograma-composicao-tabela { width: max-content; min-width: 100%; table-layout: auto; }
 .organograma-col-documento { width: 130px; }
 .organograma-col-percentual { width: 60px; }
-.organograma-cartao-socios > strong { line-height: 18px; margin-bottom: 4px; font-size: 12px; }
-.organograma-cartao-socios { display: flex; flex-direction: column; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--no-barra); font-size: 13px; line-height: 16px; }
+.organograma-cartao-socios > strong { line-height: 18px; margin-bottom: 8px; font-size: 12px; }
+.organograma-cartao-socios { display: flex; flex-direction: column; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--no-barra); font-size: 13px; line-height: 16px; }
 .organograma-diagrama-interativo .organograma-cartao-html { cursor: pointer; }
 .organograma-diagrama-interativo .organograma-cartao-html:hover,
 .organograma-diagrama-interativo .organograma-cartao-html:focus-visible,
@@ -238,7 +240,8 @@
 }
 .organograma-mobile { display: none; }
 .organograma-camada-mobile h2 { margin-bottom: 8px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--primary); }
-.organograma-camada-mobile > div { display: grid; gap: 10px; }
+.organograma-camada-mobile > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.organograma-camada-mobile { min-width: 0; }
 .organograma-cartao-lista { position: relative; width: 100%; min-height: 66px; cursor: pointer; }
 .organograma-participacao-mobile { display: block; margin-top: 6px; color: var(--accent); font-size: 13px; }
 .organograma-vazio { min-height: 180px; display: grid; place-items: center; text-align: center; }
@@ -258,10 +261,11 @@
 .organograma-svg-fundo { fill: var(--no-fundo); stroke: var(--no-barra); stroke-width: 0.6; }
 .organograma-svg-barra { fill: var(--no-barra); }
 .organograma-svg-divisoria { fill: none; stroke: var(--no-barra); stroke-width: 0.5; }
-.organograma-svg-nome { fill: var(--organograma-tinta); font-size: 19px; font-weight: 600; }
-.organograma-svg-texto { fill: var(--organograma-tinta); font-size: 19px; }
-.organograma-svg-documento { fill: var(--organograma-documento); font-size: 19px; }
-.organograma-impressao .organograma-percentual { font-size: 19px; }
+.organograma-svg-nome { fill: var(--organograma-tinta); font-size: 20px; font-weight: 600; }
+.organograma-svg-texto { fill: var(--organograma-tinta); font-size: 20px; }
+.organograma-svg-documento { fill: var(--organograma-documento); font-size: 20px; }
+.organograma-impressao .organograma-percentual { font-size: 20px; }
+.organograma-impressao .organograma-percentual[data-fonte="16"] { font-size: 16px; }
 @page { size: A4 landscape; margin: 6mm 10mm; }
 @media (max-width: 1100px) {
   .organograma-grade-com-painel { grid-template-columns: minmax(0, 1fr); }

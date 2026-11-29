@@ -1,4 +1,4 @@
-import { rotearCanal, type PontoCanal } from './organograma-canais';
+import { rotearCanal, type PontoCanal, type ObstaculoCanal } from './organograma-canais';
 import type { Ato, Sociedade, Socio } from './contratos-sociais';
 import { resolverPosicoes, type PosicaoOrganograma } from './organograma-posicoes';
 import { consolidarSocios, formatarPercentualOrganograma, percentualSocioNumero, quebrarLinhas, type GrafoOrganograma, type LigacaoOrganograma, type NoOrganograma } from './organograma';
@@ -77,6 +77,8 @@ export interface LigacaoVisual extends LigacaoOrganograma {
   xEtiqueta: number;
   yEtiqueta: number;
   larguraEtiqueta: number;
+  alturaEtiqueta: number;
+  fonteEtiqueta: number;
   pontos: PontoCanal[];
 }
 export interface CamadaVisual { camada: number; nos: NoVisual[] }
@@ -122,87 +124,170 @@ function caminhoArredondado(pontos: Ponto[], raio = 8): string {
   return d;
 }
 
-/** Fixed numeric grid coordinates are shared by screen and print, with mode-specific steps. */
+/** Conservative font metrics keep geometry deterministic in both HTML and vector print. */
+export function larguraTextoOrganograma(texto: string, fonte: number): number {
+  return Math.ceil([...texto].reduce((s, c) => s + (/^[ilI1., :;|]$/.test(c) ? .3 : /^[MWmw@%]$/.test(c) ? .85 : /^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ0-9]$/.test(c) ? .66 : .56), 0) * fonte);
+}
+
+/** Content-sized cards and cumulative integer layers preserve saved logical coordinates. */
 export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao = false, opcoes: OpcoesVisuais = {}): LayoutOrganograma {
   if (!grafo.nos.length) return { nos: [], ligacoes: [], camadas: [], largura: 0, altura: 0 };
   const posicoes = resolverPosicoes(grafo, opcoes.posicoes);
   const mapaPosicoes = new Map(posicoes.map(p => [p.no_chave, p]));
-  const fonte = impressao ? 19 : 13;
-  const linha = impressao ? 20 : 18;
+  const fonte = impressao ? 20 : 14;
+  const linha = impressao ? 24 : 18;
+  const padding = impressao ? 14 : 16;
   const nos: NoVisual[] = grafo.nos.map(no => {
-    const sociedade = !no.id.startsWith('pessoa:') && !no.id.startsWith('grupo:');
-    const composicao: SocioComposicao[] = opcoes.incluirComposicao === false ? [] : opcoes.composicao?.get(no.id) ?? no.sociosOcultos;
-    const temComposicao = sociedade && composicao.length > 0;
-    const larguraNome = temComposicao ? impressao ? 310 : 230 : 0;
-    const largura = temComposicao ? impressao ? opcoes.incluirDocumentos === false ? 420 : 610 : opcoes.incluirDocumentos === false ? 350 : 460 : impressao ? 280 : 260;
-    const linhas = quebrarLinhas(no.nome, Math.floor((largura - 28) / (fonte * .52)));
-    const composicaoVisual = temComposicao ? composicao.map(s => ({ nome: s.nome, percentual: s.percentual, linhas: quebrarLinhas(s.nome, Math.floor(larguraNome / (fonte * .52))), documento: opcoes.incluirDocumentos !== false ? s.documento ?? null : null })) : [];
-    const altura = (impressao ? 14 : 28) + linhas.length * linha + (opcoes.incluirDocumentos !== false && no.documento ? linha : 0) + (composicaoVisual.length ? (impressao ? 24 : 40) + composicaoVisual.reduce((a,s) => a + s.linhas.length * linha, 0) : 0);
+    const sociedade = !no.id.startsWith('pessoa:') && !no.id.startsWith('grupo:') && !no.grupo;
+    const composicao: SocioComposicao[] = sociedade && opcoes.incluirComposicao !== false ? opcoes.composicao?.get(no.id) ?? no.sociosOcultos : [];
+    const composicaoVisual = composicao.map(s => ({ nome: s.nome, percentual: s.percentual, linhas: [s.nome], documento: opcoes.incluirDocumentos !== false ? s.documento ?? null : null }));
+    const larguraNome = Math.max(0, ...composicao.map(s => larguraTextoOrganograma(s.nome, fonte)));
+    const larguraDocumento = Math.max(0, ...composicaoVisual.map(s => larguraTextoOrganograma(s.documento ?? '', fonte)));
+    const larguraPercentual = Math.max(0, ...composicao.map(s => larguraTextoOrganograma(s.percentual, fonte)));
+    const entradas = grafo.ligacoes.filter(l => l.destino === no.id && (mapaPosicoes.get(l.origem)?.camada ?? 0) < (mapaPosicoes.get(no.id)?.camada ?? 0) - .9);
+    const larguraEntradas = entradas.length > 1 ? (entradas.length + 1) * (Math.max(...entradas.map(l => larguraTextoOrganograma(l.percentual, fonte))) + 24) : 0;
+    const largura = Math.max(composicao.length ? 420 : impressao ? 280 : 260, composicao.length ? larguraNome + larguraDocumento + larguraPercentual + padding * 2 + (larguraDocumento ? 36 : 20) : 0, larguraEntradas);
+    const linhas = quebrarLinhas(no.nome, Math.floor((largura - padding * 2) / (fonte * .62)));
+    const documento = opcoes.incluirDocumentos !== false && no.documento;
+    const altura = Math.max(66 + (documento ? linha : 0), padding * 2 + linhas.length * linha + (documento ? linha : 0) + (composicao.length ? 17 + linha + 8 + composicao.length * linha : 0));
     const p = mapaPosicoes.get(no.id);
-    return { ...no, x: 0, y: 0, largura, altura: Math.max(66 + (opcoes.incluirDocumentos !== false && no.documento ? linha : 0),altura), linhas, larguraNome, composicaoVisual, linhasSocios: composicaoVisual.map(s => `${s.nome} · ${s.percentual}`), camadaVisual: p?.camada ?? 0, posicaoPadrao: p?.padrao ?? true };
+    return { ...no, x: 0, y: 0, largura, altura, linhas, larguraNome, composicaoVisual, linhasSocios: composicaoVisual.map(s => `${s.nome} · ${s.percentual}`), camadaVisual: p?.camada ?? 0, posicaoPadrao: p?.padrao ?? true };
   });
-  // A mode's step is global, not content-dependent offsets per node. Equal coordinates remain equal.
-  let passoX = impressao ? 304 : 284;
-  let passoY = 160;
+  let passoX = impressao ? 328 : 308;
   for (const a of nos) for (const b of nos) {
     const pa = mapaPosicoes.get(a.id); const pb = mapaPosicoes.get(b.id);
     if (!pa || !pb || pa.no_chave === pb.no_chave) continue;
-    if (pa.camada === pb.camada && pb.coluna > pa.coluna) passoX = Math.max(passoX, (a.largura + 72) / (pb.coluna - pa.coluna));
-
-  }
-  for (const a of nos) for (const b of nos) {
-    const pa=mapaPosicoes.get(a.id); const pb=mapaPosicoes.get(b.id);
-    if (!pa || !pb || pb.camada<=pa.camada) continue;
-    if(pa.coluna*passoX < pb.coluna*passoX+b.largura+48 && pa.coluna*passoX+a.largura+48>pb.coluna*passoX) passoY=Math.max(passoY,(a.altura+(impressao ? 48 : 96))/(pb.camada-pa.camada));
-  }
-  const minColuna = Math.min(0, ...posicoes.map(p=>p.coluna));
-  const minCamada = Math.min(0, ...posicoes.map(p=>p.camada));
-  const margem = 72;
-  nos.forEach(n => { const p = mapaPosicoes.get(n.id); n.x = margem + ((p?.coluna ?? 0) - minColuna) * passoX; n.y = margem + ((p?.camada ?? 0) - minCamada) * passoY; });
-  const largura = Math.max(...nos.map(n=>n.x+n.largura)) + margem;
-  const altura = Math.max(...nos.map(n=>n.y+n.altura)) + margem;
-  const camadas = [...new Set(nos.map(n=>n.camadaVisual))].sort((a,b)=>a-b).map(camada => ({ camada, nos: nos.filter(n=>n.camadaVisual===camada) }));
-  const mapa = new Map(nos.map(n=>[n.id,n]));
-  const canais = nos.flatMap(n=>[n.y-24,n.y-48,n.y+n.altura+24,n.y+n.altura+48]);
-  const etiquetas: { x: number; y: number; largura: number; altura: number }[] = [];
-  const ligacoes = grafo.ligacoes.map(l => {
-    const origem = mapa.get(l.origem); const destino = mapa.get(l.destino);
-    const larguraEtiqueta = l.percentual.length * (impressao ? 10 : 7) + 14;
-    if (!origem || !destino) return { ...l, pontos: [], d: '', xEtiqueta: 0, yEtiqueta: 0, larguraEtiqueta };
-    const x1 = origem.x + origem.largura/2; const y1 = origem.y+origem.altura;
-    const x2 = destino.x + destino.largura/2; const y2 = destino.y;
-    const inicio = { x: x1, y: y1+24 }; const fim = { x: x2, y: y2-24 };
-    const meio = rotearCanal(inicio, fim, nos, largura, canais, altura);
-    const pontos = meio.length ? [{ x:x1,y:y1 },...meio,{x:x2,y:y2}] : [];
-    let xEtiqueta = x2 + 24; let yEtiqueta = y2 - 48;
-    const cruza = (x:number,y:number) => [...nos, ...etiquetas].some(n=>x<n.x+n.largura+4 && x+larguraEtiqueta>n.x-4 && y<n.y+n.altura+4 && y+24>n.y-4);
-    const xs=[x2+24, x2-larguraEtiqueta-24, destino.x+destino.largura+24, destino.x-larguraEtiqueta-24, ...nos.flatMap(n=>[n.x+n.largura+24,n.x-larguraEtiqueta-24])];
-    let encontrada=false;
-    for(let dy=0;dy<altura && !encontrada;dy+=24) for(const x of xs) {
-      const y=y2-48-dy;
-      if(x<0 || x+larguraEtiqueta>largura || y<0 || cruza(x,y)) continue;
-      xEtiqueta=x;yEtiqueta=y;encontrada=true;break;
+    if (Math.abs(pa.camada - pb.camada) < 1 && pb.coluna > pa.coluna) {
+      const ligacao = grafo.ligacoes.find(l => l.origem === b.id && l.destino === a.id || l.origem === a.id && l.destino === b.id);
+      const folga = ligacao ? Math.max(56, larguraTextoOrganograma(ligacao.percentual, fonte) + 24) : 56;
+      passoX = Math.max(passoX, (a.largura + folga) / (pb.coluna - pa.coluna));
     }
-    etiquetas.push({x:xEtiqueta,y:yEtiqueta,largura:larguraEtiqueta,altura:24});
-    return {...l,pontos,d:caminhoArredondado(pontos),xEtiqueta,yEtiqueta,larguraEtiqueta};
+  }
+  const margem = 32;
+  const minColuna = Math.min(0, ...posicoes.map(p => p.coluna));
+  const minCamada = Math.floor(Math.min(0, ...posicoes.map(p => p.camada)));
+  const maxCamada = Math.ceil(Math.max(...posicoes.map(p => p.camada)));
+  const alturas = new Map<number, number>();
+  nos.forEach(n => alturas.set(Math.floor(n.camadaVisual), Math.max(alturas.get(Math.floor(n.camadaVisual)) ?? 0, n.altura)));
+  const ys = new Map<number, number>([[minCamada, margem]]);
+  const espaco = opcoes.incluirComposicao !== false && nos.some(n => n.composicaoVisual.length) ? 72 : 56;
+  for (let c = minCamada; c <= maxCamada; c++) ys.set(c + 1, (ys.get(c) ?? margem) + (alturas.get(c) ?? 66) + espaco);
+  nos.forEach(n => {
+    const p = mapaPosicoes.get(n.id); const camada = p?.camada ?? 0; const base = Math.floor(camada); const fracao = camada - base;
+    n.x = margem + ((p?.coluna ?? 0) - minColuna) * passoX;
+    n.y = (ys.get(base) ?? margem) + fracao * ((ys.get(base + 1) ?? margem) - (ys.get(base) ?? margem));
   });
-  return { nos,ligacoes,camadas,largura,altura };
+  const largura = Math.max(...nos.map(n => n.x + n.largura)) + margem;
+  const altura = Math.max(...nos.map(n => n.y + n.altura)) + margem;
+  const camadas = [...new Set(nos.map(n => n.camadaVisual))].sort((a,b) => a-b).map(camada => ({ camada, nos: nos.filter(n => n.camadaVisual === camada) }));
+  const mapa = new Map(nos.map(n => [n.id, n]));
+  const lateral = (o: NoVisual, d: NoVisual) => Math.abs(o.camadaVisual - d.camadaVisual) < 1 && (o.x >= d.x + d.largura || o.x + o.largura <= d.x);
+  const entradas = new Map(nos.map(n => [n.id, grafo.ligacoes.filter(l => { const o = mapa.get(l.origem); return l.destino === n.id && o && !lateral(o, n); }).sort((a,b) => (mapa.get(a.origem)?.x ?? 0) - (mapa.get(b.origem)?.x ?? 0) || a.id.localeCompare(b.id))]));
+  const canais = nos.flatMap(n => [n.y - 24, n.y - 48, n.y + n.altura + 24, n.y + n.altura + 48]);
+  const planos = grafo.ligacoes.map(l => {
+    const origem = mapa.get(l.origem); const destino = mapa.get(l.destino);
+    const larguraEtiqueta = larguraTextoOrganograma(l.percentual, fonte) + 8;
+    const alturaEtiqueta = impressao ? espaco === 56 ? 20 : 24 : 18;
+    const fonteEtiqueta = impressao ? espaco === 56 ? 16 : 20 : 12;
+    if (!origem || !destino) return { ...l, pontos: [], d: '', xEtiqueta: 0, yEtiqueta: 0, larguraEtiqueta, alturaEtiqueta, fonteEtiqueta };
+    let pontos: PontoCanal[] = [];
+    let xEtiqueta = 0; let yEtiqueta = 0;
+    if (lateral(origem, destino)) {
+      const direita = origem.x > destino.x;
+      const x1 = direita ? origem.x : origem.x + origem.largura;
+      const x2 = direita ? destino.x + destino.largura : destino.x;
+      const topo = Math.max(origem.y, destino.y) + 12;
+      const fundo = Math.min(origem.y + origem.altura, destino.y + destino.altura) - 12;
+      const y1 = topo <= fundo ? Math.min(fundo, Math.max(topo, origem.y + origem.altura / 2)) : origem.y + origem.altura / 2;
+      const y2 = topo <= fundo ? y1 : Math.min(destino.y + destino.altura - 12, Math.max(destino.y + 12, y1));
+      const inicio = { x: x1 + (direita ? -24 : 24), y: y1 };
+      const fim = { x: x2 + (direita ? 24 : -24), y: y2 };
+      const meio = rotearCanal(inicio, fim, nos, largura, canais, altura);
+      pontos = meio.length ? [{ x: x1, y: y1 }, ...meio, { x: x2, y: y2 }] : [];
+      xEtiqueta = direita ? x2 + 6 : x2 - 6 - larguraEtiqueta;
+      yEtiqueta = y2 - 6 - alturaEtiqueta;
+    } else {
+      const colegas = entradas.get(destino.id) ?? [];
+      const indice = colegas.findIndex(e => e.id === l.id);
+      const x2 = destino.x + destino.largura * (indice + 1) / (colegas.length + 1);
+      const y2 = destino.y;
+      const intermediarios = nos.some(n => n.id !== origem.id && n.id !== destino.id && n.y > origem.y && n.y < destino.y && n.x < origem.x + origem.largura && n.x + n.largura > origem.x);
+      const externa = destino.camadaVisual > origem.camadaVisual + 1 && intermediarios && Math.abs(destino.x - origem.x) > 24;
+      const direita = destino.x > origem.x;
+      const saidas = grafo.ligacoes.filter(e => {
+        const d = mapa.get(e.destino);
+        return e.origem === origem.id && d && !lateral(origem,d) && (d.camadaVisual <= origem.camadaVisual + 1 || Math.abs(d.x - origem.x) < 24);
+      }).sort((a,b) => (mapa.get(b.destino)?.camadaVisual ?? 0) - (mapa.get(a.destino)?.camadaVisual ?? 0) || (mapa.get(a.destino)?.x ?? 0) - (mapa.get(b.destino)?.x ?? 0));
+      const indiceSaida = saidas.findIndex(e => e.id === l.id);
+      const x1 = externa ? origem.x + (direita ? origem.largura : 0) : origem.x + origem.largura / 2 - Math.max(0, indiceSaida) * 24;
+      const y1 = externa ? origem.y + origem.altura - 12 : origem.y + origem.altura;
+      const inicio = { x: x1 + (externa ? direita ? 24 : -24 : 0), y: y1 + (externa ? 0 : 24) };
+      const fim = { x: x2, y: y2 - 24 };
+      const meio = rotearCanal(inicio, fim, nos, largura, canais, altura);
+      pontos = meio.length ? [{ x: x1, y: y1 }, ...meio, { x: x2, y: y2 }] : [];
+      xEtiqueta = x2 + 6;
+      yEtiqueta = y2 - 8 - alturaEtiqueta;
+    }
+    return { ...l, pontos, d: caminhoArredondado(pontos), xEtiqueta, yEtiqueta, larguraEtiqueta, alturaEtiqueta, fonteEtiqueta };
+  });
+  // Labels are routing obstacles too: no foreign trunk may pass behind a percentage.
+  const etiquetas: ObstaculoCanal[] = planos.map(l => ({ id: `etiqueta:${l.id}`, x: l.xEtiqueta, y: l.yEtiqueta, largura: l.larguraEtiqueta, altura: l.alturaEtiqueta, folga: 2 }));
+  const reservas: ObstaculoCanal[] = [];
+  const ligacoes = planos.map(l => {
+    const primeiro = l.pontos[0]; const inicio = l.pontos[1]; const fim = l.pontos.at(-2); const ultimo = l.pontos.at(-1);
+    if (!primeiro || !inicio || !fim || !ultimo) return l;
+    const obstaculos = [...nos, ...etiquetas];
+    let meio = rotearCanal(inicio, fim, [...obstaculos, ...reservas], largura, canais, altura);
+    if (!meio.length) meio = rotearCanal(inicio, fim, obstaculos, largura, canais, altura);
+    const pontos = meio.length ? [primeiro, ...meio, ultimo] : l.pontos;
+    // Reserve the interior of each trunk, allowing distinct ports to converge near cards.
+    for (let i = 2; i < pontos.length - 2; i++) {
+      const a = pontos[i - 1]; const b = pontos[i]; if (!a || !b) continue;
+      if (Math.hypot(b.x - a.x, b.y - a.y) <= 48) continue;
+      const vertical = a.x === b.x;
+      reservas.push({ id: `linha:${l.id}:${i}`, x: Math.min(a.x,b.x) + (vertical ? 0 : 24), y: Math.min(a.y,b.y) + (vertical ? 24 : 0), largura: vertical ? 0 : Math.abs(b.x-a.x)-48, altura: vertical ? Math.abs(b.y-a.y)-48 : 0, folga: 24 });
+    }
+    return { ...l, pontos, d: caminhoArredondado(pontos) };
+  });
+  return { nos, ligacoes, camadas, largura, altura };
 }
 
-/** Editor diagnostics never modify the user's coordinates. */
-export function avisosLayout(layout: LayoutOrganograma): string[] {
+/** Editor diagnostics identify the connection and obstacle without changing saved positions. */
+export function avisosLayout(layout: LayoutOrganograma, detalharEspacamento = false): string[] {
   const avisos: string[] = [];
-  for (const [i,a] of layout.nos.entries()) for (const b of layout.nos.slice(i+1)) {
-    if (a.x < b.x+b.largura && a.x+a.largura>b.x && a.y<b.y+b.altura && a.y+a.altura>b.y) avisos.push(`Cartões sobrepostos: ${a.nome} / ${b.nome}`);
+  for (const [i,a] of layout.nos.entries()) for (const b of layout.nos.slice(i + 1)) {
+    if (a.x < b.x + b.largura && a.x + a.largura > b.x && a.y < b.y + b.altura && a.y + a.altura > b.y) avisos.push(`Cartões sobrepostos: ${a.nome} / ${b.nome}`);
   }
   for (const l of layout.ligacoes) {
-    if (!l.pontos.length) { avisos.push(`Sem canal livre: ${layout.nos.find(n=>n.id===l.origem)?.nome} → ${layout.nos.find(n=>n.id===l.destino)?.nome}`); continue; }
-    for (let i=1;i<l.pontos.length;i++) {
-      const a=l.pontos[i-1]; const b=l.pontos[i]; if(!a || !b) continue;
-      if(layout.nos.some(n=>a.x===b.x ? a.x>n.x && a.x<n.x+n.largura && Math.max(a.y,b.y)>n.y && Math.min(a.y,b.y)<n.y+n.altura : a.y>n.y && a.y<n.y+n.altura && Math.max(a.x,b.x)>n.x && Math.min(a.x,b.x)<n.x+n.largura)) { avisos.push('Uma linha atravessa um cartão.'); break; }
+    const origem = layout.nos.find(n => n.id === l.origem); const destino = layout.nos.find(n => n.id === l.destino);
+    const nome = `${origem?.nome} → ${destino?.nome}`;
+    if (detalharEspacamento && origem && destino && Math.abs(origem.camadaVisual - destino.camadaVisual) < 1 && new Set(l.pontos.map(p => p.y)).size > 1) avisos.push(`Ligação lateral sem alinhamento horizontal nas posições atuais: ${nome}.`);
+    if (!l.pontos.length) {
+      const bloqueadores = layout.nos.filter(n => n.id !== l.origem && n.id !== l.destino && origem && destino && n.y < Math.max(origem.y + origem.altura, destino.y + destino.altura) && n.y + n.altura > Math.min(origem.y, destino.y));
+      avisos.push(`Sem canal livre: ${nome}${bloqueadores.length ? `; cartões na faixa: ${bloqueadores.map(n => n.nome).join(', ')}` : ''}`);
+      continue;
+    }
+    for (let i = 1; i < l.pontos.length; i++) {
+      const a = l.pontos[i - 1]; const b = l.pontos[i]; if (!a || !b) continue;
+      for (const n of layout.nos) if (a.x === b.x ? a.x > n.x && a.x < n.x + n.largura && Math.max(a.y,b.y) > n.y && Math.min(a.y,b.y) < n.y + n.altura : a.y > n.y && a.y < n.y + n.altura && Math.max(a.x,b.x) > n.x && Math.min(a.x,b.x) < n.x + n.largura) avisos.push(`Linha ${nome} atravessa o cartão ${n.nome}.`);
     }
   }
-  return avisos;
+  if (detalharEspacamento) for (const [i,l] of layout.ligacoes.entries()) for (const outra of layout.ligacoes.slice(i + 1)) {
+    let proximas = false;
+    for (let j = 1; j < l.pontos.length; j++) for (let k = 1; k < outra.pontos.length; k++) {
+      const a = l.pontos[j - 1]; const b = l.pontos[j]; const c = outra.pontos[k - 1]; const d = outra.pontos[k];
+      if (!a || !b || !c || !d || (a.x === b.x) !== (c.x === d.x)) continue;
+      const vertical = a.x === b.x;
+      const distancia = vertical ? Math.abs(a.x - c.x) : Math.abs(a.y - c.y);
+      const sobreposicao = vertical ? Math.min(Math.max(a.y,b.y),Math.max(c.y,d.y)) - Math.max(Math.min(a.y,b.y),Math.min(c.y,d.y)) : Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x)) - Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x));
+      if (distancia < 23.9 && sobreposicao > 2) proximas = true;
+    }
+    if (proximas) {
+      const nome = (e: LigacaoVisual) => `${layout.nos.find(n => n.id === e.origem)?.nome} → ${layout.nos.find(n => n.id === e.destino)?.nome}`;
+      avisos.push(`Trechos paralelos com menos de 24 px: ${nome(l)} / ${nome(outra)}.`);
+    }
+  }
+  return [...new Set(avisos)];
 }
 
 /** Cartões e ligações que pertencem à genealogia do cartão sob o cursor. */

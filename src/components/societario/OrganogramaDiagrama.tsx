@@ -5,7 +5,7 @@ export function ConteudoCartao({ no, incluirDocumentos }: { no: NoVisual; inclui
   return <>
     <div className="organograma-cartao-nome">{no.linhas.map((linha, i) => <span key={i}>{linha}</span>)}</div>
     {incluirDocumentos && no.documento && <div className="organograma-cartao-documento">{no.documento}</div>}
-    {no.linhasSocios.length > 0 && <div className="organograma-cartao-socios"><strong>Composição</strong><table className="organograma-composicao-tabela"><colgroup><col /><col className="organograma-col-documento" /><col className="organograma-col-percentual" /></colgroup><tbody>{no.composicaoVisual.map((socio, i) => <tr key={i}><td>{socio.nome}</td><td>{incluirDocumentos ? socio.documento : null}</td><td>{socio.percentual}</td></tr>)}</tbody></table></div>}
+    {no.linhasSocios.length > 0 && <div className="organograma-cartao-socios"><strong>Composição</strong><table className="organograma-composicao-tabela"><colgroup><col />{incluirDocumentos && <col className="organograma-col-documento" />}<col className="organograma-col-percentual" /></colgroup><tbody>{no.composicaoVisual.map((socio, i) => <tr key={i}><td>{socio.nome}</td>{incluirDocumentos && <td>{socio.documento}</td>}<td>{socio.percentual}</td></tr>)}</tbody></table></div>}
   </>;
 }
 

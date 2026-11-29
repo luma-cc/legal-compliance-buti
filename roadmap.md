@@ -87,3 +87,11 @@
 - [x] Testar regras e verificar tela, gravação e quatro PDFs com dados reais.
 
 - Verificação real: quatro PDFs A4 de uma página, texto mínimo 7,04 pt, sem cartões/rótulos sobrepostos ou linhas atravessando cartões; ainda há trechos compartilhados de ligações, portanto separação universal de 24 px entre linhas não está garantida.
+
+## Correções de geometria do Organograma
+- [x] Medir cartões por conteúdo e calcular alturas das camadas com interpolação decimal.
+- [x] Posicionar rótulos na entrada, rotear por laterais e canais externos sem atravessar cartões; avisar limitações de alinhamento e espaçamento.
+- [x] Ajustar apenas o preset de Associados, sem reaplicar posições gravadas.
+- [x] Testar geometria e conferir tela e quatro PDFs A4; registrar limitações e arquivos.
+
+- Resultado: 209 testes passaram; quatro PDFs de uma página A4, texto mínimo 7,13 pt, sem transbordamentos ou rótulos sobre cartões/linhas. Persistem trechos paralelos abaixo de 24 px e a ligação de Vandeir tem cotovelo por falta de alinhamento vertical; editor avisa. Associados mantém camada 2 salva até confirmação do preset.

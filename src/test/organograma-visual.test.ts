@@ -108,7 +108,9 @@ describe('composição completa dos cartões', () => {
     const layout=posicionarOrganogramaVisual(grafo,false,{posicoes});
     const m=layout.nos.find(n=>n.nome==='Matheus');const v=layout.nos.find(n=>n.nome==='Vandeir');
     if(!m||!v)throw new Error('Pessoas ausentes');
-    expect(m.x).toBe(v.x);expect(v.y).toBeGreaterThan(m.y+m.altura+24);
+    const bpsa=layout.nos.find(n=>n.id==='BPSA');
+    if(!bpsa)throw new Error('Sociedade ausente');
+    expect(m.x).toBe(v.x);expect(v.y-m.y).toBeCloseTo(.7*(Math.max(bpsa.altura,m.altura)+56));
     expect(layout.ligacoes.map(l=>l.percentual)).toEqual(['4,00%','1,20%']);
   });
 

@@ -1,16 +1,16 @@
 export interface PontoCanal { x: number; y: number }
-export interface ObstaculoCanal { id: string; x: number; y: number; largura: number; altura: number }
+export interface ObstaculoCanal { id: string; x: number; y: number; largura: number; altura: number; folga?: number }
 
 /** Orthogonal visibility routing inside the diagram with a 24px card clearance. */
 export function rotearCanal(inicio: PontoCanal, fim: PontoCanal, obstaculos: ObstaculoCanal[], largura: number, canais: number[], altura = Math.max(inicio.y, fim.y) + 48): PontoCanal[] {
-  const xs = [...new Set([inicio.x, fim.x, ...obstaculos.flatMap(n => [n.x - 24, n.x + n.largura + 24])])].filter(x => x >= 24 && x <= largura - 24).sort((a, b) => a - b);
-  const ys = [...new Set([inicio.y, fim.y, ...canais, ...obstaculos.flatMap(n=>[n.y-24,n.y+n.altura+24])])].filter(y => y >= 24 && y <= altura-24).sort((a, b) => a - b);
+  const xs = [...new Set([inicio.x, fim.x, ...obstaculos.flatMap(n => [n.x - (n.folga ?? 24), n.x + n.largura + (n.folga ?? 24)])])].filter(x => x >= 24 && x <= largura - 24).sort((a, b) => a - b);
+  const ys = [...new Set([inicio.y, fim.y, ...canais, ...obstaculos.flatMap(n=>[n.y-(n.folga ?? 24),n.y+n.altura+(n.folga ?? 24)])])].filter(y => y >= 24 && y <= altura-24).sort((a, b) => a - b);
   const pontos = ys.flatMap(y => xs.map(x => ({ x, y })));
   const chave = (p: PontoCanal) => `${p.x}:${p.y}`;
-  const livres = new Map(pontos.filter(p => !obstaculos.some(n => p.x > n.x - 23 && p.x < n.x + n.largura + 23 && p.y > n.y - 23 && p.y < n.y + n.altura + 23)).map(p => [chave(p), p]));
+  const livres = new Map(pontos.filter(p => !obstaculos.some(n => p.x > n.x - (n.folga ?? 24) + .5 && p.x < n.x + n.largura + (n.folga ?? 24) - .5 && p.y > n.y - (n.folga ?? 24) + .5 && p.y < n.y + n.altura + (n.folga ?? 24) - .5)).map(p => [chave(p), p]));
   const cruzamento = (a: PontoCanal, b: PontoCanal) => obstaculos.some(n => a.x === b.x
-    ? a.x > n.x - 23 && a.x < n.x + n.largura + 23 && Math.max(a.y, b.y) > n.y - 23 && Math.min(a.y, b.y) < n.y + n.altura + 23
-    : a.y > n.y - 23 && a.y < n.y + n.altura + 23 && Math.max(a.x, b.x) > n.x - 23 && Math.min(a.x, b.x) < n.x + n.largura + 23);
+    ? a.x > n.x - (n.folga ?? 24) + .5 && a.x < n.x + n.largura + (n.folga ?? 24) - .5 && Math.max(a.y, b.y) > n.y - (n.folga ?? 24) + .5 && Math.min(a.y, b.y) < n.y + n.altura + (n.folga ?? 24) - .5
+    : a.y > n.y - (n.folga ?? 24) + .5 && a.y < n.y + n.altura + (n.folga ?? 24) - .5 && Math.max(a.x, b.x) > n.x - (n.folga ?? 24) + .5 && Math.min(a.x, b.x) < n.x + n.largura + (n.folga ?? 24) - .5);
   const distancia = new Map<string, number>([[`${chave(inicio)}:v`, 0]]);
   const anteriores = new Map<string, string>();
   const fila = [{ p: inicio, direcao: 'v', custo: 0, id: `${chave(inicio)}:v` }];
