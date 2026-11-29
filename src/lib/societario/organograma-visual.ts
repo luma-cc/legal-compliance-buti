@@ -82,7 +82,7 @@ export interface LigacaoVisual extends LigacaoOrganograma {
   pontos: PontoCanal[];
 }
 export interface CamadaVisual { camada: number; nos: NoVisual[] }
-export interface LayoutOrganograma { nos: NoVisual[]; ligacoes: LigacaoVisual[]; camadas: CamadaVisual[]; largura: number; altura: number }
+export interface LayoutOrganograma { nos: NoVisual[]; ligacoes: LigacaoVisual[]; camadas: CamadaVisual[]; largura: number; altura: number; passoX: number; ysCamadas: { camada: number; y: number }[] }
 
 export interface SocioComposicao { nome: string; percentual: string; documento?: string | null }
 
@@ -131,7 +131,7 @@ export function larguraTextoOrganograma(texto: string, fonte: number): number {
 
 /** Content-sized cards and cumulative integer layers preserve saved logical coordinates. */
 export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao = false, opcoes: OpcoesVisuais = {}): LayoutOrganograma {
-  if (!grafo.nos.length) return { nos: [], ligacoes: [], camadas: [], largura: 0, altura: 0 };
+  if (!grafo.nos.length) return { nos: [], ligacoes: [], camadas: [], largura: 0, altura: 0, passoX: 0, ysCamadas: [] };
   const posicoes = resolverPosicoes(grafo, opcoes.posicoes);
   const mapaPosicoes = new Map(posicoes.map(p => [p.no_chave, p]));
   const fonte = impressao ? 20 : 14;
@@ -249,7 +249,8 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
     }
     return { ...l, pontos, d: caminhoArredondado(pontos) };
   });
-  return { nos, ligacoes, camadas, largura, altura };
+  const ysCamadas = [...ys.entries()].sort((a,b) => a[0]-b[0]).map(([camada, y]) => ({ camada, y }));
+  return { nos, ligacoes, camadas, largura, altura, passoX, ysCamadas };
 }
 
 /** Editor diagnostics identify the connection and obstacle without changing saved positions. */

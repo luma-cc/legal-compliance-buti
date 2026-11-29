@@ -222,6 +222,7 @@ export type Database = {
       organograma_posicoes: {
         Row: {
           atualizado_em: string
+          atualizado_por: string | null
           camada: number
           coluna: number
           id: string
@@ -229,6 +230,7 @@ export type Database = {
         }
         Insert: {
           atualizado_em?: string
+          atualizado_por?: string | null
           camada: number
           coluna: number
           id?: string
@@ -236,6 +238,7 @@ export type Database = {
         }
         Update: {
           atualizado_em?: string
+          atualizado_por?: string | null
           camada?: number
           coluna?: number
           id?: string

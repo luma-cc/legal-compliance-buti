@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import type { LayoutOrganograma, NoVisual } from '@/lib/societario/organograma-visual';
 
 export function ConteudoCartao({ no, incluirDocumentos }: { no: NoVisual; incluirDocumentos: boolean }) {
@@ -15,9 +15,10 @@ interface DiagramaProps {
   destacados?: Set<string>;
   aoPassar?: (id: string | null) => void;
   aoSelecionar?: (id: string) => void;
+  editavel?: { selecionado: string | null; aoPressionar: (id: string, e: PointerEvent<HTMLDivElement>) => void; aoTeclar: (id: string, e: KeyboardEvent<HTMLDivElement>) => void; aoFocar: (id: string) => void };
 }
 
-export function OrganogramaDiagrama({ layout, incluirDocumentos, destacados, aoPassar, aoSelecionar }: DiagramaProps) {
+export function OrganogramaDiagrama({ layout, incluirDocumentos, destacados, aoPassar, aoSelecionar, editavel }: DiagramaProps) {
   const interativo = Boolean(aoSelecionar);
   const estilo = { width: layout.largura, height: layout.altura } satisfies CSSProperties;
   return <div className={`organograma-diagrama ${interativo ? 'organograma-diagrama-interativo' : ''}`} style={estilo}>
@@ -37,6 +38,9 @@ export function OrganogramaDiagrama({ layout, incluirDocumentos, destacados, aoP
       const estado = destacados?.size ? ativo ? 'is-active' : 'is-dimmed' : '';
       const estiloCartao = { left: no.x, top: no.y, width: no.largura, height: no.altura } satisfies CSSProperties;
       const classe = `organograma-cartao-html ${estado}`;
+      if (editavel) return <div key={no.id} role="button" tabIndex={0} data-cor={no.cor} data-testid={`cartao-${no.id}`} aria-label={`Mover ${no.nome}`} aria-pressed={editavel.selecionado === no.id}
+        className={`${classe} organograma-cartao-arrastavel ${editavel.selecionado === no.id ? 'is-selected' : ''}`} style={estiloCartao}
+        onPointerDown={e => editavel.aoPressionar(no.id, e)} onKeyDown={e => editavel.aoTeclar(no.id, e)} onFocus={() => editavel.aoFocar(no.id)}><ConteudoCartao no={no} incluirDocumentos={incluirDocumentos} /></div>;
       if (!interativo) return <div key={no.id} data-cor={no.cor} className={classe} style={estiloCartao}><ConteudoCartao no={no} incluirDocumentos={incluirDocumentos} /></div>;
       return <button key={no.id} type="button" data-cor={no.cor} className={classe} style={estiloCartao} aria-label={`Detalhes de ${no.nome}`}
         onMouseEnter={() => aoPassar?.(no.id)} onMouseLeave={() => aoPassar?.(null)} onFocus={() => aoPassar?.(no.id)} onBlur={() => aoPassar?.(null)}

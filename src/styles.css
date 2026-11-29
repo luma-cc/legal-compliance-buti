@@ -288,3 +288,7 @@
   .organograma-impressao, .organograma-impressao * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .organograma-erro-impressao { display: none; }
 }
+
+.organograma-cartao-arrastavel { cursor: grab; touch-action: none; user-select: none; }
+.organograma-cartao-arrastavel:active { cursor: grabbing; }
+.organograma-cartao-arrastavel.is-selected { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -12,10 +12,26 @@ it('salva camada e coluna decimais no banco sem alterar dados societários',asyn
  abrir();fireEvent.change(screen.getByLabelText('Camada de Cecília Engelhardt Rosa'),{target:{value:'2.5'}});fireEvent.change(screen.getByLabelText('Coluna de Cecília Engelhardt Rosa'),{target:{value:'1.7'}});fireEvent.click(screen.getByRole('button',{name:/^Salvar$/}));
  await waitFor(()=>expect(upsert).toHaveBeenCalledWith(expect.arrayContaining([{no_chave:'a',camada:2.5,coluna:1.7}]),{onConflict:'no_chave'}));
 });
-it('modelo só grava posições dos nós que o usuário confirmou',async()=>{
- abrir();fireEvent.click(screen.getByRole('button',{name:'Aplicar posições do modelo E.01'}));
+it('modelo só altera o rascunho dos nós confirmados e nada é gravado antes de Salvar',async()=>{
+ abrir();fireEvent.click(screen.getByRole('button',{name:'Aplicar modelo E.01'}));
  const dialogo=within(screen.getAllByRole('dialog').at(-1) ?? screen.getByRole('dialog'));
  fireEvent.click(dialogo.getByRole('checkbox',{name:/Luiz Sebastião/}));
- expect(upsert).not.toHaveBeenCalled();fireEvent.click(dialogo.getByRole('button',{name:'Confirmar e gravar posições'}));
- await waitFor(()=>expect(upsert).toHaveBeenCalledWith([{no_chave:'a',camada:0,coluna:0}],{onConflict:'no_chave'}));
+ fireEvent.click(dialogo.getByRole('button',{name:'Aplicar ao rascunho'}));
+ expect(upsert).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:/^Salvar$/}));
+ await waitFor(()=>expect(upsert).toHaveBeenCalledWith(expect.arrayContaining([{no_chave:'a',camada:0,coluna:0}]),{onConflict:'no_chave'}));
 });
+it('setas movem o cartão em 0,1 (Shift 0,5), desfazer/refazer e nada gravado antes de Salvar',async()=>{
+ abrir();const cartao=screen.getByTestId('cartao-a');
+ fireEvent.keyDown(cartao,{key:'ArrowRight'});fireEvent.keyDown(cartao,{key:'ArrowDown',shiftKey:true});
+ expect(screen.getByLabelText('Coluna de Cecília Engelhardt Rosa')).toHaveValue(0.1);
+ expect(screen.getByLabelText('Camada de Cecília Engelhardt Rosa')).toHaveValue(0.5);
+ fireEvent.click(screen.getByRole('button',{name:'Desfazer'}));
+ expect(screen.getByLabelText('Camada de Cecília Engelhardt Rosa')).toHaveValue(0);
+ fireEvent.click(screen.getByRole('button',{name:'Refazer'}));
+ expect(screen.getByLabelText('Camada de Cecília Engelhardt Rosa')).toHaveValue(0.5);
+ expect(upsert).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Cancelar'}));expect(upsert).not.toHaveBeenCalled();
+ abrir2();
+});
+function abrir2(){fireEvent.click(screen.getByRole('button',{name:'Editar posições'}));expect(screen.getByLabelText('Camada de Cecília Engelhardt Rosa')).toHaveValue(0);}

@@ -92,6 +92,13 @@
       "when": 1795953142066,
       "tag": "0012_posicoes_organograma_nome_exibicao",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795957155176,
+      "tag": "0013_posicoes_atualizado_por",
+      "breakpoints": true
     }
   ]
 }
