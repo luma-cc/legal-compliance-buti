@@ -79,3 +79,11 @@
 - [x] Cartões largos com composição tabular, mantendo dados e regras.
 - [x] Compartilhar layout vertical e canais internos entre tela e impressão.
 - [x] Testar geometria e conferir PDF A4 com conta temporária: 173 testes; uma folha em ambas as opções, texto mínimo 7,01 pt, sem sobreposição de tabelas ou rótulos.
+
+## Posições persistidas e modos do Organograma
+- [x] Guardar posições decimais e nome abreviado com RLS autorizado.
+- [x] Editor com prévia, confirmação do modelo E.01 e avisos geométricos.
+- [x] Grade por modo, canais internos, percentuais e cabeçalho de impressão.
+- [x] Testar regras e verificar tela, gravação e quatro PDFs com dados reais.
+
+- Verificação real: quatro PDFs A4 de uma página, texto mínimo 7,04 pt, sem cartões/rótulos sobrepostos ou linhas atravessando cartões; ainda há trechos compartilhados de ligações, portanto separação universal de 24 px entre linhas não está garantida.

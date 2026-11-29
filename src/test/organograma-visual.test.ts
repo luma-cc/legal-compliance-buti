@@ -43,18 +43,19 @@ describe('referência visual do organograma', () => {
 });
 
 describe('layout visual em camadas', () => {
-  it('coloca pessoas com override à direita do destino e usa ligação lateral', () => {
+  it('ignora o override antigo e usa posição persistida, com saída inferior e entrada superior', () => {
     const grafo = construirOrganograma([sociedade('BPSA')], [
       { id: 'm', sociedade_id: 'BPSA', sociedade_socia_id: null, nome: 'Matheus', documento: null, quotas: null, percentual: 4,
         mostrar_no_organograma: true, cor_organograma: 'verde', ordem_organograma: 3, camada_organograma: 2 },
     ]);
-    const layout = posicionarOrganogramaVisual(grafo);
-    const pessoa = layout.nos.find(n => n.id.startsWith('pessoa:'));
-    const destino = layout.nos.find(n => n.id === 'BPSA');
-    const ligacao = layout.ligacoes[0];
-    expect(pessoa?.camadaVisual).toBe(destino?.camadaVisual);
-    expect(pessoa && destino ? pessoa.x > destino.x + destino.largura : false).toBe(true);
-    expect(ligacao?.d.startsWith(`M ${pessoa?.x} `)).toBe(true);
+    const pessoaId=grafo.nos.find(n=>n.id.startsWith('pessoa:'))?.id;
+    if(!pessoaId) throw new Error('Pessoa ausente');
+    const layout=posicionarOrganogramaVisual(grafo,false,{posicoes:[{no_chave:pessoaId,camada:0,coluna:0},{no_chave:'BPSA',camada:1,coluna:0}]});
+    const pessoa=layout.nos.find(n=>n.id===pessoaId);const destino=layout.nos.find(n=>n.id==='BPSA');
+    if(!pessoa||!destino) throw new Error('Nós ausentes');
+    expect(pessoa.camadaVisual).toBe(0);
+    expect(layout.ligacoes[0]?.pontos[0]).toEqual({x:pessoa.x+pessoa.largura/2,y:pessoa.y+pessoa.altura});
+    expect(layout.ligacoes[0]?.pontos.at(-1)).toEqual({x:destino.x+destino.largura/2,y:destino.y});
   });
   it('usa o rótulo curto sem perder o nome original nos dados de sócios', () => {
     const socio: SocioOrganograma = {
@@ -69,7 +70,7 @@ describe('layout visual em camadas', () => {
 
 const socioComposicao = (id: string, percentual: number | null, quotas: string | null = null): Socio => ({
   id, created_at: '2026-05-01T00:00:00Z', sociedade_id: 'BPSA', sociedade_socia_id: null, nome: id, documento: null, quotas, percentual,
-  rotulo_organograma: null, grupo_consolidado: null, mostrar_no_organograma: true, cor_organograma: null, ordem_organograma: null, camada_organograma: null,
+  rotulo_organograma: null, grupo_consolidado: null, nome_exibicao: null, mostrar_no_organograma: true, cor_organograma: null, ordem_organograma: null, camada_organograma: null,
 });
 
 describe('composição completa dos cartões', () => {
@@ -79,8 +80,8 @@ describe('composição completa dos cartões', () => {
     const sociedades = [sociedade('BPSA'), sociedade('holding')] as Sociedade[];
     const composicao = composicaoOrganograma(sociedades, socios);
     expect(composicao.get('BPSA')).toEqual([
-      { nome: 'Associados Butiá', percentual: '94,8%', documento: null }, { nome: 'Matheus', percentual: '4%', documento: null },
-      { nome: 'Vandeir', percentual: '1,2%', documento: null }, { nome: 'ausente', percentual: '—', documento: null },
+      { nome: 'Associados Butiá', percentual: '94,80%', documento: null }, { nome: 'Matheus', percentual: '4,00%', documento: null },
+      { nome: 'Vandeir', percentual: '1,20%', documento: null }, { nome: 'ausente', percentual: '—', documento: null },
     ]);
     const grafo = construirOrganograma(sociedades, socios);
     const layout = posicionarOrganogramaVisual(grafo, false, { composicao });
@@ -91,28 +92,26 @@ describe('composição completa dos cartões', () => {
   it('preserva o cálculo por quotas e não inventa percentual quando falta quota', () => {
     const sociedades = [sociedade('BPSA')] as Sociedade[];
     expect(composicaoOrganograma(sociedades, [socioComposicao('menor', null, '20'), socioComposicao('maior', null, '80')]).get('BPSA'))
-      .toEqual([{ nome: 'maior', percentual: '80%', documento: null }, { nome: 'menor', percentual: '20%', documento: null }]);
+      .toEqual([{ nome: 'maior', percentual: '80,00%', documento: null }, { nome: 'menor', percentual: '20,00%', documento: null }]);
     expect(composicaoOrganograma(sociedades, [socioComposicao('quota', null, '20'), socioComposicao('ausente', null)]).get('BPSA')?.map(s => s.percentual)).toEqual(['—', '—']);
   });
   it('permite desligar a composição independentemente no desenho para impressão', () => {
     const sociedades = [sociedade('BPSA')] as Sociedade[]; const socios = [socioComposicao('Matheus', 4)];
     const grafo = construirOrganograma(sociedades, socios); const composicao = composicaoOrganograma(sociedades, socios);
-    expect(posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao: true }).nos.find(n => n.id === 'BPSA')?.linhasSocios).toEqual(['Matheus · 4%']);
+    expect(posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao: true }).nos.find(n => n.id === 'BPSA')?.linhasSocios).toEqual(['Matheus · 4,00%']);
     expect(posicionarOrganogramaVisual(grafo, true, { composicao, incluirComposicao: false }).nos.find(n => n.id === 'BPSA')?.linhasSocios).toEqual([]);
   });
-  it('empilha Matheus e Vandeir com vão de 80px ou mais e percentuais legíveis em linhas independentes', () => {
-    const socios = [{ ...socioComposicao('Matheus', 4), camada_organograma: 2 }, { ...socioComposicao('Vandeir', 1.2), camada_organograma: 2 }];
-    const layout = posicionarOrganogramaVisual(construirOrganograma([sociedade('BPSA')], socios));
-    const bpsa = layout.nos.find(n => n.id === 'BPSA'); const m = layout.nos.find(n => n.nome === 'Matheus'); const v = layout.nos.find(n => n.nome === 'Vandeir');
-    if (!bpsa || !m || !v) throw new Error('Nós esperados não encontrados');
-    expect(m.x).toBe(v.x); expect(v.y).toBeGreaterThanOrEqual(m.y + m.altura + 24);
-    expect(m.x - bpsa.x - bpsa.largura).toBeGreaterThanOrEqual(80);
-    expect(layout.ligacoes.map(l => l.percentual)).toEqual(['4,0%', '1,2%']);
-    for (const l of layout.ligacoes) {
-      expect(l.xEtiqueta).toBeGreaterThanOrEqual(bpsa.x + bpsa.largura + 24);
-      expect(l.xEtiqueta + l.larguraEtiqueta).toBeLessThan(m.x);
-    }
+  it('respeita o empilhamento decimal salvo de Matheus e Vandeir', () => {
+    const socios = [socioComposicao('Matheus',4),socioComposicao('Vandeir',1.2)];
+    const grafo=construirOrganograma([sociedade('BPSA')],socios);
+    const posicoes=grafo.nos.map(n=>({no_chave:n.id,coluna:n.id==='BPSA'?1.7:3.4,camada:n.nome==='Vandeir'?2.7:2}));
+    const layout=posicionarOrganogramaVisual(grafo,false,{posicoes});
+    const m=layout.nos.find(n=>n.nome==='Matheus');const v=layout.nos.find(n=>n.nome==='Vandeir');
+    if(!m||!v)throw new Error('Pessoas ausentes');
+    expect(m.x).toBe(v.x);expect(v.y).toBeGreaterThan(m.y+m.altura+24);
+    expect(layout.ligacoes.map(l=>l.percentual)).toEqual(['4,00%','1,20%']);
   });
+
 });
 
 
@@ -130,12 +129,12 @@ it('consolida o cartão e a impressão sem documentos dos membros do grupo', () 
   const socios = [{ ...socioComposicao('a', null, '10'), grupo_consolidado: 'Associados Butiá', documento: '111.111.111-11' },
     { ...socioComposicao('b', null, '9'), grupo_consolidado: 'Associados Butiá', documento: '222.222.222-22' }, socioComposicao('BPSA', null, '6.981')];
   const composicao = composicaoOrganograma(sociedades, socios);
-  expect(composicao.get('BPSA')).toEqual([{ nome: 'BPSA', percentual: '99,729%', documento: null }, { nome: 'Associados Butiá', percentual: '0,271%', documento: null }]);
+  expect(composicao.get('BPSA')).toEqual([{ nome: 'BPSA', percentual: '99,73%', documento: null }, { nome: 'Associados Butiá', percentual: '0,27%', documento: null }]);
   for (const impressao of [false, true]) {
     const cartao = posicionarOrganogramaVisual(construirOrganograma(sociedades, socios), impressao, { composicao, incluirDocumentos: true }).nos.find(n => n.id === 'BPSA');
     expect(cartao?.composicaoVisual).toHaveLength(2);
     expect(cartao?.composicaoVisual[1]?.documento).toBeNull();
     expect(cartao?.composicaoVisual[1]?.nome).toBe('Associados Butiá');
-    expect(cartao?.composicaoVisual[1]?.percentual).toBe('0,271%');
+    expect(cartao?.composicaoVisual[1]?.percentual).toBe('0,27%');
   }
 });

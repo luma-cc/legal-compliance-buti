@@ -1,7 +1,7 @@
 import type { Sociedade, Socio } from './contratos-sociais';
 
 export type SociedadeOrganograma = Pick<Sociedade, 'id' | 'nome' | 'sigla' | 'cnpj' | 'externa' | 'ordem' | 'ordem_organograma' | 'camada_organograma'>;
-export type SocioOrganograma = Pick<Socio, 'id' | 'sociedade_id' | 'sociedade_socia_id' | 'nome' | 'documento' | 'quotas' | 'percentual' | 'mostrar_no_organograma' | 'cor_organograma' | 'ordem_organograma' | 'camada_organograma'> & Partial<Pick<Socio, 'rotulo_organograma' | 'grupo_consolidado'>>;
+export type SocioOrganograma = Pick<Socio, 'id' | 'sociedade_id' | 'sociedade_socia_id' | 'nome' | 'documento' | 'quotas' | 'percentual' | 'mostrar_no_organograma' | 'cor_organograma' | 'ordem_organograma' | 'camada_organograma'> & Partial<Pick<Socio, 'rotulo_organograma' | 'grupo_consolidado' | 'nome_exibicao'>>;
 export interface NoOrganograma {
   id: string; sociedadeId: string | null; nome: string; documento: string | null;
   cor: 'azul' | 'cinza' | 'verde'; externa: boolean; grupo: boolean;
@@ -19,6 +19,11 @@ export function converterQuotas(valor: string | null): number | null {
 }
 export function formatarPercentual(numero: number | null): string {
   return numero == null || !Number.isFinite(numero) ? '—' : `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 }).format(numero)}%`;
+}
+export function formatarPercentualOrganograma(numero: number | null): string {
+  if (numero == null || !Number.isFinite(numero)) return '—';
+  const casas = numero !== 0 && Math.round(Math.abs(numero) * 100) === 0 ? 3 : 2;
+  return `${new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(numero)}%`;
 }
 export function percentualSocioNumero(socio: SocioOrganograma, socios: SocioOrganograma[]): number | null {
   if (socio.percentual != null) return Number.isFinite(socio.percentual) ? socio.percentual : null;
@@ -50,7 +55,7 @@ export function consolidarSocios(socios: SocioOrganograma[]): EntradaSocietaria[
     const quotas = membros.map(s => converterQuotas(s.quotas)).filter((q): q is number => q != null);
     const percentuais = membros.map(s => percentualSocioNumero(s, socios));
     return [{ ...primeiro, id: identidadeNoSocio(primeiro), nome: grupo, grupo_consolidado: grupo,
-      documento: null, sociedade_socia_id: null, rotulo_organograma: grupo, cor_organograma: 'verde',
+      documento: null, sociedade_socia_id: null, nome_exibicao: null, rotulo_organograma: grupo, cor_organograma: 'verde',
       mostrar_no_organograma: membros.some(s => s.mostrar_no_organograma || Boolean(s.sociedade_socia_id)),
       quotas: quotas.length ? new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 20 }).format(quotas.reduce((a, b) => a + b, 0)) : null,
       percentual: percentuais.some(p => p == null) ? null : percentuais.reduce<number>((a, b) => a + (b ?? 0), 0), membros }];
@@ -128,7 +133,7 @@ export function construirOrganograma(sociedades: SociedadeOrganograma[], socios:
       if (!socio.mostrar_no_organograma) continue;
       origem = identidadeNoSocio(socio);
       if (!nos.has(origem)) {
-        const rotulo = socio.rotulo_organograma?.trim() || socio.nome;
+        const rotulo = socio.nome_exibicao?.trim() || socio.rotulo_organograma?.trim() || socio.nome;
         const grupo = Boolean(socio.grupo_consolidado) || /^associados/i.test(rotulo);
         nos.set(origem, { id: origem, sociedadeId: null, nome: rotulo, documento: grupo ? null : socio.documento,
           cor: grupo || socio.cor_organograma === 'verde' ? 'verde' : socio.cor_organograma === 'azul' ? 'azul' : 'cinza', externa: false, grupo,
@@ -138,7 +143,7 @@ export function construirOrganograma(sociedades: SociedadeOrganograma[], socios:
       }
     }
     incluirSociedade(socio.sociedade_id);
-    ligacoes.push({ id: socio.id, origem, destino: socio.sociedade_id, percentual: socio.grupo_consolidado ? formatarPercentual(socio.percentual) : percentualSocio(socio, socios) });
+    ligacoes.push({ id: socio.id, origem, destino: socio.sociedade_id, percentual: formatarPercentualOrganograma(socio.grupo_consolidado ? socio.percentual : percentualSocioNumero(socio, socios)) });
   }
   return { nos: atribuirCamadas([...nos.values()], ligacoes), ligacoes };
 }

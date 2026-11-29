@@ -219,6 +219,30 @@ export type Database = {
           },
         ]
       }
+      organograma_posicoes: {
+        Row: {
+          atualizado_em: string
+          camada: number
+          coluna: number
+          id: string
+          no_chave: string
+        }
+        Insert: {
+          atualizado_em?: string
+          camada: number
+          coluna: number
+          id?: string
+          no_chave: string
+        }
+        Update: {
+          atualizado_em?: string
+          camada?: number
+          coluna?: number
+          id?: string
+          no_chave?: string
+        }
+        Relationships: []
+      }
       procuracoes: {
         Row: {
           codigo: string | null
@@ -477,6 +501,7 @@ export type Database = {
           id: string
           mostrar_no_organograma: boolean
           nome: string
+          nome_exibicao: string | null
           ordem_organograma: number | null
           percentual: number | null
           quotas: string | null
@@ -493,6 +518,7 @@ export type Database = {
           id?: string
           mostrar_no_organograma?: boolean
           nome: string
+          nome_exibicao?: string | null
           ordem_organograma?: number | null
           percentual?: number | null
           quotas?: string | null
@@ -509,6 +535,7 @@ export type Database = {
           id?: string
           mostrar_no_organograma?: boolean
           nome?: string
+          nome_exibicao?: string | null
           ordem_organograma?: number | null
           percentual?: number | null
           quotas?: string | null

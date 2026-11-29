@@ -1,10 +1,10 @@
 export interface PontoCanal { x: number; y: number }
 export interface ObstaculoCanal { id: string; x: number; y: number; largura: number; altura: number }
 
-/** Monotone orthogonal visibility routing inside the diagram, never below the destination. */
-export function rotearCanal(inicio: PontoCanal, fim: PontoCanal, obstaculos: ObstaculoCanal[], largura: number, canais: number[]): PontoCanal[] {
+/** Orthogonal visibility routing inside the diagram with a 24px card clearance. */
+export function rotearCanal(inicio: PontoCanal, fim: PontoCanal, obstaculos: ObstaculoCanal[], largura: number, canais: number[], altura = Math.max(inicio.y, fim.y) + 48): PontoCanal[] {
   const xs = [...new Set([inicio.x, fim.x, ...obstaculos.flatMap(n => [n.x - 24, n.x + n.largura + 24])])].filter(x => x >= 24 && x <= largura - 24).sort((a, b) => a - b);
-  const ys = [...new Set([inicio.y, fim.y, ...canais])].filter(y => y >= inicio.y && y <= fim.y).sort((a, b) => a - b);
+  const ys = [...new Set([inicio.y, fim.y, ...canais, ...obstaculos.flatMap(n=>[n.y-24,n.y+n.altura+24])])].filter(y => y >= 24 && y <= altura-24).sort((a, b) => a - b);
   const pontos = ys.flatMap(y => xs.map(x => ({ x, y })));
   const chave = (p: PontoCanal) => `${p.x}:${p.y}`;
   const livres = new Map(pontos.filter(p => !obstaculos.some(n => p.x > n.x - 23 && p.x < n.x + n.largura + 23 && p.y > n.y - 23 && p.y < n.y + n.altura + 23)).map(p => [chave(p), p]));
@@ -21,7 +21,7 @@ export function rotearCanal(inicio: PontoCanal, fim: PontoCanal, obstaculos: Obs
     if (atual.custo !== distancia.get(atual.id)) continue;
     if (chave(atual.p) === chave(fim)) { final = atual.id; break; }
     const ix = xs.indexOf(atual.p.x); const iy = ys.indexOf(atual.p.y);
-    const candidatos = [xs[ix - 1] == null ? null : { x: xs[ix - 1] ?? 0, y: atual.p.y }, xs[ix + 1] == null ? null : { x: xs[ix + 1] ?? 0, y: atual.p.y }, ys[iy + 1] == null ? null : { x: atual.p.x, y: ys[iy + 1] ?? 0 }];
+    const candidatos = [xs[ix - 1] == null ? null : { x: xs[ix - 1] ?? 0, y: atual.p.y }, xs[ix + 1] == null ? null : { x: xs[ix + 1] ?? 0, y: atual.p.y }, ys[iy - 1] == null ? null : { x: atual.p.x, y: ys[iy - 1] ?? 0 }, ys[iy + 1] == null ? null : { x: atual.p.x, y: ys[iy + 1] ?? 0 }];
     for (const proximo of candidatos) {
       if (!proximo || !livres.has(chave(proximo)) || cruzamento(atual.p, proximo)) continue;
       const direcao = proximo.x === atual.p.x ? 'v' : 'h'; const id = `${chave(proximo)}:${direcao}`;

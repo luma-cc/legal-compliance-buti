@@ -76,7 +76,7 @@ describe('composição consolidada', () => {
   it('gera um único nó verde e ligação do grupo, sem membros individuais nem documentos', () => {
     const grafo = construirOrganograma([sociedade('Partners')], [socio('BPSA', 'Partners', { quotas: '6.981' }), membro('a', '10'), membro('b', '9')]);
     expect(grafo.ligacoes).toHaveLength(1);
-    expect(grafo.ligacoes[0]?.percentual).toBe('0,271%');
+    expect(grafo.ligacoes[0]?.percentual).toBe('0,27%');
     expect(grafo.nos.filter(n => n.grupo)).toHaveLength(1);
     expect(grafo.nos.find(n => n.grupo)).toMatchObject({ nome: 'Associados Butiá', cor: 'verde', documento: null });
     expect(grafo.nos.some(n => n.nome === 'a' || n.nome === 'b')).toBe(false);

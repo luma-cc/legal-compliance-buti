@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Alerta, Sociedade, Socio } from './contratos-sociais';
 import { construirOrganograma, type GrafoOrganograma } from './organograma';
 import type { AtoReferencia } from './organograma-visual';
+import type { PosicaoOrganograma } from './organograma-posicoes';
 
 export interface DadosOrganograma {
   grafo: GrafoOrganograma;
@@ -10,6 +11,7 @@ export interface DadosOrganograma {
   socios: Socio[];
   atos: AtoReferencia[];
   alertas: Alerta[];
+  posicoes?: PosicaoOrganograma[];
 }
 
 async function carregarOrganograma(): Promise<DadosOrganograma> {
@@ -42,7 +44,15 @@ async function carregarOrganograma(): Promise<DadosOrganograma> {
       alertas.push(...data); if (data.length < 1000) break;
     }
   }
-  await Promise.all([sociedadesTodas(), sociosTodos(), atosTodos(), alertasTodos()]);
-  return { grafo: construirOrganograma(sociedades, socios), sociedades, socios, atos, alertas };
+  const posicoes: PosicaoOrganograma[] = [];
+  async function posicoesTodas() {
+    for (let inicio = 0; ; inicio += 1000) {
+      const { data, error } = await supabase.from('organograma_posicoes').select('no_chave, camada, coluna').order('no_chave').range(inicio, inicio + 999);
+      if (error) throw new Error('Não foi possível carregar as posições.');
+      posicoes.push(...data); if (data.length < 1000) break;
+    }
+  }
+  await Promise.all([sociedadesTodas(), sociosTodos(), atosTodos(), alertasTodos(), posicoesTodas()]);
+  return { grafo: construirOrganograma(sociedades, socios), sociedades, socios, atos, alertas, posicoes };
 }
 export const organogramaQuery = queryOptions({ queryKey: ['organograma'], queryFn: carregarOrganograma, staleTime: 0 });

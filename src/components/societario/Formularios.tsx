@@ -139,11 +139,11 @@ export function FormAto({ sociedade, atos, ato }: { sociedade: Sociedade; atos: 
   );
 }
 
-interface LinhaSocio { chave: string; nome: string; documento: string; quotas: string; percentual: string; sociedade_socia_id: string; mostrar: boolean; cor: string; rotulo: string; grupo: string }
+interface LinhaSocio { chave: string; nome: string; documento: string; quotas: string; percentual: string; sociedade_socia_id: string; mostrar: boolean; cor: string; rotulo: string; grupo: string; exibicao: string }
 
 export function FormSocios({ sociedade, socios, sociedades }: { sociedade: Sociedade; socios: Socio[]; sociedades: Sociedade[] }) {
   const [aberto, setAberto] = useState(false);
-  const inicial = () => socios.map((s) => ({ chave: s.id, nome: s.nome, quotas: s.quotas ?? "", documento: s.documento ?? "", percentual: s.percentual?.toString() ?? "", sociedade_socia_id: s.sociedade_socia_id ?? "", mostrar: s.mostrar_no_organograma, cor: s.cor_organograma ?? "", rotulo: s.rotulo_organograma ?? "", grupo: s.grupo_consolidado ?? "" }));
+  const inicial = () => socios.map((s) => ({ chave: s.id, nome: s.nome, quotas: s.quotas ?? "", documento: s.documento ?? "", percentual: s.percentual?.toString() ?? "", sociedade_socia_id: s.sociedade_socia_id ?? "", mostrar: s.mostrar_no_organograma, cor: s.cor_organograma ?? "", rotulo: s.rotulo_organograma ?? "", grupo: s.grupo_consolidado ?? "", exibicao: s.nome_exibicao ?? "" }));
   const [linhas, setLinhas] = useState<LinhaSocio[]>(inicial);
   const alterar = (i: number, k: keyof LinhaSocio, v: string | boolean) => setLinhas((ls) => ls.map((l, j) => j === i ? { ...l, [k]: v } : l));
   const m = useSalvar(async (ls: LinhaSocio[]) => {
@@ -152,7 +152,7 @@ export function FormSocios({ sociedade, socios, sociedades }: { sociedade: Socie
       const p = l.percentual.trim() === "" ? null : Number(l.percentual.replace(",", "."));
       if (p !== null && !Number.isFinite(p)) throw new Error(`Percentual inválido para ${l.nome}.`);
       return { sociedade_id: sociedade.id, nome: l.nome.trim(), quotas: vazioParaNull(l.quotas), percentual: p, sociedade_socia_id: l.sociedade_socia_id || null,
-        documento: vazioParaNull(l.documento), mostrar_no_organograma: l.mostrar, cor_organograma: l.cor || null, rotulo_organograma: vazioParaNull(l.rotulo), grupo_consolidado: vazioParaNull(l.grupo) };
+        documento: vazioParaNull(l.documento), mostrar_no_organograma: l.mostrar, cor_organograma: l.cor || null, rotulo_organograma: vazioParaNull(l.rotulo), grupo_consolidado: vazioParaNull(l.grupo), nome_exibicao: vazioParaNull(l.exibicao) };
     });
     const del = await supabase.from("socios").delete().eq("sociedade_id", sociedade.id); falhar(del.error);
     if (novas.length) { const ins = await supabase.from("socios").insert(novas); falhar(ins.error); }
@@ -171,6 +171,7 @@ export function FormSocios({ sociedade, socios, sociedades }: { sociedade: Socie
           <Button type="button" variant="ghost" size="icon" aria-label="Remover sócio" onClick={() => setLinhas((ls) => ls.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
           <Input aria-label="CPF/CNPJ" placeholder="CPF/CNPJ" className="sm:col-span-2" value={l.documento} onChange={(e) => alterar(i, "documento", e.target.value)} />
           <Input aria-label="Rótulo no organograma" placeholder="Rótulo no organograma" className="sm:col-span-2" value={l.rotulo} onChange={(e) => alterar(i, "rotulo", e.target.value)} />
+          <Campo id={`nome-exibicao-${i}`} rotulo="Nome abreviado no organograma"><Input id={`nome-exibicao-${i}`} value={l.exibicao} onChange={(e) => alterar(i, "exibicao", e.target.value)} /></Campo>
           <Campo id={`grupo-consolidado-${i}`} rotulo="Grupo consolidado (ex.: Associados Butiá)"><Input id={`grupo-consolidado-${i}`} value={l.grupo} onChange={(e) => alterar(i, "grupo", e.target.value)} /></Campo>
           <select aria-label="Cor" className="h-9 rounded-md border bg-background px-2 text-sm" value={l.cor} onChange={(e) => alterar(i, "cor", e.target.value)}>
             <option value="">Cor</option><option value="azul">Azul</option><option value="cinza">Cinza</option><option value="verde">Verde</option>
@@ -182,7 +183,7 @@ export function FormSocios({ sociedade, socios, sociedades }: { sociedade: Socie
           </select>
         </div>
       ))}
-      <Button type="button" variant="outline" size="sm" onClick={() => setLinhas((ls) => [...ls, { chave: crypto.randomUUID(), nome: "", documento: "", quotas: "", percentual: "", sociedade_socia_id: "", mostrar: false, cor: "", rotulo: "", grupo: "" }])}><Plus className="h-4 w-4" />Adicionar sócio</Button>
+      <Button type="button" variant="outline" size="sm" onClick={() => setLinhas((ls) => [...ls, { chave: crypto.randomUUID(), nome: "", documento: "", quotas: "", percentual: "", sociedade_socia_id: "", mostrar: false, cor: "", rotulo: "", grupo: "", exibicao: "" }])}><Plus className="h-4 w-4" />Adicionar sócio</Button>
     </Janela>
   );
 }

@@ -245,13 +245,13 @@
 .organograma-pagina-impressao { background: var(--organograma-papel); color: var(--organograma-tinta); width: 277mm; margin: 0 auto; }
 .organograma-impressao { width: 277mm; background: var(--organograma-papel); color: var(--organograma-tinta); }
 .organograma-cabecalho-impressao { position: relative; }
-.organograma-cabecalho-impressao p { margin: 0 0 2px; text-align: center; font-size: 9pt; line-height: 16px; font-weight: 600; }
-.organograma-cabecalho-impressao img { position: absolute; top: 0; right: 0; width: 94px; height: 26px; object-fit: contain; }
-.organograma-cabecalho-impressao h1 { margin: 0 0 4px; padding: 3px 0; border-top: 1px solid var(--organograma-linha); font-size: 9pt; line-height: 16px; font-weight: 600; }
+.organograma-cabecalho-impressao p { margin: 0 0 16px; text-align: center; font-size: 9pt; line-height: 16px; font-weight: 600; }
+.organograma-cabecalho-impressao img { position: absolute; top: 0; right: 0; width: 110px; height: 30px; object-fit: contain; }
+.organograma-cabecalho-impressao h1 { margin: 0 0 4px; padding: 3px 0; border-top: 1px solid var(--organograma-linha); text-align: center; font-size: 9pt; line-height: 16px; font-weight: 600; }
 .organograma-rodape { padding-top: 4px; text-align: right; font-size: 7pt; }
 .organograma-rodape .organograma-legenda { flex-wrap: nowrap; gap: 16px; margin-bottom: 4px; font-size: 7pt; }
 .organograma-rodape .organograma-legenda span::before { width: 7px; height: 7px; }
-.organograma-impressao-svg { display: block; width: 277mm; height: 175mm; }
+.organograma-impressao-svg { display: block; width: 277mm; height: 168mm; }
 .organograma-cartao-svg { --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo); }
 .organograma-cartao-svg[data-cor="azul"] { --no-barra: var(--organograma-azul); --no-fundo: var(--organograma-azul-fundo); }
 .organograma-cartao-svg[data-cor="verde"] { --no-barra: var(--organograma-verde); --no-fundo: var(--organograma-verde-fundo); }

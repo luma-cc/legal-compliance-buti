@@ -3,15 +3,15 @@ import { OrganogramaLegenda } from './OrganogramaLegenda';
 
 function CartaoVetorial({ no, incluirDocumentos }: { no: NoVisual; incluirDocumentos: boolean }) {
   const documento = incluirDocumentos && no.documento;
-  let ySocio = 24 + no.linhas.length * 20 + (documento ? 20 : 0) + 40;
+  let ySocio = 20 + no.linhas.length * 20 + (documento ? 20 : 0) + 18;
   return <g className="organograma-cartao-svg" data-cor={no.cor} transform={`translate(${no.x} ${no.y})`}>
     <rect width={no.largura} height={no.altura} rx={5} className="organograma-svg-fundo" />
     <rect width={4} height={no.altura} rx={2} className="organograma-svg-barra" />
-    <text x={14} y={24} className="organograma-svg-nome">{no.linhas.map((linha, i) => <tspan key={i} x={14} dy={i ? 20 : 0}>{linha}</tspan>)}</text>
-    {documento && <text x={14} y={24 + no.linhas.length * 20} className="organograma-svg-documento">{documento}</text>}
+    <text x={14} y={20} className="organograma-svg-nome">{no.linhas.map((linha, i) => <tspan key={i} x={14} dy={i ? 20 : 0}>{linha}</tspan>)}</text>
+    {documento && <text x={14} y={20 + no.linhas.length * 20} className="organograma-svg-documento">{documento}</text>}
     {no.composicaoVisual.length > 0 && <>
-      <path d={`M 14 ${ySocio - 44} H ${no.largura - 14}`} className="organograma-svg-divisoria" />
-      <text x={14} y={ySocio - 24} className="organograma-svg-nome">Composição</text>
+      <path d={`M 14 ${ySocio - 30} H ${no.largura - 14}`} className="organograma-svg-divisoria" />
+      <text x={14} y={ySocio - 20} className="organograma-svg-nome">Composição</text>
       {no.composicaoVisual.map((socio, i) => {
         const y = ySocio;
         ySocio += socio.linhas.length * 20;
@@ -41,8 +41,8 @@ export function OrganogramaImpressao({ layout, periodo, incluirDocumentos, inclu
     {layout.nos.length ? <svg className="organograma-impressao-svg" viewBox={`0 0 ${layout.largura} ${layout.altura}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sociedades, sócios e percentuais de participação">
       {layout.ligacoes.map(l => <g key={l.id}>
         <path d={l.d} className="organograma-ligacao" />
-        <rect x={l.xEtiqueta} y={l.yEtiqueta} width={l.larguraEtiqueta} height={18} rx={4} className="organograma-percentual-fundo" />
-        <text x={l.xEtiqueta + l.larguraEtiqueta / 2} y={l.yEtiqueta + 13} textAnchor="middle" className="organograma-percentual">{l.percentual}</text>
+        <rect x={l.xEtiqueta} y={l.yEtiqueta} width={l.larguraEtiqueta} height={24} rx={4} className="organograma-percentual-fundo" />
+        <text x={l.xEtiqueta + l.larguraEtiqueta / 2} y={l.yEtiqueta + 18} textAnchor="middle" className="organograma-percentual">{l.percentual}</text>
       </g>)}
       {layout.nos.map(no => <CartaoVetorial key={no.id} no={no} incluirDocumentos={incluirDocumentos} />)}
     </svg> : <p className="organograma-vazio">Nenhuma participação societária cadastrada para o organograma.</p>}

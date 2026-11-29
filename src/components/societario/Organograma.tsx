@@ -12,6 +12,7 @@ import { organogramaQuery, type DadosOrganograma } from '@/lib/societario/organo
 import { consolidarSocios, formatarPercentual, identidadeNoSocio, percentualSocio } from '@/lib/societario/organograma';
 import { composicaoOrganograma, posicionarOrganogramaVisual, referenciaOrganograma, relacionadosOrganograma, type NoVisual } from '@/lib/societario/organograma-visual';
 import { ConteudoCartao, OrganogramaDiagrama } from './OrganogramaDiagrama';
+import { EditorPosicoesOrganograma } from './EditorPosicoesOrganograma';
 import { OrganogramaLegenda } from './OrganogramaLegenda';
 import { MembrosGrupo } from './MembrosGrupo';
 import { ROTAS_LEGAL } from '@/config/rotas';
@@ -32,7 +33,7 @@ export function Organograma() {
   const [dialogoImpressao, setDialogoImpressao] = useState(false);
   const [mesDialogo, setMesDialogo] = useState(referencia.chave);
   const [incluirDialogo, setIncluirDialogo] = useState(true);
-  const desenho = useMemo(() => posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao, incluirDocumentos }), [grafo, composicao, incluirComposicao, incluirDocumentos]);
+  const desenho = useMemo(() => posicionarOrganogramaVisual(grafo, false, { composicao, incluirComposicao, incluirDocumentos, posicoes: data.posicoes ?? [] }), [grafo, composicao, incluirComposicao, incluirDocumentos, data.posicoes]);
   const destacados = useMemo(() => relacionadosOrganograma(grafo, destacado), [grafo, destacado]);
   const noSelecionado = desenho.nos.find(n => n.id === selecionado);
 
@@ -63,6 +64,7 @@ export function Organograma() {
         <Label htmlFor="mostrar-documentos" className="cursor-pointer">Mostrar CPF/CNPJ</Label>
       </div>
       <div className="flex items-center gap-2"><Switch id="mostrar-composicao" checked={incluirComposicao} onCheckedChange={setIncluirComposicao} /><Label htmlFor="mostrar-composicao" className="cursor-pointer">Mostrar composição nos cartões</Label></div>
+      <EditorPosicoesOrganograma dados={data} composicao={composicao} documentos={incluirDocumentos} incluirComposicao={incluirComposicao} />
       <Button onClick={abrirImpressao} disabled={!grafo.nos.length}><Printer />Gerar PDF</Button>
     </div>
 
@@ -136,7 +138,7 @@ function PainelDetalhes({ no, dados, incluirDocumentos, aoFechar }: { no: NoVisu
   const alertas = sociedade ? dados.alertas.filter(a => a.sociedade_id === sociedade.id && !a.resolvido) : [];
   return <aside className="organograma-painel" aria-label={`Detalhes de ${no.nome}`}>
     <div className="flex items-start justify-between gap-3">
-      <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{sociedade ? 'Sociedade' : 'Pessoa / grupo'}</p><h2 className="mt-1 font-display text-lg font-semibold text-primary">{sociedade?.nome ?? no.nome}</h2></div>
+      <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{sociedade ? 'Sociedade' : 'Pessoa / grupo'}</p><h2 className="mt-1 font-display text-lg font-semibold text-primary">{sociedade?.nome ?? grupoConsolidado?.nome ?? participacoesPessoa[0]?.nome ?? no.nome}</h2></div>
       <Button type="button" variant="ghost" size="icon" onClick={aoFechar} aria-label="Fechar detalhes"><X /></Button>
     </div>
     {sociedade ? <div className="mt-5 space-y-5 text-sm">

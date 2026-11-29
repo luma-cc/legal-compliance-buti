@@ -19,7 +19,7 @@ export function OrganogramaPaginaImpressao() {
   const folha = useRef<HTMLDivElement>(null);
   const [erro, setErro] = useState('');
   const [geradoEm] = useState(() => new Date());
-  const layout = useMemo(() => layoutFolhaOrganograma(data.grafo, composicaoOrganograma(data.sociedades, data.socios), opcoes.documentos, opcoes.composicao), [data, opcoes.composicao, opcoes.documentos]);
+  const layout = useMemo(() => layoutFolhaOrganograma(data.grafo, composicaoOrganograma(data.sociedades, data.socios), opcoes.documentos, opcoes.composicao, data.posicoes), [data, opcoes.composicao, opcoes.documentos]);
 
   useEffect(() => {
     const elemento = folha.current;

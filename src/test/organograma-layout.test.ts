@@ -16,8 +16,9 @@ describe('layout vertical compartilhado', () => {
         expect(Math.min(...atual.nos.map(n=>n.y))).toBeGreaterThan(Math.max(...anterior.nos.map(n=>n.y+n.altura)));
       }
     });
-    it(`sociedades têm pelo menos 420 px (${papel ? 'PDF' : 'tela'})`,()=> {
-      for (const no of layout().nos) expect(no.largura).toBeGreaterThanOrEqual(420);
+    it(`sociedades sem composição ficam compactas (${papel ? 'PDF' : 'tela'})`,()=> {
+      for (const no of layout().nos) expect(no.largura).toBeGreaterThanOrEqual(220);
+      for (const no of layout().nos) expect(no.largura).toBeLessThanOrEqual(300);
     });
     it(`ligações permanecem dentro da área e nunca fazem laço inferior (${papel ? 'PDF' : 'tela'})`,()=> {
       const desenho=layout();
