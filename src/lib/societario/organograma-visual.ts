@@ -1,3 +1,4 @@
+import { rotearCanal, type PontoCanal } from './organograma-canais';
 import type { Ato, Sociedade, Socio } from './contratos-sociais';
 import { consolidarSocios, formatarPercentual, percentualSocio, quebrarLinhas, type GrafoOrganograma, type LigacaoOrganograma, type NoOrganograma } from './organograma';
 
@@ -66,13 +67,15 @@ export interface NoVisual extends NoOrganograma {
   camadaVisual: number;
   linhas: string[];
   linhasSocios: string[];
-  composicaoVisual: { linhas: string[]; documento: string | null }[];
+  composicaoVisual: { linhas: string[]; nome: string; percentual: string; documento: string | null }[];
+  larguraNome: number;
 }
 export interface LigacaoVisual extends LigacaoOrganograma {
   d: string;
   xEtiqueta: number;
   yEtiqueta: number;
   larguraEtiqueta: number;
+  pontos: PontoCanal[];
 }
 export interface CamadaVisual { camada: number; nos: NoVisual[] }
 export interface LayoutOrganograma { nos: NoVisual[]; ligacoes: LigacaoVisual[]; camadas: CamadaVisual[]; largura: number; altura: number }
@@ -131,32 +134,33 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
     if (destino && no.camada > destino.camada) destinoSatelite.set(no.id, destino.id);
   }
   const idsCamadas = [...new Set(grafo.nos.filter(n => !destinoSatelite.has(n.id)).map(n => n.camada))].sort((a, b) => a - b);
-  const compacto = impressao && opcoes.compacto;
-  const margem = compacto ? 8 : 32;
-  const gapX = compacto ? 18 : impressao ? 52 : 80;
-  const gapSatelite = compacto ? 72 : 112;
-  const larguraCartao = compacto ? 254 : impressao ? 190 : 252;
-  const fontes = compacto ? { nome: 12, documento: 11, socio: 11, padding: 16, cabecalho: 17 } : impressao ? { nome: 13, documento: 13, socio: 12, padding: 34, cabecalho: 22 } : { nome: 18, documento: 18, socio: 16, padding: 30, cabecalho: 26 };
+  const margem = 24;
+  const gapX = 96;
+  const gapSatelite = 112;
+  const fonte = impressao ? 19 : 13;
+  const linhaNome = impressao ? 20 : 18;
+  const linhaSocio = impressao ? 20 : 17;
   const preparar = (no: NoOrganograma): NoVisual => {
-    const linhas = quebrarLinhas(no.nome, compacto ? 42 : impressao ? 25 : 28);
+    const sociedade = mapaOriginal.has(no.id) && !no.id.startsWith('pessoa:') && !no.id.startsWith('grupo:');
     const composicao: SocioComposicao[] = opcoes.incluirComposicao === false ? [] : opcoes.composicao?.get(no.id) ?? no.sociosOcultos;
-    const composicaoVisual = composicao.map(s => ({ linhas: quebrarLinhas(`${s.nome} · ${s.percentual}`, compacto ? 42 : impressao ? 25 : 28), documento: opcoes.incluirDocumentos !== false ? s.documento ?? null : null }));
-    const linhasSocios = composicaoVisual.flatMap(s => s.linhas);
-    const altura = fontes.padding + linhas.length * fontes.nome + (opcoes.incluirDocumentos !== false && no.documento ? fontes.documento : 0)
-      + (linhasSocios.length ? fontes.cabecalho + linhasSocios.length * fontes.socio + composicaoVisual.filter(s => s.documento).length * (compacto ? 11 : impressao ? 12 : 14) : 0);
-    return { ...no, x: 0, y: 0, largura: larguraCartao, altura: Math.max(compacto ? 36 : 66, altura), camadaVisual: no.camada, linhas, linhasSocios, composicaoVisual };
+    const larguraNome = sociedade ? impressao ? 270 : Math.max(210, Math.min(410, ...composicao.map(s => s.nome.length * 6.5))) : 230;
+    const larguraCartao = sociedade ? Math.max(420, larguraNome + (impressao ? 350 : 190)) : impressao ? 320 : 260;
+    const linhas = quebrarLinhas(no.nome, Math.floor((larguraCartao - 32) / (impressao ? 9.5 : 7)));
+    const composicaoVisual = composicao.map(s => ({ nome: s.nome, percentual: s.percentual,
+      linhas: quebrarLinhas(s.nome, Math.floor(larguraNome / (fonte * 0.52))),
+      documento: opcoes.incluirDocumentos !== false ? s.documento ?? null : null }));
+    const linhasSocios = composicaoVisual.map(s => `${s.nome} · ${s.percentual}`);
+    const altura = 28 + linhas.length * linhaNome + (opcoes.incluirDocumentos !== false && no.documento ? linhaNome : 0)
+      + (composicaoVisual.length ? 48 + composicaoVisual.reduce((total, s) => total + s.linhas.length * linhaSocio, 0) : 0);
+    return { ...no, x: 0, y: 0, largura: larguraCartao, larguraNome, altura: Math.max(66, altura), camadaVisual: no.camada, linhas, linhasSocios, composicaoVisual };
   };
   const grupos = idsCamadas.map(camada => ({ camada, grupos: grafo.nos.filter(n => n.camada === camada && !destinoSatelite.has(n.id)).map(no => ({
     base: preparar(no), satelites: grafo.nos.filter(n => destinoSatelite.get(n.id) === no.id).map(preparar),
   })) }));
-  const larguraGrupo = (g: { satelites: NoVisual[] }) => larguraCartao + (g.satelites.length ? gapSatelite + larguraCartao : 0);
-  const paisLongos = [...new Set(grafo.ligacoes.filter(l => {
-    const origem = mapaOriginal.get(l.origem); const destino = mapaOriginal.get(l.destino);
-    return origem && destino && !destinoSatelite.has(origem.id) && idsCamadas.indexOf(destino.camada) !== idsCamadas.indexOf(origem.camada) + 1;
-  }).map(l => l.origem))];
-  const margemCanais = compacto ? 20 + paisLongos.length * 12 : 48 + paisLongos.length * 26;
-  const largura = Math.max(900, ...grupos.map(c => c.grupos.reduce((s, g) => s + larguraGrupo(g), 0) + (c.grupos.length - 1) * gapX)) + margemCanais * 2;
+  const larguraGrupo = (g: { base: NoVisual; satelites: NoVisual[] }) => g.base.largura + (g.satelites.length ? gapSatelite + Math.max(...g.satelites.map(n => n.largura)) : 0);
+  const largura = Math.max(900, ...grupos.map(c => c.grupos.reduce((s, g) => s + larguraGrupo(g), 0) + (c.grupos.length - 1) * gapX)) + margem * 2;
   const nos: NoVisual[] = []; const camadas: CamadaVisual[] = [];
+  const canais: number[] = [];
   let y = margem;
   for (const camada of grupos) {
     const larguraLinha = camada.grupos.reduce((s, g) => s + larguraGrupo(g), 0) + (camada.grupos.length - 1) * gapX;
@@ -164,59 +168,58 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
     const posicionados: NoVisual[] = [];
     let alturaCamada = 0;
     for (const g of camada.grupos) {
-      const alturaSatelites = g.satelites.reduce((s, n) => s + n.altura, 0) + Math.max(0, g.satelites.length - 1) * (compacto ? 12 : 28);
+      const alturaSatelites = g.satelites.reduce((s, n) => s + n.altura, 0) + Math.max(0, g.satelites.length - 1) * 24;
       const alturaGrupo = Math.max(g.base.altura, alturaSatelites);
-      g.base.x = x; g.base.y = y + (alturaGrupo - g.base.altura) / 2;
+      g.base.x = x; g.base.y = y;
       posicionados.push(g.base);
       let sy = y;
       for (const satelite of g.satelites) {
-        satelite.x = x + larguraCartao + gapSatelite; satelite.y = sy; satelite.camadaVisual = camada.camada;
-        posicionados.push(satelite); sy += satelite.altura + (compacto ? 12 : 28);
+        satelite.x = x + g.base.largura + gapSatelite; satelite.y = sy; satelite.camadaVisual = camada.camada;
+        posicionados.push(satelite); sy += satelite.altura + 24;
       }
       alturaCamada = Math.max(alturaCamada, alturaGrupo); x += larguraGrupo(g) + gapX;
     }
     nos.push(...posicionados); camadas.push({ camada: camada.camada, nos: posicionados });
-    // One horizontal channel per parent, with clearance on both ends of the band.
-    const paisCamada = new Set(grafo.ligacoes.filter(l => posicionados.some(n => n.id === l.origem) && !destinoSatelite.has(l.origem)).map(l => l.origem));
-    y += alturaCamada + (compacto ? 24 + paisCamada.size * 14 : 72 + paisCamada.size * 26);
+    const pais = [...new Set(grafo.ligacoes.filter(l => posicionados.some(n => n.id === l.origem) && !destinoSatelite.has(l.origem)).map(l => l.origem))];
+    for (let i = 0; i < Math.max(1, pais.length); i++) canais.push(y + alturaCamada + 24 + i * 24);
+    y += alturaCamada + 56 + Math.max(0, pais.length - 1) * 24;
   }
   const altura = Math.max(...nos.map(n => n.y + n.altura)) + margem;
   const mapa = new Map(nos.map(n => [n.id, n]));
   const ligacoes = grafo.ligacoes.map(l => {
     const origem = mapa.get(l.origem); const destino = mapa.get(l.destino);
-    const percentual = l.percentual;
-    const larguraEtiqueta = Math.max(40, percentual.length * 7 + 14);
-    if (!origem || !destino) return { ...l, percentual, d: '', xEtiqueta: 0, yEtiqueta: 0, larguraEtiqueta };
+    const lateral = destinoSatelite.get(l.origem) === l.destino;
+    const percentual = lateral && /^\d+%$/.test(l.percentual) ? l.percentual.replace('%', ',0%') : l.percentual;
+    const larguraEtiqueta = Math.max(48, percentual.length * (impressao ? 9 : 7) + 14);
+    if (!origem || !destino) return { ...l, percentual, d: '', pontos: [], xEtiqueta: 0, yEtiqueta: 0, larguraEtiqueta };
     const entradas = grafo.ligacoes.filter(e => e.destino === l.destino && !destinoSatelite.has(e.origem));
     const entrada = Math.max(0, entradas.findIndex(e => e.id === l.id));
-    const paisCamada = [...new Set(grafo.ligacoes.filter(e => mapa.get(e.origem)?.camadaVisual === origem.camadaVisual && !destinoSatelite.has(e.origem)).map(e => e.origem))];
-    const canal = Math.max(0, paisCamada.indexOf(l.origem));
-    let pontos: Ponto[]; let xEtiqueta: number; let yEtiqueta: number;
-    if (destinoSatelite.get(origem.id) === destino.id) {
+    const camadaOrigem = camadas.find(c => c.camada === origem.camadaVisual);
+    const fundoCamada = Math.max(...(camadaOrigem?.nos ?? [origem]).map(n => n.y + n.altura));
+    const pais = [...new Set(grafo.ligacoes.filter(e => mapa.get(e.origem)?.camadaVisual === origem.camadaVisual && !destinoSatelite.has(e.origem)).map(e => e.origem))];
+    const canal = Math.max(0, pais.indexOf(l.origem));
+    let pontos: PontoCanal[]; let xEtiqueta: number; let yEtiqueta: number;
+    if (lateral) {
+      const yLateral = destino.y + 30 + grafo.ligacoes.filter(e => destinoSatelite.get(e.origem) === destino.id).findIndex(e => e.id === l.id) * 32;
       const x1 = origem.x; const x2 = destino.x + destino.largura;
-      const bus = x2 + 32;
-      const y1 = origem.y + origem.altura / 2; const y2 = destino.y + destino.altura / 2;
-      pontos = [{ x: x1, y: y1 }, { x: bus, y: y1 }, { x: bus, y: y2 }, { x: x2, y: y2 }];
-      xEtiqueta = origem.x - larguraEtiqueta - 8; yEtiqueta = y1 - 22;
+      const y1 = origem.y + origem.altura / 2;
+      const bus = x2 + 24 + grafo.ligacoes.filter(e => destinoSatelite.get(e.origem) === destino.id).findIndex(e => e.id === l.id) * 24;
+      pontos = [{ x: x1, y: y1 }, { x: bus, y: y1 }, { x: bus, y: yLateral }, { x: x2, y: yLateral }];
+      xEtiqueta = origem.x - larguraEtiqueta - 24; yEtiqueta = y1 - 28;
     } else {
       const x1 = origem.x + origem.largura / 2;
-      const x2 = destino.x + 24 + (destino.largura - 48) * (entrada + 1) / (entradas.length + 1);
+      const x2 = destino.x + destino.largura * (entrada + 1) / (entradas.length + 1);
       const y1 = origem.y + origem.altura; const y2 = destino.y;
-      const camadaOrigem = camadas.find(c => c.camada === origem.camadaVisual);
-      const fundoCamada = Math.max(...(camadaOrigem?.nos ?? [origem]).map(n => n.y + n.altura));
-      const horizontal = fundoCamada + (compacto ? 12 + canal * 14 : 24 + canal * 26);
-      const indiceOrigem = idsCamadas.indexOf(origem.camadaVisual); const indiceDestino = idsCamadas.indexOf(destino.camadaVisual);
-      if (indiceDestino === indiceOrigem + 1) {
-        pontos = [{ x: x1, y: y1 }, { x: x1, y: horizontal }, { x: x2, y: horizontal }, { x: x2, y: y2 }];
-      } else {
-        // Long/cyclic links use outer lanes, never an intermediate card's edge.
-        const lateral = margem + Math.max(0, paisLongos.indexOf(l.origem)) * (compacto ? 12 : 26);
-        const chegada = y2 - (compacto ? 12 + entrada * 12 : 24 + entrada * 24);
-        pontos = [{ x: x1, y: y1 }, { x: x1, y: horizontal }, { x: lateral, y: horizontal }, { x: lateral, y: chegada }, { x: x2, y: chegada }, { x: x2, y: y2 }];
-      }
-      xEtiqueta = x2 + 6; yEtiqueta = y2 - 22;
+      const inicio = { x: x1, y: fundoCamada + 24 + canal * 24 };
+      const fim = { x: x2, y: y2 - 24 };
+      const obstaculos = nos.filter(n => n.id !== origem.id && n.id !== destino.id);
+      const direto = { x: fim.x, y: inicio.y };
+      const horizontalLivre = !obstaculos.some(n => inicio.y > n.y - 24 && inicio.y < n.y + n.altura + 24 && Math.max(inicio.x, direto.x) > n.x - 24 && Math.min(inicio.x, direto.x) < n.x + n.largura + 24);
+      const meio = horizontalLivre ? [inicio, ...rotearCanal(direto, fim, obstaculos, largura, canais)] : rotearCanal(inicio, fim, obstaculos, largura, canais);
+      pontos = meio.length ? [{ x: x1, y: y1 }, ...meio, { x: x2, y: y2 }] : [];
+      xEtiqueta = x2 + 8; yEtiqueta = y2 - 48;
     }
-    return { ...l, percentual, d: caminhoArredondado(pontos), xEtiqueta, yEtiqueta, larguraEtiqueta };
+    return { ...l, percentual, pontos, d: caminhoArredondado(pontos), xEtiqueta, yEtiqueta, larguraEtiqueta };
   });
   return { nos, ligacoes, camadas, largura, altura };
 }

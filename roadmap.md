@@ -74,3 +74,8 @@
 - [x] Adicionar grupo opcional aos sócios e ao formulário, preservando RLS.
 - [x] Compartilhar consolidação e percentuais entre grafo, composição, detalhes e Contratos sociais.
 - [x] Testar quotas, percentuais, ligação única, documentos e gravação; verificar tela e impressão com conta e sociedade temporárias (167 testes passaram).
+
+## Layout vertical do Organograma
+- [x] Cartões largos com composição tabular, mantendo dados e regras.
+- [x] Compartilhar layout vertical e canais internos entre tela e impressão.
+- [x] Testar geometria e conferir PDF A4 com conta temporária: 173 testes; uma folha em ambas as opções, texto mínimo 7,01 pt, sem sobreposição de tabelas ou rótulos.

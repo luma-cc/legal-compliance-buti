@@ -86,7 +86,7 @@ describe('composição completa dos cartões', () => {
     const layout = posicionarOrganogramaVisual(grafo, false, { composicao });
     const cartao = layout.nos.find(n => n.id === 'BPSA');
     expect(cartao?.linhasSocios).toHaveLength(4);
-    expect(cartao?.altura).toBeGreaterThanOrEqual(30 + 18 + 26 + 4 * 16);
+    expect(cartao?.altura).toBeGreaterThanOrEqual(28 + 18 + 28 + 4 * 17);
   });
   it('preserva o cálculo por quotas e não inventa percentual quando falta quota', () => {
     const sociedades = [sociedade('BPSA')] as Sociedade[];
@@ -107,7 +107,7 @@ describe('composição completa dos cartões', () => {
     if (!bpsa || !m || !v) throw new Error('Nós esperados não encontrados');
     expect(m.x).toBe(v.x); expect(v.y).toBeGreaterThanOrEqual(m.y + m.altura + 24);
     expect(m.x - bpsa.x - bpsa.largura).toBeGreaterThanOrEqual(80);
-    expect(layout.ligacoes.map(l => l.percentual)).toEqual(['4%', '1,2%']);
+    expect(layout.ligacoes.map(l => l.percentual)).toEqual(['4,0%', '1,2%']);
     for (const l of layout.ligacoes) {
       expect(l.xEtiqueta).toBeGreaterThanOrEqual(bpsa.x + bpsa.largura + 24);
       expect(l.xEtiqueta + l.larguraEtiqueta).toBeLessThan(m.x);
@@ -135,6 +135,7 @@ it('consolida o cartão e a impressão sem documentos dos membros do grupo', () 
     const cartao = posicionarOrganogramaVisual(construirOrganograma(sociedades, socios), impressao, { composicao, incluirDocumentos: true }).nos.find(n => n.id === 'BPSA');
     expect(cartao?.composicaoVisual).toHaveLength(2);
     expect(cartao?.composicaoVisual[1]?.documento).toBeNull();
-    expect(cartao?.composicaoVisual[1]?.linhas.join(' ')).toBe('Associados Butiá · 0,271%');
+    expect(cartao?.composicaoVisual[1]?.nome).toBe('Associados Butiá');
+    expect(cartao?.composicaoVisual[1]?.percentual).toBe('0,271%');
   }
 });

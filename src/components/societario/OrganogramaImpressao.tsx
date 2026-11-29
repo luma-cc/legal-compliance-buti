@@ -3,21 +3,22 @@ import { OrganogramaLegenda } from './OrganogramaLegenda';
 
 function CartaoVetorial({ no, incluirDocumentos }: { no: NoVisual; incluirDocumentos: boolean }) {
   const documento = incluirDocumentos && no.documento;
-  let ySocio = 12 + no.linhas.length * 13 + (documento ? 12 : 0) + 26;
+  let ySocio = 24 + no.linhas.length * 20 + (documento ? 20 : 0) + 40;
   return <g className="organograma-cartao-svg" data-cor={no.cor} transform={`translate(${no.x} ${no.y})`}>
     <rect width={no.largura} height={no.altura} rx={5} className="organograma-svg-fundo" />
     <rect width={4} height={no.altura} rx={2} className="organograma-svg-barra" />
-    <text x={10} y={14} className="organograma-svg-nome">{no.linhas.map((linha, i) => <tspan key={i} x={10} dy={i ? 13 : 0}>{linha}</tspan>)}</text>
-    {documento && <text x={10} y={14 + no.linhas.length * 13} className="organograma-svg-documento">{documento}</text>}
+    <text x={14} y={24} className="organograma-svg-nome">{no.linhas.map((linha, i) => <tspan key={i} x={14} dy={i ? 20 : 0}>{linha}</tspan>)}</text>
+    {documento && <text x={14} y={24 + no.linhas.length * 20} className="organograma-svg-documento">{documento}</text>}
     {no.composicaoVisual.length > 0 && <>
-      <path d={`M 10 ${ySocio - 26} H ${no.largura - 10}`} className="organograma-svg-divisoria" />
-      <text x={10} y={ySocio - 14} className="organograma-svg-nome">Composição</text>
+      <path d={`M 14 ${ySocio - 44} H ${no.largura - 14}`} className="organograma-svg-divisoria" />
+      <text x={14} y={ySocio - 24} className="organograma-svg-nome">Composição</text>
       {no.composicaoVisual.map((socio, i) => {
         const y = ySocio;
-        ySocio += socio.linhas.length * 12 + (socio.documento ? 12 : 0);
+        ySocio += socio.linhas.length * 20;
         return <g key={i}>
-          <text x={10} y={y} className="organograma-svg-texto">{socio.linhas.map((linha, j) => <tspan key={j} x={10} dy={j ? 12 : 0}>{linha}</tspan>)}</text>
-          {socio.documento && <text x={10} y={y + socio.linhas.length * 12} className="organograma-svg-documento">{socio.documento}</text>}
+          <text x={14} y={y} className="organograma-svg-texto">{socio.linhas.map((linha, j) => <tspan key={j} x={14} dy={j ? 20 : 0}>{linha}</tspan>)}</text>
+          {socio.documento && <text x={no.larguraNome + 24} y={y} className="organograma-svg-documento">{socio.documento}</text>}
+          <text x={no.largura - 14} y={y} textAnchor="end" className="organograma-svg-texto">{socio.percentual}</text>
         </g>;
       })}
     </>}
