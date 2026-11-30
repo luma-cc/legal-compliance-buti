@@ -122,3 +122,12 @@
 - [x] Atualizar nomes na lista, metadados, apresentação compartilhada, gaveta e CSV, sem alterar dados ou status.
 - [x] Rodar testes de contratos e navegação e conferir erros do app.
 - A conferência das telas logadas depende de uma sessão autorizada; nenhuma conta ou autorização foi criada para preservar os dados.
+
+## Contratos — Fase 2
+- [x] Controle de IA desligado no banco e no servidor; configurações com confirmação.
+- [x] Sincronização SharePoint somente leitura, contadores e prévia de contrapartes novas.
+- [x] Leitura individual/lote limitada, PDFs de até 20 páginas e revisão seletiva atômica.
+- [x] Testes com IA simulada, verificação de telas e relatório de arquivos, sem chamadas reais à IA.
+- Verificação: 303 testes passaram; telas logadas desktop/mobile e aprovação seletiva com resposta simulada conferidas, dados temporários removidos e IA false ao terminar.
+- Fornecedores: 190 arquivos, 85 novos vinculados na primeira consulta; última consulta: 0 novos, 0 sumidos, 190 sem alteração, 0 atualizados. Bloomberg retorna itemNotFound (404); nenhuma ausência foi gravada para essa pasta. Prévia de três novas contrapartes cancelada sem cadastro.
+- Leitura real de documentos não executada por solicitação do usuário; sem garantia empírica de extração/latência da IA antes de habilitar.

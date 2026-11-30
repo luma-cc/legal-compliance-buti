@@ -36,3 +36,4 @@
 - Agenda societária and Procurações read/write via the RLS browser client; pure rules (prazo groups, next annual occurrence, computed procuração situation) live in `src/lib/societario/agenda.ts`/`procuracoes.ts` and dates compare with `hojeSP()` (America/Sao_Paulo) so tests stay deterministic; computed situation never overwrites stored status.
 - Contratos module reads/writes its four tables via the RLS browser client; pure rules (computed status, renewal cycles, "denunciar até", filters, CSV) live in `src/lib/contratos/contratos.ts` so tests stay deterministic; status is computed on screen and never stored.
 - Contract errors shown to users are generic and never echo DB text, because contracts hold personal client data (LGPD); CSV hides personal fields of `dado_pessoal` contracts unless the user confirms inclusion.
+- Keep Phase 2 rules in src/lib/contratos/AGENTS.md for isolated document workflows.

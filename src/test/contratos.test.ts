@@ -3,7 +3,7 @@ import { filtrarContratos, gerarCsv, indexar, RESERVADO, situacaoContrato, somar
 
 const HOJE = "2026-11-30";
 const base: Contrato = {
-  id: "c1", codigo: "ct-1", contraparte: "Algar", razao_social: "Algar SA", cnpj_contraparte: "00.000.000/0001-00", categoria: "fornecedor", subcategoria: "telefonia",
+  id: "c1", codigo: "ct-1", contraparte: "Algar", novo_rede: false, razao_social: "Algar SA", cnpj_contraparte: "00.000.000/0001-00", categoria: "fornecedor", subcategoria: "telefonia",
   tipo: "Fornecedor", objeto: "Links de internet", resumo: "Fibra dedicada", inicio: null, fim: null, vencimento_tipo: "determinado", vencimento: "2027-06-30",
   renovacao: "nao", renovacao_meses: null, aviso: null, aviso_dias: null, reajuste: null, multa: null, exclusividade: null, status_manual: null,
   compliance_aprovado: "sim", compliance_risco: null, compliance_data: null, compliance_fonte: null, obs: null, origem: null, fonte_dados: null,
@@ -45,7 +45,7 @@ const mfo = c({ id: "c2", codigo: "ct-2", contraparte: "Fulano de Tal", razao_so
 const dados: DadosContratos = {
   contratos: [base, mfo, c({ id: "c3", codigo: "ct-3", contraparte: "Parceiro X", categoria: "parceria", tipo: "Parceiro", compliance_aprovado: "pendente", objeto: "Indicação", resumo: null, subcategoria: null })],
   empresas: [{ contrato_id: "c1", sociedade_id: "s1" }, { contrato_id: "c2", sociedade_id: "s2" }],
-  aditivos: [], arquivos: [{ id: "f1", contrato_id: "c1", ordem: 1, nome: "contrato.pdf", tipo: "contrato", data_texto: null, uri: null, web: null }],
+  aditivos: [], arquivos: [{ id: "f1", contrato_id: "c1", ordem: 1, nome: "contrato.pdf", tipo: "contrato", data_texto: null, uri: null, web: null, status_rede: "presente", modificado_rede_em: null }],
   sociedades: [{ id: "s1", sigla: "BGI", nome: "BGI", cnpj: null, externa: false }, { id: "s2", sigla: "BTA", nome: "BTA", cnpj: null, externa: false }],
 };
 const ix = indexar(dados);

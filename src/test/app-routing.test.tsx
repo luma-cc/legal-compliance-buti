@@ -21,7 +21,7 @@ describe("App routing", () => {
 const legalPaths = [
   "/legal/visao-geral/painel", "/legal/visao-geral/tarefas", "/legal/visao-geral/vencimentos", "/legal/visao-geral/fila-de-revisao",
   "/legal/contratos/todos", "/legal/contratos/fornecedores", "/legal/contratos/parcerias", "/legal/contratos/mfo",
-  "/legal/contratos/mfo/clientes", "/legal/contratos/asset", "/legal/contratos/gente", "/legal/contratos/modelos-e-padroes", "/legal/contratos/banco-de-clausulas",
+  "/legal/contratos/mfo/clientes", "/legal/contratos/asset", "/legal/contratos/gente", "/legal/contratos/modelos-e-padroes", "/legal/contratos/banco-de-clausulas", "/legal/contratos/configuracoes",
   "/legal/wealth-planning/familias", "/legal/wealth-planning/guia-de-estudo",
   "/legal/societario/contratos-sociais", "/legal/societario/agenda-societaria", "/legal/societario/procuracoes", "/legal/societario/organograma",
   "/legal/contencioso/processos", "/legal/ferramentas/rede-e-analise-ia",
@@ -31,7 +31,7 @@ describe("Legal destinations", () => {
   it("mantém uma única entrada Asset para a lista distribuicao e preserva os outros destinos", () => {
     const contratos = MENU_LEGAL.find((item) => item.id === "contratos")?.subitens;
     expect(contratos?.map((item) => item.id)).toEqual([
-      "contratos-painel", "contratos-vencimentos", "todos", "fornecedores", "parcerias", "mfo", "asset", "gente", "modelos", "clausulas",
+      "contratos-painel", "contratos-vencimentos", "todos", "fornecedores", "parcerias", "mfo", "asset", "gente", "modelos", "clausulas", "contratos-configuracoes",
     ]);
     expect(contratos?.filter((item) => item.to === ROTAS_LEGAL.asset)).toHaveLength(1);
     expect(ROTAS_LEGAL.asset).toBe("/legal/contratos/distribuicao");

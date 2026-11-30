@@ -181,6 +181,27 @@ export type Database = {
           },
         ]
       }
+      configuracoes_app: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          chave: string
+          valor: string
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave: string
+          valor: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave?: string
+          valor?: string
+        }
+        Relationships: []
+      }
       contratos: {
         Row: {
           analisado_ia_em: string | null
@@ -204,6 +225,7 @@ export type Database = {
           id: string
           inicio: string | null
           multa: string | null
+          novo_rede: boolean
           objeto: string | null
           obs: string | null
           origem: string | null
@@ -243,6 +265,7 @@ export type Database = {
           id?: string
           inicio?: string | null
           multa?: string | null
+          novo_rede?: boolean
           objeto?: string | null
           obs?: string | null
           origem?: string | null
@@ -282,6 +305,7 @@ export type Database = {
           id?: string
           inicio?: string | null
           multa?: string | null
+          novo_rede?: boolean
           objeto?: string | null
           obs?: string | null
           origem?: string | null
@@ -347,8 +371,10 @@ export type Database = {
           contrato_id: string
           data_texto: string | null
           id: string
+          modificado_rede_em: string | null
           nome: string | null
           ordem: number | null
+          status_rede: string
           tipo: string | null
           uri: string | null
           web: string | null
@@ -357,8 +383,10 @@ export type Database = {
           contrato_id: string
           data_texto?: string | null
           id?: string
+          modificado_rede_em?: string | null
           nome?: string | null
           ordem?: number | null
+          status_rede?: string
           tipo?: string | null
           uri?: string | null
           web?: string | null
@@ -367,8 +395,10 @@ export type Database = {
           contrato_id?: string
           data_texto?: string | null
           id?: string
+          modificado_rede_em?: string | null
           nome?: string | null
           ordem?: number | null
+          status_rede?: string
           tipo?: string | null
           uri?: string | null
           web?: string | null
@@ -447,6 +477,62 @@ export type Database = {
             columns: ["arquivo_id"]
             isOneToOne: false
             referencedRelation: "sharepoint_arquivos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leituras_ia_contratos: {
+        Row: {
+          arquivos_lidos: Json
+          contrato_atualizado_em: string | null
+          contrato_id: string
+          criado_em: string
+          criado_por: string
+          decidido_em: string | null
+          decidido_por: string | null
+          id: string
+          lote_id: string
+          modelo: string
+          processamento: string
+          resultado: Json
+          status: string
+        }
+        Insert: {
+          arquivos_lidos?: Json
+          contrato_atualizado_em?: string | null
+          contrato_id: string
+          criado_em?: string
+          criado_por?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          lote_id?: string
+          modelo: string
+          processamento?: string
+          resultado?: Json
+          status?: string
+        }
+        Update: {
+          arquivos_lidos?: Json
+          contrato_atualizado_em?: string | null
+          contrato_id?: string
+          criado_em?: string
+          criado_por?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          lote_id?: string
+          modelo?: string
+          processamento?: string
+          resultado?: Json
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leituras_ia_contratos_contrato_id_fkey"
+            columns: ["contrato_id"]
+            isOneToOne: false
+            referencedRelation: "contratos"
             referencedColumns: ["id"]
           },
         ]
@@ -822,9 +908,29 @@ export type Database = {
         Args: { p_arquivo_id: string; p_ato_id?: string }
         Returns: undefined
       }
+      cadastrar_contraparte_rede: {
+        Args: {
+          p_categoria: string
+          p_empresa: string
+          p_nome: string
+          p_subcategoria: string
+          p_tipo: string
+          p_uri: string
+          p_web: string
+        }
+        Returns: string
+      }
       decidir_leitura_ia: {
         Args: { p_acao: string; p_dados?: Json; p_leitura_id: string }
         Returns: number
+      }
+      decidir_leitura_ia_contrato: {
+        Args: { p_aprovar: boolean; p_campos: string[]; p_leitura_id: string }
+        Returns: undefined
+      }
+      sincronizar_arquivos_contrato: {
+        Args: { p_arquivos: Json; p_contrato: string; p_sumidos: string[] }
+        Returns: undefined
       }
       usuario_autorizado: { Args: never; Returns: boolean }
       vincular_arquivo_societario: {

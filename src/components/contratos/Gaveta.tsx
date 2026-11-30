@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AlertTriangle, ExternalLink, FolderOpen, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -6,6 +6,7 @@ import { formatarData } from "@/lib/societario/contratos-sociais";
 import { CATEGORIAS, formatarDataTexto, linhaDoTempo, situacaoContrato, type Contrato, type DadosContratos, type Indices } from "@/lib/contratos/contratos";
 import { Confirmar } from "@/components/societario/Comum";
 import { ROTULO_COMPLIANCE, ROTULO_RENOVACAO, ROTULO_RISCO, SeloDadoPessoal, SeloStatus } from "./Comum";
+import { LeituraContratoIA } from "./LeituraContratoIA";
 
 function Fato({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return <div className="min-w-0"><dt className="text-xs uppercase tracking-wide text-muted-foreground">{rotulo}</dt><dd className="mt-0.5 break-words text-sm">{children || "—"}</dd></div>;
@@ -42,6 +43,7 @@ export function GavetaContrato({ contrato: c, dados, ix, hoje, aoFechar, editar,
             gatilho={<Button size="sm" variant="ghost" className="text-destructive"><Trash2 className="h-4 w-4" />Excluir</Button>} />
         </div>
         <div className="mt-6 space-y-6">
+          <Suspense fallback={<p className="text-xs text-muted-foreground">Carregando controle de leitura…</p>}><LeituraContratoIA key={c.id} contrato={c} dados={dados} /></Suspense>
           {c.revisar_motivo?.trim() && (
             <div role="alert" className="flex gap-2 rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
               <AlertTriangle className="h-4 w-4 shrink-0" /><div><strong>Atenção:</strong> {c.revisar_motivo}</div>
@@ -103,7 +105,7 @@ export function GavetaContrato({ contrato: c, dados, ix, hoje, aoFechar, editar,
               <ul className="space-y-1 text-sm">
                 {arquivos.map((f) => (
                   <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                    <span className="min-w-0 truncate">{f.web ? <a className="text-primary underline-offset-2 hover:underline" href={f.web} target="_blank" rel="noreferrer">{f.nome || "Documento"} <ExternalLink className="inline h-3 w-3" /></a> : (f.nome || "Documento")}</span>
+                    <span className="min-w-0 truncate">{f.web && f.status_rede !== "removido" ? <a className="text-primary underline-offset-2 hover:underline" href={f.web} target="_blank" rel="noreferrer">{f.nome || "Documento"} <ExternalLink className="inline h-3 w-3" /></a> : (f.nome || "Documento")}{f.status_rede === "removido" && <span className="ml-2 text-xs text-muted-foreground">Sumiu da pasta</span>}</span>
                     <span className="shrink-0 text-muted-foreground">{f.tipo ?? "—"} · {formatarDataTexto(f.data_texto)}</span>
                   </li>
                 ))}

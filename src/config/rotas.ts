@@ -5,6 +5,7 @@ export const ROTAS_LEGAL = {
   filaRevisao: "/legal/visao-geral/fila-de-revisao",
   contratosPainel: "/legal/contratos/painel",
   contratosVencimentos: "/legal/contratos/vencimentos",
+  contratosConfiguracoes: "/legal/contratos/configuracoes",
   todos: "/legal/contratos/todos",
   fornecedores: "/legal/contratos/fornecedores",
   parcerias: "/legal/contratos/parcerias",

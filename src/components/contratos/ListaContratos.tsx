@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Download, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +15,7 @@ import { Confirmar, classeSelect } from "@/components/societario/Comum";
 import { ROTULO_COMPLIANCE, ROTULO_RENOVACAO, SeloDadoPessoal, SeloStatus } from "./Comum";
 import { GavetaContrato } from "./Gaveta";
 import { FormContrato } from "./FormContrato";
+import { RedeContratos } from "./RedeContratos";
 
 /** Gaveta + formulário compartilhados pelas listas, painel e vencimentos. */
 export function useDetalheContrato(dados: DadosContratos, ix: Indices, categoria?: string) {
@@ -68,7 +69,7 @@ export function ListaContratos({ titulo, descricao, categoria, filtros, mudar }:
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-12">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold text-primary">{titulo}</h1>
           <p className="mt-2 text-muted-foreground">{descricao}</p>
@@ -84,6 +85,8 @@ export function ListaContratos({ titulo, descricao, categoria, filtros, mudar }:
       <label className="mt-2 flex items-center justify-end gap-2 text-xs text-muted-foreground">
         <input type="checkbox" checked={pessoais} onChange={(e) => setPessoais(e.target.checked)} />Incluir dados pessoais no CSV
       </label>
+
+      <Suspense fallback={<p className="mt-4 text-sm text-muted-foreground" role="status">Carregando controles da rede…</p>}><RedeContratos categoria={categoria} dados={data} /></Suspense>
 
       <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
         <Input className="lg:col-span-2" placeholder="Buscar contraparte, objeto, resumo…" aria-label="Buscar" value={filtros.busca ?? ""} onChange={(e) => set({ busca: e.target.value || undefined })} />
@@ -121,6 +124,7 @@ export function ListaContratos({ titulo, descricao, categoria, filtros, mudar }:
                     <TableCell className="max-w-xs">
                       <button type="button" className="text-left font-medium text-primary hover:underline">{c.contraparte}</button>
                       {c.dado_pessoal && <span className="ml-2"><SeloDadoPessoal /></span>}
+                      {c.novo_rede && <span className="ml-2 text-xs font-medium text-primary">Novo da rede</span>}
                       {c.objeto && <p className="truncate text-xs text-muted-foreground">{c.objeto}</p>}
                     </TableCell>
                     {!categoria && <TableCell>{CATEGORIAS.find((x) => x.id === c.categoria)?.titulo ?? c.categoria}</TableCell>}

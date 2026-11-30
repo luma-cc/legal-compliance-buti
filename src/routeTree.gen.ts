@@ -16,6 +16,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedLegalContenciosoProcessosRouteImport } from './routes/_authenticated/legal/contencioso.processos'
 import { Route as AuthenticatedLegalContratosAssetRouteImport } from './routes/_authenticated/legal/contratos.asset'
 import { Route as AuthenticatedLegalContratosBancoDeClausulasRouteImport } from './routes/_authenticated/legal/contratos.banco-de-clausulas'
+import { Route as AuthenticatedLegalContratosConfiguracoesRouteImport } from './routes/_authenticated/legal/contratos.configuracoes'
 import { Route as AuthenticatedLegalContratosDistribuicaoRouteImport } from './routes/_authenticated/legal/contratos.distribuicao'
 import { Route as AuthenticatedLegalContratosFornecedoresRouteImport } from './routes/_authenticated/legal/contratos.fornecedores'
 import { Route as AuthenticatedLegalContratosGenteRouteImport } from './routes/_authenticated/legal/contratos.gente'
@@ -74,6 +75,12 @@ const AuthenticatedLegalContratosBancoDeClausulasRoute =
   AuthenticatedLegalContratosBancoDeClausulasRouteImport.update({
     id: '/legal/contratos/banco-de-clausulas',
     path: '/legal/contratos/banco-de-clausulas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalContratosConfiguracoesRoute =
+  AuthenticatedLegalContratosConfiguracoesRouteImport.update({
+    id: '/legal/contratos/configuracoes',
+    path: '/legal/contratos/configuracoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedLegalContratosDistribuicaoRoute =
@@ -216,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/legal/contratos/configuracoes': typeof AuthenticatedLegalContratosConfiguracoesRoute
   '/legal/contratos/distribuicao': typeof AuthenticatedLegalContratosDistribuicaoRoute
   '/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
   '/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
@@ -246,6 +254,7 @@ export interface FileRoutesByTo {
   '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/legal/contratos/configuracoes': typeof AuthenticatedLegalContratosConfiguracoesRoute
   '/legal/contratos/distribuicao': typeof AuthenticatedLegalContratosDistribuicaoRoute
   '/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
   '/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
@@ -278,6 +287,7 @@ export interface FileRoutesById {
   '/_authenticated/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/_authenticated/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/_authenticated/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/_authenticated/legal/contratos/configuracoes': typeof AuthenticatedLegalContratosConfiguracoesRoute
   '/_authenticated/legal/contratos/distribuicao': typeof AuthenticatedLegalContratosDistribuicaoRoute
   '/_authenticated/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
   '/_authenticated/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
+    | '/legal/contratos/configuracoes'
     | '/legal/contratos/distribuicao'
     | '/legal/contratos/fornecedores'
     | '/legal/contratos/gente'
@@ -340,6 +351,7 @@ export interface FileRouteTypes {
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
+    | '/legal/contratos/configuracoes'
     | '/legal/contratos/distribuicao'
     | '/legal/contratos/fornecedores'
     | '/legal/contratos/gente'
@@ -371,6 +383,7 @@ export interface FileRouteTypes {
     | '/_authenticated/legal/contencioso/processos'
     | '/_authenticated/legal/contratos/asset'
     | '/_authenticated/legal/contratos/banco-de-clausulas'
+    | '/_authenticated/legal/contratos/configuracoes'
     | '/_authenticated/legal/contratos/distribuicao'
     | '/_authenticated/legal/contratos/fornecedores'
     | '/_authenticated/legal/contratos/gente'
@@ -450,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/legal/contratos/banco-de-clausulas'
       fullPath: '/legal/contratos/banco-de-clausulas'
       preLoaderRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/legal/contratos/configuracoes': {
+      id: '/_authenticated/legal/contratos/configuracoes'
+      path: '/legal/contratos/configuracoes'
+      fullPath: '/legal/contratos/configuracoes'
+      preLoaderRoute: typeof AuthenticatedLegalContratosConfiguracoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/legal/contratos/distribuicao': {
@@ -614,6 +634,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLegalContenciosoProcessosRoute: typeof AuthenticatedLegalContenciosoProcessosRoute
   AuthenticatedLegalContratosAssetRoute: typeof AuthenticatedLegalContratosAssetRoute
   AuthenticatedLegalContratosBancoDeClausulasRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  AuthenticatedLegalContratosConfiguracoesRoute: typeof AuthenticatedLegalContratosConfiguracoesRoute
   AuthenticatedLegalContratosDistribuicaoRoute: typeof AuthenticatedLegalContratosDistribuicaoRoute
   AuthenticatedLegalContratosFornecedoresRoute: typeof AuthenticatedLegalContratosFornecedoresRoute
   AuthenticatedLegalContratosGenteRoute: typeof AuthenticatedLegalContratosGenteRoute
@@ -645,6 +666,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLegalContratosAssetRoute: AuthenticatedLegalContratosAssetRoute,
   AuthenticatedLegalContratosBancoDeClausulasRoute:
     AuthenticatedLegalContratosBancoDeClausulasRoute,
+  AuthenticatedLegalContratosConfiguracoesRoute:
+    AuthenticatedLegalContratosConfiguracoesRoute,
   AuthenticatedLegalContratosDistribuicaoRoute:
     AuthenticatedLegalContratosDistribuicaoRoute,
   AuthenticatedLegalContratosFornecedoresRoute:
