@@ -181,6 +181,238 @@ export type Database = {
           },
         ]
       }
+      contratos: {
+        Row: {
+          analisado_ia_em: string | null
+          atualizado_em: string
+          aviso: string | null
+          aviso_dias: number | null
+          categoria: string
+          cnpj_contraparte: string | null
+          codigo: string
+          compliance_aprovado: string | null
+          compliance_data: string | null
+          compliance_fonte: string | null
+          compliance_risco: string | null
+          contraparte: string
+          criado_em: string
+          dado_pessoal: boolean
+          empresas_confirmadas: boolean
+          exclusividade: string | null
+          fim: string | null
+          fonte_dados: string | null
+          id: string
+          inicio: string | null
+          multa: string | null
+          objeto: string | null
+          obs: string | null
+          origem: string | null
+          pasta_uri: string | null
+          pasta_web: string | null
+          razao_social: string | null
+          reajuste: string | null
+          renovacao: string | null
+          renovacao_meses: number | null
+          resumo: string | null
+          revisar_motivo: string | null
+          status_manual: string | null
+          subcategoria: string | null
+          tipo: string
+          vencimento: string | null
+          vencimento_tipo: string | null
+        }
+        Insert: {
+          analisado_ia_em?: string | null
+          atualizado_em?: string
+          aviso?: string | null
+          aviso_dias?: number | null
+          categoria: string
+          cnpj_contraparte?: string | null
+          codigo: string
+          compliance_aprovado?: string | null
+          compliance_data?: string | null
+          compliance_fonte?: string | null
+          compliance_risco?: string | null
+          contraparte: string
+          criado_em?: string
+          dado_pessoal?: boolean
+          empresas_confirmadas?: boolean
+          exclusividade?: string | null
+          fim?: string | null
+          fonte_dados?: string | null
+          id?: string
+          inicio?: string | null
+          multa?: string | null
+          objeto?: string | null
+          obs?: string | null
+          origem?: string | null
+          pasta_uri?: string | null
+          pasta_web?: string | null
+          razao_social?: string | null
+          reajuste?: string | null
+          renovacao?: string | null
+          renovacao_meses?: number | null
+          resumo?: string | null
+          revisar_motivo?: string | null
+          status_manual?: string | null
+          subcategoria?: string | null
+          tipo: string
+          vencimento?: string | null
+          vencimento_tipo?: string | null
+        }
+        Update: {
+          analisado_ia_em?: string | null
+          atualizado_em?: string
+          aviso?: string | null
+          aviso_dias?: number | null
+          categoria?: string
+          cnpj_contraparte?: string | null
+          codigo?: string
+          compliance_aprovado?: string | null
+          compliance_data?: string | null
+          compliance_fonte?: string | null
+          compliance_risco?: string | null
+          contraparte?: string
+          criado_em?: string
+          dado_pessoal?: boolean
+          empresas_confirmadas?: boolean
+          exclusividade?: string | null
+          fim?: string | null
+          fonte_dados?: string | null
+          id?: string
+          inicio?: string | null
+          multa?: string | null
+          objeto?: string | null
+          obs?: string | null
+          origem?: string | null
+          pasta_uri?: string | null
+          pasta_web?: string | null
+          razao_social?: string | null
+          reajuste?: string | null
+          renovacao?: string | null
+          renovacao_meses?: number | null
+          resumo?: string | null
+          revisar_motivo?: string | null
+          status_manual?: string | null
+          subcategoria?: string | null
+          tipo?: string
+          vencimento?: string | null
+          vencimento_tipo?: string | null
+        }
+        Relationships: []
+      }
+      contratos_aditivos: {
+        Row: {
+          arquivo_uri: string | null
+          contrato_id: string
+          data_texto: string | null
+          fonte: string | null
+          id: string
+          ordem: number | null
+          quatro_palavras: string | null
+          titulo: string | null
+        }
+        Insert: {
+          arquivo_uri?: string | null
+          contrato_id: string
+          data_texto?: string | null
+          fonte?: string | null
+          id?: string
+          ordem?: number | null
+          quatro_palavras?: string | null
+          titulo?: string | null
+        }
+        Update: {
+          arquivo_uri?: string | null
+          contrato_id?: string
+          data_texto?: string | null
+          fonte?: string | null
+          id?: string
+          ordem?: number | null
+          quatro_palavras?: string | null
+          titulo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contratos_aditivos_contrato_id_fkey"
+            columns: ["contrato_id"]
+            isOneToOne: false
+            referencedRelation: "contratos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contratos_arquivos: {
+        Row: {
+          contrato_id: string
+          data_texto: string | null
+          id: string
+          nome: string | null
+          ordem: number | null
+          tipo: string | null
+          uri: string | null
+          web: string | null
+        }
+        Insert: {
+          contrato_id: string
+          data_texto?: string | null
+          id?: string
+          nome?: string | null
+          ordem?: number | null
+          tipo?: string | null
+          uri?: string | null
+          web?: string | null
+        }
+        Update: {
+          contrato_id?: string
+          data_texto?: string | null
+          id?: string
+          nome?: string | null
+          ordem?: number | null
+          tipo?: string | null
+          uri?: string | null
+          web?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contratos_arquivos_contrato_id_fkey"
+            columns: ["contrato_id"]
+            isOneToOne: false
+            referencedRelation: "contratos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contratos_empresas: {
+        Row: {
+          contrato_id: string
+          sociedade_id: string
+        }
+        Insert: {
+          contrato_id: string
+          sociedade_id: string
+        }
+        Update: {
+          contrato_id?: string
+          sociedade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contratos_empresas_contrato_id_fkey"
+            columns: ["contrato_id"]
+            isOneToOne: false
+            referencedRelation: "contratos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contratos_empresas_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leituras_ia: {
         Row: {
           arquivo_id: string

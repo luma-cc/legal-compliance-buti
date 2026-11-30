@@ -99,6 +99,13 @@
       "when": 1795957155176,
       "tag": "0013_posicoes_atualizado_por",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796057910460,
+      "tag": "0014_contratos",
+      "breakpoints": true
     }
   ]
 }

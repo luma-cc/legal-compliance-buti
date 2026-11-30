@@ -111,3 +111,8 @@
 - [x] Procurações por direção com situação calculada, divergência, filtros, edição, encerramento e observações.
 - [x] Alerta de procurações na Agenda e testes.
 - [ ] Conferir as telas logado com dados reais (não feito nesta etapa).
+
+## Contratos
+- [x] Tabelas contratos, empresas, aditivos e arquivos com RLS
+- [x] Painel, Vencimentos, listas por categoria, gaveta e formulário
+- [x] LGPD no CSV e testes

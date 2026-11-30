@@ -16,12 +16,15 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedLegalContenciosoProcessosRouteImport } from './routes/_authenticated/legal/contencioso.processos'
 import { Route as AuthenticatedLegalContratosAssetRouteImport } from './routes/_authenticated/legal/contratos.asset'
 import { Route as AuthenticatedLegalContratosBancoDeClausulasRouteImport } from './routes/_authenticated/legal/contratos.banco-de-clausulas'
+import { Route as AuthenticatedLegalContratosDistribuicaoRouteImport } from './routes/_authenticated/legal/contratos.distribuicao'
 import { Route as AuthenticatedLegalContratosFornecedoresRouteImport } from './routes/_authenticated/legal/contratos.fornecedores'
 import { Route as AuthenticatedLegalContratosGenteRouteImport } from './routes/_authenticated/legal/contratos.gente'
 import { Route as AuthenticatedLegalContratosMfoRouteImport } from './routes/_authenticated/legal/contratos.mfo_'
 import { Route as AuthenticatedLegalContratosModelosEPadroesRouteImport } from './routes/_authenticated/legal/contratos.modelos-e-padroes'
+import { Route as AuthenticatedLegalContratosPainelRouteImport } from './routes/_authenticated/legal/contratos.painel'
 import { Route as AuthenticatedLegalContratosParceriasRouteImport } from './routes/_authenticated/legal/contratos.parcerias'
 import { Route as AuthenticatedLegalContratosTodosRouteImport } from './routes/_authenticated/legal/contratos.todos'
+import { Route as AuthenticatedLegalContratosVencimentosRouteImport } from './routes/_authenticated/legal/contratos.vencimentos'
 import { Route as AuthenticatedLegalFerramentasRedeEAnaliseIaRouteImport } from './routes/_authenticated/legal/ferramentas.rede-e-analise-ia'
 import { Route as AuthenticatedLegalSocietarioAgendaSocietariaRouteImport } from './routes/_authenticated/legal/societario.agenda-societaria'
 import { Route as AuthenticatedLegalSocietarioContratosSociaisRouteImport } from './routes/_authenticated/legal/societario.contratos-sociais'
@@ -73,6 +76,12 @@ const AuthenticatedLegalContratosBancoDeClausulasRoute =
     path: '/legal/contratos/banco-de-clausulas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLegalContratosDistribuicaoRoute =
+  AuthenticatedLegalContratosDistribuicaoRouteImport.update({
+    id: '/legal/contratos/distribuicao',
+    path: '/legal/contratos/distribuicao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLegalContratosFornecedoresRoute =
   AuthenticatedLegalContratosFornecedoresRouteImport.update({
     id: '/legal/contratos/fornecedores',
@@ -97,6 +106,12 @@ const AuthenticatedLegalContratosModelosEPadroesRoute =
     path: '/legal/contratos/modelos-e-padroes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLegalContratosPainelRoute =
+  AuthenticatedLegalContratosPainelRouteImport.update({
+    id: '/legal/contratos/painel',
+    path: '/legal/contratos/painel',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLegalContratosParceriasRoute =
   AuthenticatedLegalContratosParceriasRouteImport.update({
     id: '/legal/contratos/parcerias',
@@ -107,6 +122,12 @@ const AuthenticatedLegalContratosTodosRoute =
   AuthenticatedLegalContratosTodosRouteImport.update({
     id: '/legal/contratos/todos',
     path: '/legal/contratos/todos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalContratosVencimentosRoute =
+  AuthenticatedLegalContratosVencimentosRouteImport.update({
+    id: '/legal/contratos/vencimentos',
+    path: '/legal/contratos/vencimentos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedLegalFerramentasRedeEAnaliseIaRoute =
@@ -195,12 +216,15 @@ export interface FileRoutesByFullPath {
   '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/legal/contratos/distribuicao': typeof AuthenticatedLegalContratosDistribuicaoRoute
   '/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
   '/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
   '/legal/contratos/mfo': typeof AuthenticatedLegalContratosMfoRoute
   '/legal/contratos/modelos-e-padroes': typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  '/legal/contratos/painel': typeof AuthenticatedLegalContratosPainelRoute
   '/legal/contratos/parcerias': typeof AuthenticatedLegalContratosParceriasRoute
   '/legal/contratos/todos': typeof AuthenticatedLegalContratosTodosRoute
+  '/legal/contratos/vencimentos': typeof AuthenticatedLegalContratosVencimentosRoute
   '/legal/ferramentas/rede-e-analise-ia': typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
   '/legal/societario/agenda-societaria': typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
   '/legal/societario/contratos-sociais': typeof AuthenticatedLegalSocietarioContratosSociaisRoute
@@ -222,12 +246,15 @@ export interface FileRoutesByTo {
   '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/legal/contratos/distribuicao': typeof AuthenticatedLegalContratosDistribuicaoRoute
   '/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
   '/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
   '/legal/contratos/mfo': typeof AuthenticatedLegalContratosMfoRoute
   '/legal/contratos/modelos-e-padroes': typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  '/legal/contratos/painel': typeof AuthenticatedLegalContratosPainelRoute
   '/legal/contratos/parcerias': typeof AuthenticatedLegalContratosParceriasRoute
   '/legal/contratos/todos': typeof AuthenticatedLegalContratosTodosRoute
+  '/legal/contratos/vencimentos': typeof AuthenticatedLegalContratosVencimentosRoute
   '/legal/ferramentas/rede-e-analise-ia': typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
   '/legal/societario/agenda-societaria': typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
   '/legal/societario/contratos-sociais': typeof AuthenticatedLegalSocietarioContratosSociaisRoute
@@ -251,12 +278,15 @@ export interface FileRoutesById {
   '/_authenticated/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/_authenticated/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/_authenticated/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  '/_authenticated/legal/contratos/distribuicao': typeof AuthenticatedLegalContratosDistribuicaoRoute
   '/_authenticated/legal/contratos/fornecedores': typeof AuthenticatedLegalContratosFornecedoresRoute
   '/_authenticated/legal/contratos/gente': typeof AuthenticatedLegalContratosGenteRoute
   '/_authenticated/legal/contratos/mfo_': typeof AuthenticatedLegalContratosMfoRoute
   '/_authenticated/legal/contratos/modelos-e-padroes': typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  '/_authenticated/legal/contratos/painel': typeof AuthenticatedLegalContratosPainelRoute
   '/_authenticated/legal/contratos/parcerias': typeof AuthenticatedLegalContratosParceriasRoute
   '/_authenticated/legal/contratos/todos': typeof AuthenticatedLegalContratosTodosRoute
+  '/_authenticated/legal/contratos/vencimentos': typeof AuthenticatedLegalContratosVencimentosRoute
   '/_authenticated/legal/ferramentas/rede-e-analise-ia': typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
   '/_authenticated/legal/societario/agenda-societaria': typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
   '/_authenticated/legal/societario/contratos-sociais': typeof AuthenticatedLegalSocietarioContratosSociaisRoute
@@ -280,12 +310,15 @@ export interface FileRouteTypes {
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
+    | '/legal/contratos/distribuicao'
     | '/legal/contratos/fornecedores'
     | '/legal/contratos/gente'
     | '/legal/contratos/mfo'
     | '/legal/contratos/modelos-e-padroes'
+    | '/legal/contratos/painel'
     | '/legal/contratos/parcerias'
     | '/legal/contratos/todos'
+    | '/legal/contratos/vencimentos'
     | '/legal/ferramentas/rede-e-analise-ia'
     | '/legal/societario/agenda-societaria'
     | '/legal/societario/contratos-sociais'
@@ -307,12 +340,15 @@ export interface FileRouteTypes {
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
+    | '/legal/contratos/distribuicao'
     | '/legal/contratos/fornecedores'
     | '/legal/contratos/gente'
     | '/legal/contratos/mfo'
     | '/legal/contratos/modelos-e-padroes'
+    | '/legal/contratos/painel'
     | '/legal/contratos/parcerias'
     | '/legal/contratos/todos'
+    | '/legal/contratos/vencimentos'
     | '/legal/ferramentas/rede-e-analise-ia'
     | '/legal/societario/agenda-societaria'
     | '/legal/societario/contratos-sociais'
@@ -335,12 +371,15 @@ export interface FileRouteTypes {
     | '/_authenticated/legal/contencioso/processos'
     | '/_authenticated/legal/contratos/asset'
     | '/_authenticated/legal/contratos/banco-de-clausulas'
+    | '/_authenticated/legal/contratos/distribuicao'
     | '/_authenticated/legal/contratos/fornecedores'
     | '/_authenticated/legal/contratos/gente'
     | '/_authenticated/legal/contratos/mfo_'
     | '/_authenticated/legal/contratos/modelos-e-padroes'
+    | '/_authenticated/legal/contratos/painel'
     | '/_authenticated/legal/contratos/parcerias'
     | '/_authenticated/legal/contratos/todos'
+    | '/_authenticated/legal/contratos/vencimentos'
     | '/_authenticated/legal/ferramentas/rede-e-analise-ia'
     | '/_authenticated/legal/societario/agenda-societaria'
     | '/_authenticated/legal/societario/contratos-sociais'
@@ -413,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/legal/contratos/distribuicao': {
+      id: '/_authenticated/legal/contratos/distribuicao'
+      path: '/legal/contratos/distribuicao'
+      fullPath: '/legal/contratos/distribuicao'
+      preLoaderRoute: typeof AuthenticatedLegalContratosDistribuicaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/legal/contratos/fornecedores': {
       id: '/_authenticated/legal/contratos/fornecedores'
       path: '/legal/contratos/fornecedores'
@@ -441,6 +487,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLegalContratosModelosEPadroesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/legal/contratos/painel': {
+      id: '/_authenticated/legal/contratos/painel'
+      path: '/legal/contratos/painel'
+      fullPath: '/legal/contratos/painel'
+      preLoaderRoute: typeof AuthenticatedLegalContratosPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/legal/contratos/parcerias': {
       id: '/_authenticated/legal/contratos/parcerias'
       path: '/legal/contratos/parcerias'
@@ -453,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/legal/contratos/todos'
       fullPath: '/legal/contratos/todos'
       preLoaderRoute: typeof AuthenticatedLegalContratosTodosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/legal/contratos/vencimentos': {
+      id: '/_authenticated/legal/contratos/vencimentos'
+      path: '/legal/contratos/vencimentos'
+      fullPath: '/legal/contratos/vencimentos'
+      preLoaderRoute: typeof AuthenticatedLegalContratosVencimentosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/legal/ferramentas/rede-e-analise-ia': {
@@ -554,12 +614,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLegalContenciosoProcessosRoute: typeof AuthenticatedLegalContenciosoProcessosRoute
   AuthenticatedLegalContratosAssetRoute: typeof AuthenticatedLegalContratosAssetRoute
   AuthenticatedLegalContratosBancoDeClausulasRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRoute
+  AuthenticatedLegalContratosDistribuicaoRoute: typeof AuthenticatedLegalContratosDistribuicaoRoute
   AuthenticatedLegalContratosFornecedoresRoute: typeof AuthenticatedLegalContratosFornecedoresRoute
   AuthenticatedLegalContratosGenteRoute: typeof AuthenticatedLegalContratosGenteRoute
   AuthenticatedLegalContratosMfoRoute: typeof AuthenticatedLegalContratosMfoRoute
   AuthenticatedLegalContratosModelosEPadroesRoute: typeof AuthenticatedLegalContratosModelosEPadroesRoute
+  AuthenticatedLegalContratosPainelRoute: typeof AuthenticatedLegalContratosPainelRoute
   AuthenticatedLegalContratosParceriasRoute: typeof AuthenticatedLegalContratosParceriasRoute
   AuthenticatedLegalContratosTodosRoute: typeof AuthenticatedLegalContratosTodosRoute
+  AuthenticatedLegalContratosVencimentosRoute: typeof AuthenticatedLegalContratosVencimentosRoute
   AuthenticatedLegalFerramentasRedeEAnaliseIaRoute: typeof AuthenticatedLegalFerramentasRedeEAnaliseIaRoute
   AuthenticatedLegalSocietarioAgendaSocietariaRoute: typeof AuthenticatedLegalSocietarioAgendaSocietariaRoute
   AuthenticatedLegalSocietarioContratosSociaisRoute: typeof AuthenticatedLegalSocietarioContratosSociaisRoute
@@ -582,15 +645,21 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLegalContratosAssetRoute: AuthenticatedLegalContratosAssetRoute,
   AuthenticatedLegalContratosBancoDeClausulasRoute:
     AuthenticatedLegalContratosBancoDeClausulasRoute,
+  AuthenticatedLegalContratosDistribuicaoRoute:
+    AuthenticatedLegalContratosDistribuicaoRoute,
   AuthenticatedLegalContratosFornecedoresRoute:
     AuthenticatedLegalContratosFornecedoresRoute,
   AuthenticatedLegalContratosGenteRoute: AuthenticatedLegalContratosGenteRoute,
   AuthenticatedLegalContratosMfoRoute: AuthenticatedLegalContratosMfoRoute,
   AuthenticatedLegalContratosModelosEPadroesRoute:
     AuthenticatedLegalContratosModelosEPadroesRoute,
+  AuthenticatedLegalContratosPainelRoute:
+    AuthenticatedLegalContratosPainelRoute,
   AuthenticatedLegalContratosParceriasRoute:
     AuthenticatedLegalContratosParceriasRoute,
   AuthenticatedLegalContratosTodosRoute: AuthenticatedLegalContratosTodosRoute,
+  AuthenticatedLegalContratosVencimentosRoute:
+    AuthenticatedLegalContratosVencimentosRoute,
   AuthenticatedLegalFerramentasRedeEAnaliseIaRoute:
     AuthenticatedLegalFerramentasRedeEAnaliseIaRoute,
   AuthenticatedLegalSocietarioAgendaSocietariaRoute:

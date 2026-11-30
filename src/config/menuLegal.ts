@@ -27,15 +27,18 @@ export const MENU_LEGAL: ItemMenu[] = [
     ],
   },
   {
-    id: "contratos", titulo: "Contratos", descricao: "Todos, Fornecedores, Parcerias, MFO, Asset, Gente (MoU), Modelos e padrões, Banco de cláusulas.",
-    icone: FileText, prefixo: "/legal/contratos", to: rotas.todos,
+    id: "contratos", titulo: "Contratos", descricao: "Painel, Vencimentos, Todos, Fornecedores, Parcerias, MFO, Distribuição, Asset, Gente (MoU), Modelos e padrões, Banco de cláusulas.",
+    icone: FileText, prefixo: "/legal/contratos", to: rotas.contratosPainel,
     subitens: [
+      { id: "contratos-painel", titulo: "Painel", to: rotas.contratosPainel },
+      { id: "contratos-vencimentos", titulo: "Vencimentos", to: rotas.contratosVencimentos },
       { id: "todos", titulo: "Todos", to: rotas.todos },
       { id: "fornecedores", titulo: "Fornecedores", to: rotas.fornecedores },
       { id: "parcerias", titulo: "Parcerias", to: rotas.parcerias },
       { id: "mfo", titulo: "MFO", to: rotas.mfo, subitens: [
         { id: "clientes", titulo: "Clientes (Compliance)", to: rotas.clientes },
       ] },
+      { id: "distribuicao", titulo: "Distribuição", to: rotas.distribuicao },
       { id: "asset", titulo: "Asset", to: rotas.asset },
       { id: "gente", titulo: "Gente (MoU)", to: rotas.gente },
       { id: "modelos", titulo: "Modelos e padrões", to: rotas.modelos },
