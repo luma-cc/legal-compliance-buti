@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GrafoOrganograma, NoOrganograma } from '@/lib/societario/organograma';
-import { avisosLayout, posicionarOrganogramaVisual } from '@/lib/societario/organograma-visual';
+import { avisosLayout, classificarAvisosEditor, posicionarOrganogramaVisual } from '@/lib/societario/organograma-visual';
 import { posicoesModeloE01 } from '@/lib/societario/organograma-posicoes';
 
 const no = (id: string): NoOrganograma => ({ id, nome: id, sociedadeId: id, documento: null, cor: 'azul', externa: false, grupo: false, ordem: 0, ordemOrganograma: null, camadaOverride: null, camada: 0, sociosOcultos: [] });
@@ -85,6 +85,13 @@ describe('geometria por conteúdo', () => {
     const antes = JSON.stringify(g);
     expect(posicoesModeloE01(g)).toEqual([{ no_chave: 'Associados Butiá', camada: 3, coluna: .2 }, { no_chave: 'BPSA', camada: 2, coluna: 1.7 }, { no_chave: 'Vandeir Ribeiro Gontijo Filho', camada: 2.7, coluna: 3.4 }, { no_chave: 'PARTNERS', camada: 3, coluna: 1.7 }]);
     expect(JSON.stringify(g)).toBe(antes);
+  });
+  it('editor separa orientação de alinhamento dos problemas geométricos e contabiliza todos os avisos', () => {
+    const lateral = 'Ligação lateral sem alinhamento horizontal nas posições atuais: Vandeir → BPSA.';
+    const sobreposicao = 'Cartões sobrepostos: A / B';
+    const paralelas = 'Trechos paralelos com menos de 24 px: A → B / C → B.';
+    const resultado = classificarAvisosEditor([lateral, sobreposicao, paralelas]);
+    expect(resultado).toEqual({ total: 3, criticos: [sobreposicao], laterais: [lateral] });
   });
   it('editor identifica ligações paralelas com distância menor que 24 px', () => {
     const layout = posicionarOrganogramaVisual(grafo, false, { posicoes, composicao });

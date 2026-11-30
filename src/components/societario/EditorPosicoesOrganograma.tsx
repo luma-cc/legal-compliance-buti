@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import type { DadosOrganograma } from '@/lib/societario/organograma-query';
 import { identidadeNoSocio } from '@/lib/societario/organograma';
 import { posicoesModeloE01, resolverPosicoes, type PosicaoOrganograma } from '@/lib/societario/organograma-posicoes';
-import { avisosLayout, posicionarOrganogramaVisual, type LayoutOrganograma, type SocioComposicao } from '@/lib/societario/organograma-visual';
+import { avisosLayout, classificarAvisosEditor, posicionarOrganogramaVisual, type LayoutOrganograma, type SocioComposicao } from '@/lib/societario/organograma-visual';
 import { desfazer, iniciarHistorico, moverPorTeclado, posicaoArrastada, refazer, registrar, type Historico } from '@/lib/societario/organograma-arraste';
 import { OrganogramaDiagrama } from './OrganogramaDiagrama';
 
@@ -37,7 +37,7 @@ export function EditorPosicoesOrganograma({ dados, composicao }: {
   const rascunho = hist.presente;
   const visiveis = useMemo(()=>rascunho.map(p=>arraste && p.no_chave===arraste.id ? arraste.atual : p).filter(valida),[rascunho,arraste]);
   const layout = useMemo(()=>posicionarOrganogramaVisual(dados.grafo,false,{posicoes:visiveis,composicao,incluirDocumentos:modo!=='nome',incluirComposicao:modo==='composicao'}),[dados.grafo,visiveis,composicao,modo]);
-  const avisos = useMemo(()=>avisosLayout(layout).filter(a=>a.startsWith('Cartões sobrepostos')||a.includes('atravessa')||a.startsWith('Sem canal')),[layout]);
+  const avisos = useMemo(()=>classificarAvisosEditor(avisosLayout(layout,true)),[layout]);
   const aliases = new Map(dados.grafo.nos.map(n=>[n.id,[...dados.sociedades.filter(s=>s.id===n.id).flatMap(s=>[s.sigla,s.nome]),...dados.socios.filter(s=>!n.grupo && identidadeNoSocio(s)===n.id).map(s=>s.nome)]]));
   const modelo = posicoesModeloE01(dados.grafo,aliases);
   const alterado = JSON.stringify(rascunho)!==JSON.stringify(salvas);
@@ -94,7 +94,9 @@ export function EditorPosicoesOrganograma({ dados, composicao }: {
         {alterado&&!salvo&&<span className="text-sm text-muted-foreground">Alterações não salvas</span>}
       </div>
       {salvar.error&&<p role="alert" className="text-sm text-destructive">{salvar.error.message}</p>}
-      {avisos.length>0&&<ul role="alert" aria-label="Avisos de posição" className="text-sm text-destructive">{avisos.map((a,i)=><li key={i}>{a}</li>)}</ul>}
+      {avisos.total>0&&<p role="status" className="text-sm text-muted-foreground">Avisos de arranjo restantes: {avisos.total}.</p>}
+      {avisos.laterais.map((a,i)=><p key={i} className="text-sm text-muted-foreground">{a.replace('Ligação lateral sem alinhamento horizontal nas posições atuais: ','Ligação lateral com cotovelo: ').replace(/\.$/,'')}. Revise as posições para alinhar origem e destino na horizontal.</p>)}
+      {avisos.criticos.length>0&&<ul role="alert" aria-label="Avisos de posição" className="text-sm text-destructive">{avisos.criticos.map((a,i)=><li key={i}>{a}</li>)}</ul>}
       <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
         <div className="max-h-[64vh] overflow-auto"><table className="w-full text-sm"><thead><tr className="text-left"><th>Nó</th><th>Camada</th><th>Coluna</th></tr></thead><tbody>{rascunho.map(p=>{const no=dados.grafo.nos.find(n=>n.id===p.no_chave);return <tr key={p.no_chave} className={`border-b ${selecionado===p.no_chave?'bg-muted':''}`}><td className="py-3 pr-2">{no?.nome}{padroes.has(p.no_chave)&&<small className="block text-muted-foreground">posição padrão</small>}</td><td><Input className="w-20" aria-label={`Camada de ${no?.nome}`} type="number" step="0.1" value={Number.isFinite(p.camada)?p.camada:''} onChange={e=>mudar(p.no_chave,'camada',e.target.value)} /></td><td><Input className="w-20" aria-label={`Coluna de ${no?.nome}`} type="number" step="0.1" value={Number.isFinite(p.coluna)?p.coluna:''} onChange={e=>mudar(p.no_chave,'coluna',e.target.value)} /></td></tr>})}</tbody></table></div>
         <div className="min-w-0 overflow-auto" aria-label="Prévia das posições"><OrganogramaDiagrama layout={layout} incluirDocumentos={modo!=='nome'} editavel={{selecionado,aoPressionar:pressionar,aoTeclar:teclar,aoFocar:setSelecionado}}/></div>

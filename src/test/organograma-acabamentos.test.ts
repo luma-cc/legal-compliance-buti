@@ -58,6 +58,20 @@ describe('linhas', () => {
   }
 });
 
+describe('entradas convergentes', () => {
+  it('separa em 24 px as quatro entradas da Araçás sem mover as posições lógicas', () => {
+    const nomes = ['Cecília', 'Luiz', 'Nanina', 'Gustavo'];
+    const grafo: GrafoOrganograma = { nos: [...nomes, 'Araçás', 'Rodrigo'].map(no), ligacoes: nomes.map((nome, i) => ({ id: `e${i}`, origem: nome, destino: 'Araçás', percentual: '25%' })) };
+    const posicoes = [...nomes.map((nome, coluna) => ({ no_chave: nome, camada: 0, coluna })), { no_chave: 'Araçás', camada: 1, coluna: 1 }, { no_chave: 'Rodrigo', camada: 1, coluna: 2.2 }];
+    for (const { papel, ...opcoes } of modos) {
+      const layout = posicionarOrganogramaVisual(grafo, papel, { ...opcoes, posicoes });
+      const avisos = avisosLayout(layout, true).filter(a => a.includes('Araçás') && a.includes('menos de 24 px'));
+      expect(avisos).toEqual([]);
+      expect(layout.nos.find(n => n.id === 'Araçás')?.camadaVisual).toBe(1);
+    }
+  });
+});
+
 describe('escala da folha A4', () => {
   const base = { ligacoes: [{ fonteEtiqueta: 16 }] } as unknown as LayoutOrganograma;
   it('amplia um desenho menor que a folha até tocar a área útil, mantendo a proporção', () => {

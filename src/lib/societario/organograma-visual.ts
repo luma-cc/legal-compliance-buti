@@ -147,7 +147,7 @@ function afastarEmpilhados(nos: NoVisual[]) {
   }
 }
 
-type Trecho = { a: PontoCanal; b: PontoCanal; origem: string };
+type Trecho = { a: PontoCanal; b: PontoCanal; origem: string; destino: string };
 function distanciaTrechos(t: Trecho, u: Trecho): number {
   const v = t.a.x === t.b.x;
   if (v !== (u.a.x === u.b.x)) return Infinity;
@@ -212,28 +212,55 @@ export function redistribuirSaidasBase(ligacoes: LigacaoVisual[], nos: NoVisual[
   }
 }
 
-/** Interior segments of links leaving the same card are nudged apart; ports and card entries stay fixed. */
+function trechoInvadeEtiqueta(a: PontoCanal, b: PontoCanal, ligacoes: LigacaoVisual[]): boolean {
+  return ligacoes.some(e => Math.max(a.x, b.x) > e.xEtiqueta && Math.min(a.x, b.x) < e.xEtiqueta + e.larguraEtiqueta
+    && Math.max(a.y, b.y) > e.yEtiqueta && Math.min(a.y, b.y) < e.yEtiqueta + e.alturaEtiqueta);
+}
+
+/** Separate base exits by 12 px and converging entry lanes by 24 px, keeping every card port fixed. */
 export function separarTrechos(ligacoes: LigacaoVisual[], nos: NoVisual[]) {
   const colocados: Trecho[] = [];
-  for (const l of ligacoes) {
+  const mapa = new Map(nos.map(n => [n.id, n]));
+  const processadas = new Set<string>();
+  const ordenadas: LigacaoVisual[] = [];
+  const maiorFaixaHorizontal = (l: LigacaoVisual) => Math.max(0, ...l.pontos.slice(1).map((b, i) => {
+    const a = l.pontos[i]; return a && a.y === b.y ? Math.abs(b.x - a.x) : 0;
+  }));
+  for (const ligacao of ligacoes) {
+    if (processadas.has(ligacao.id)) continue;
+    const grupo = ligacoes.filter(l => l.destino === ligacao.destino).sort((a, b) => maiorFaixaHorizontal(b) - maiorFaixaHorizontal(a));
+    for (const l of grupo) if (!processadas.has(l.id)) { processadas.add(l.id); ordenadas.push(l); }
+  }
+  for (const l of ordenadas) {
     const pts = l.pontos;
     for (let k = 2; k < pts.length - 1; k++) {
       const a = pts[k - 1]; const b = pts[k]; const antes = pts[k - 2]; const depois = pts[k + 1];
       if (!a || !b || !antes || !depois) continue;
       const vertical = a.x === b.x;
       if ((antes.x === a.x) === vertical || (b.x === depois.x) === vertical) continue;
-      const conflito = (pa: PontoCanal, pb: PontoCanal) => colocados.some(t => t.origem === l.origem && distanciaTrechos({ a: pa, b: pb, origem: l.origem }, t) < SEPARACAO_SAIDAS - .01);
+      const conflito = (pa: PontoCanal, pb: PontoCanal) => colocados.some(t => {
+        const mesmaEntrada = t.destino === l.destino;
+        if (!mesmaEntrada && t.origem !== l.origem) return false;
+        const minimo = mesmaEntrada ? FOLGA_CONTORNO : SEPARACAO_SAIDAS;
+        return distanciaTrechos({ a: pa, b: pb, origem: l.origem, destino: l.destino }, t) < minimo - .01;
+      });
       if (!conflito(a, b)) continue;
       for (const passo of [1, -1, 2, -2, 3, -3, 4, -4]) {
         const d = passo * SEPARACAO_SAIDAS;
         const na = vertical ? { x: a.x + d, y: a.y } : { x: a.x, y: a.y + d };
         const nb = vertical ? { x: b.x + d, y: b.y } : { x: b.x, y: b.y + d };
-        if (!vertical && (na.y < Math.min(antes.y, depois.y) || na.y > Math.max(antes.y, depois.y))) continue;
-        if (conflito(na, nb) || trechoInvadeCartao(na, nb, l, nos) || trechoInvadeCartao(antes, na, l, nos) || trechoInvadeCartao(nb, depois, l, nos)) continue;
+        if (!vertical) {
+          const origem = mapa.get(l.origem); const destino = mapa.get(l.destino);
+          const entradaDescendente = origem && destino && origem.y + origem.altura <= destino.y;
+          if (entradaDescendente ? na.y < Math.max(origem.y + origem.altura, antes.y) || na.y > Math.min(destino.y, depois.y)
+            : na.y < Math.min(antes.y, depois.y) || na.y > Math.max(antes.y, depois.y)) continue;
+        }
+        const alterados = [[na, nb], [antes, na], [nb, depois]] as const;
+        if (conflito(na, nb) || alterados.some(([pa, pb]) => trechoInvadeCartao(pa, pb, l, nos) || trechoInvadeEtiqueta(pa, pb, ligacoes))) continue;
         pts[k - 1] = na; pts[k] = nb; break;
       }
     }
-    for (let k = 1; k < pts.length; k++) { const a = pts[k - 1]; const b = pts[k]; if (a && b) colocados.push({ a, b, origem: l.origem }); }
+    for (let k = 1; k < pts.length; k++) { const a = pts[k - 1]; const b = pts[k]; if (a && b) colocados.push({ a, b, origem: l.origem, destino: l.destino }); }
   }
 }
 
@@ -279,7 +306,13 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
   nos.forEach(n => alturas.set(Math.floor(n.camadaVisual), Math.max(alturas.get(Math.floor(n.camadaVisual)) ?? 0, n.altura)));
   const ys = new Map<number, number>([[minCamada, margem]]);
   const espaco = opcoes.incluirComposicao !== false && nos.some(n => n.composicaoVisual.length) ? 72 : 56;
-  for (let c = minCamada; c <= maxCamada; c++) ys.set(c + 1, (ys.get(c) ?? margem) + (alturas.get(c) ?? 66) + espaco);
+  for (let c = minCamada; c <= maxCamada; c++) {
+    const entradas = Math.max(0, ...nos.filter(n => Math.floor(n.camadaVisual) === c + 1).map(n => grafo.ligacoes.filter(l => {
+      const origem = mapaPosicoes.get(l.origem); return l.destino === n.id && origem && Math.floor(origem.camada) === c;
+    }).length));
+    const espacoCamada = entradas >= 3 ? Math.max(espaco, entradas * FOLGA_CONTORNO + (impressao ? 12 : 24)) : espaco;
+    ys.set(c + 1, (ys.get(c) ?? margem) + (alturas.get(c) ?? 66) + espacoCamada);
+  }
   nos.forEach(n => {
     const p = mapaPosicoes.get(n.id); const camada = p?.camada ?? 0; const base = Math.floor(camada); const fracao = camada - base;
     n.x = margem + ((p?.coluna ?? 0) - minColuna) * passoX;
@@ -363,6 +396,15 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
   for (const l of ligacoes) l.d = caminhoArredondado(l.pontos);
   const ysCamadas = [...ys.entries()].sort((a,b) => a[0]-b[0]).map(([camada, y]) => ({ camada, y }));
   return { nos, ligacoes, camadas, largura, altura, passoX, ysCamadas };
+}
+
+/** Only geometric failures stay prominent; alignment advice and the remaining count are informational. */
+export function classificarAvisosEditor(avisos: string[]) {
+  return {
+    total: avisos.length,
+    criticos: avisos.filter(a => a.startsWith('Cartões sobrepostos') || a.includes('atravessa') || a.startsWith('Sem canal')),
+    laterais: avisos.filter(a => a.startsWith('Ligação lateral sem alinhamento horizontal')),
+  };
 }
 
 /** Editor diagnostics identify the connection and obstacle without changing saved positions. */

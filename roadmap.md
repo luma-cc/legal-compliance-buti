@@ -95,3 +95,13 @@
 - [x] Testar geometria e conferir tela e quatro PDFs A4; registrar limitações e arquivos.
 
 - Resultado: 209 testes passaram; quatro PDFs de uma página A4, texto mínimo 7,13 pt, sem transbordamentos ou rótulos sobre cartões/linhas. Persistem trechos paralelos abaixo de 24 px e a ligação de Vandeir tem cotovelo por falta de alinhamento vertical; editor avisa. Associados mantém camada 2 salva até confirmação do preset.
+
+## Acabamentos do Organograma
+- [x] Garantir 20 px entre cartões, 24 px de contorno e 12 px entre saídas; escala A4 com diagnóstico de 7 pt (230 testes).
+
+## Acabamento dos avisos do editor
+- [x] Substituir alertas sobre dados por um resumo orientado à revisão, sem bloquear salvar.
+- [x] Separar os trechos paralelos das ligações da Araçás sem alterar posições ou regras de dados.
+- [x] Testar avisos e espaçamento; conferir o editor e o PDF com dados reais, sem publicar.
+
+- Resultado: 232 testes passaram. Araçás sem avisos de proximidade; Vandeir aparece como orientação quando há cotovelo; demais avisos são contados e apenas falhas geométricas ficam em vermelho. PDF A4 de uma página, texto mínimo 7,09 pt. Posições e dados não foram gravados.
