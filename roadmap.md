@@ -105,3 +105,9 @@
 - [x] Testar avisos e espaçamento; conferir o editor e o PDF com dados reais, sem publicar.
 
 - Resultado: 232 testes passaram. Araçás sem avisos de proximidade; Vandeir aparece como orientação quando há cotovelo; demais avisos são contados e apenas falhas geométricas ficam em vermelho. PDF A4 de uma página, texto mínimo 7,09 pt. Posições e dados não foram gravados.
+
+## Agenda societária e Procurações
+- [x] Agenda por prazo, filtros, contadores, concluir/adiar/editar/excluir e observações, sem sociedades externas.
+- [x] Procurações por direção com situação calculada, divergência, filtros, edição, encerramento e observações.
+- [x] Alerta de procurações na Agenda e testes.
+- [ ] Conferir as telas logado com dados reais (não feito nesta etapa).
