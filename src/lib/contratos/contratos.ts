@@ -21,7 +21,7 @@ export const CATEGORIAS = [
   { id: "fornecedor", titulo: "Fornecedores" },
   { id: "parceria", titulo: "Parcerias" },
   { id: "mfo", titulo: "Gestão MFO" },
-  { id: "distribuicao", titulo: "Distribuição" },
+  { id: "distribuicao", titulo: "Asset" },
   { id: "gente", titulo: "Gente" },
 ] as const;
 export type Categoria = (typeof CATEGORIAS)[number]["id"];
@@ -171,7 +171,7 @@ export function gerarCsv(lista: Contrato[], ix: Indices, hoje: string, incluirPe
   const linhas = lista.map((c) => {
     const oculto = c.dado_pessoal && !incluirPessoais;
     const emp = (ix.empresasPor.get(c.id) ?? []).map((id) => ix.sociedadePor.get(id)?.sigla ?? "").join(" / ");
-    return [c.codigo, oculto ? RESERVADO : c.contraparte, oculto ? "" : c.razao_social, oculto ? "" : c.cnpj_contraparte, c.categoria, c.tipo, c.objeto, emp,
+    return [c.codigo, oculto ? RESERVADO : c.contraparte, oculto ? "" : c.razao_social, oculto ? "" : c.cnpj_contraparte, c.categoria === "distribuicao" ? CATEGORIAS.find((cat) => cat.id === "distribuicao")?.titulo : c.categoria, c.tipo, c.objeto, emp,
       situacaoContrato(c, hoje).fimPeriodo ?? "", c.renovacao, situacaoContrato(c, hoje).status, c.compliance_aprovado, ix.aditivosPor.get(c.id)?.length ?? 0].map(esc).join(";");
   });
   return [cab.join(";"), ...linhas].join("\n");

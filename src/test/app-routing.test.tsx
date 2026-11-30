@@ -3,6 +3,8 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { MENU_LEGAL } from "@/config/menuLegal";
+import { ROTAS_LEGAL } from "@/config/rotas";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
@@ -26,6 +28,18 @@ const legalPaths = [
 ];
 
 describe("Legal destinations", () => {
+  it("mantém uma única entrada Asset para a lista distribuicao e preserva os outros destinos", () => {
+    const contratos = MENU_LEGAL.find((item) => item.id === "contratos")?.subitens;
+    expect(contratos?.map((item) => item.id)).toEqual([
+      "contratos-painel", "contratos-vencimentos", "todos", "fornecedores", "parcerias", "mfo", "asset", "gente", "modelos", "clausulas",
+    ]);
+    expect(contratos?.filter((item) => item.to === ROTAS_LEGAL.asset)).toHaveLength(1);
+    expect(ROTAS_LEGAL.asset).toBe("/legal/contratos/distribuicao");
+    expect(contratos?.find((item) => item.id === "mfo")?.subitens?.map((item) => item.to)).toEqual(["/legal/contratos/mfo/clientes"]);
+    expect(contratos?.find((item) => item.id === "modelos")?.to).toBe("/legal/contratos/modelos-e-padroes");
+    expect(contratos?.find((item) => item.id === "clausulas")?.to).toBe("/legal/contratos/banco-de-clausulas");
+    expect(MENU_LEGAL.find((item) => item.id === "visao-geral")?.subitens?.map((item) => item.to)).toEqual(legalPaths.slice(0, 4));
+  });
   it.each(legalPaths)("matches its own leaf page for %s", (pathname) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const leaf = router.matchRoutes(pathname).at(-1);

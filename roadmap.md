@@ -116,3 +116,9 @@
 - [x] Tabelas contratos, empresas, aditivos e arquivos com RLS
 - [x] Painel, Vencimentos, listas por categoria, gaveta e formulário
 - [x] LGPD no CSV e testes
+
+## Correção do menu Asset
+- [x] Manter um único item Asset para a categoria distribuicao, preservando os demais itens.
+- [x] Atualizar nomes na lista, metadados, apresentação compartilhada, gaveta e CSV, sem alterar dados ou status.
+- [x] Rodar testes de contratos e navegação e conferir erros do app.
+- A conferência das telas logadas depende de uma sessão autorizada; nenhuma conta ou autorização foi criada para preservar os dados.

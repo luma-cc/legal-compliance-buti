@@ -9,10 +9,10 @@ export const Route = createFileRoute("/_authenticated/legal/contratos/distribuic
   validateSearch: zodValidator(buscaContratos),
   head: () => ({
     meta: [
-      { title: "Distribuição | Butiá Legal & Compliance" },
-      { name: "description", content: "Contratos de distribuição." },
-      { property: "og:title", content: "Distribuição | Butiá Legal & Compliance" },
-      { property: "og:description", content: "Contratos de distribuição." },
+      { title: "Asset | Butiá Legal & Compliance" },
+      { name: "description", content: "Contratos da categoria Asset." },
+      { property: "og:title", content: "Asset | Butiá Legal & Compliance" },
+      { property: "og:description", content: "Contratos da categoria Asset." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,5 +37,5 @@ function Erro({ error, reset }: ErrorComponentProps) {
 function Pagina() {
   const filtros = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <ListaContratos titulo="Distribuição" descricao="Contratos de distribuição." categoria="distribuicao" filtros={filtros} mudar={(f) => void navigate({ to: ".", search: f, replace: true })} />;
+  return <ListaContratos titulo="Asset" descricao="Contratos da categoria Asset." categoria="distribuicao" filtros={filtros} mudar={(f) => void navigate({ to: ".", search: f, replace: true })} />;
 }

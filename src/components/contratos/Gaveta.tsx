@@ -3,7 +3,7 @@ import { AlertTriangle, ExternalLink, FolderOpen, Pencil, Trash2 } from "lucide-
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatarData } from "@/lib/societario/contratos-sociais";
-import { formatarDataTexto, linhaDoTempo, situacaoContrato, type Contrato, type DadosContratos, type Indices } from "@/lib/contratos/contratos";
+import { CATEGORIAS, formatarDataTexto, linhaDoTempo, situacaoContrato, type Contrato, type DadosContratos, type Indices } from "@/lib/contratos/contratos";
 import { Confirmar } from "@/components/societario/Comum";
 import { ROTULO_COMPLIANCE, ROTULO_RENOVACAO, ROTULO_RISCO, SeloDadoPessoal, SeloStatus } from "./Comum";
 
@@ -28,10 +28,12 @@ export function GavetaContrato({ contrato: c, dados, ix, hoje, aoFechar, editar,
       <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
         <SheetHeader>
           <SheetTitle className="font-display text-2xl text-primary">{c.contraparte}</SheetTitle>
-          <SheetDescription className="flex flex-wrap items-center gap-2">
+          <SheetDescription asChild>
+            <div className="flex flex-wrap items-center gap-2">
             <SeloStatus status={sit.status} /><span>{c.tipo}</span>
             {empresas.length > 0 && <span>· {empresas.map((s) => s.sigla).join(", ")}</span>}
             {c.dado_pessoal && <SeloDadoPessoal />}
+            </div>
           </SheetDescription>
         </SheetHeader>
         <div className="mt-4 flex gap-2">
@@ -87,6 +89,7 @@ export function GavetaContrato({ contrato: c, dados, ix, hoje, aoFechar, editar,
               </Fato>
               <Fato rotulo="Razão social da contraparte">{c.razao_social}</Fato>
               <Fato rotulo="CNPJ da contraparte">{c.cnpj_contraparte}</Fato>
+              <Fato rotulo="Categoria">{CATEGORIAS.find((cat) => cat.id === c.categoria)?.titulo ?? c.categoria}</Fato>
               <Fato rotulo="Subcategoria">{c.subcategoria}</Fato>
               <Fato rotulo="Multa">{c.multa}</Fato>
               <Fato rotulo="Exclusividade">{c.exclusividade}</Fato>

@@ -71,6 +71,15 @@ describe("filtros", () => {
 });
 
 describe("CSV e dados pessoais", () => {
+  it("exporta distribuicao como Asset sem alterar o contrato nem o status", () => {
+    const contrato = c({ categoria: "distribuicao" });
+    const antes = { ...contrato };
+    const csv = gerarCsv([contrato], ix, HOJE, false);
+    expect(csv.split("\n")[1]?.split(";")[4]).toBe("Asset");
+    expect(contrato).toEqual(antes);
+    expect(contrato.categoria).toBe("distribuicao");
+    expect(situacaoContrato(contrato, HOJE).status).toBe("Ativo");
+  });
   it("por padrão oculta contraparte, razão social e CNPJ de contratos com dado pessoal", () => {
     const csv = gerarCsv(dados.contratos, ix, HOJE, false);
     expect(csv).toContain(RESERVADO);
