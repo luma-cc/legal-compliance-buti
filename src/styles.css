@@ -254,7 +254,12 @@
 .organograma-rodape { padding-top: 4px; text-align: right; font-size: 7pt; }
 .organograma-rodape .organograma-legenda { flex-wrap: nowrap; gap: 16px; margin-bottom: 4px; font-size: 7pt; }
 .organograma-rodape .organograma-legenda span::before { width: 7px; height: 7px; }
-.organograma-impressao-svg { display: block; width: 277mm; height: 168mm; }
+.organograma-impressao { height: 198mm; display: flex; flex-direction: column; overflow: hidden; }
+.organograma-cabecalho-impressao { height: 16mm; flex: none; }
+.organograma-area-desenho { height: 173mm; flex: none; display: flex; align-items: center; justify-content: center; }
+.organograma-impressao .organograma-vazio { height: 173mm; flex: none; }
+.organograma-rodape { height: 9mm; flex: none; overflow: hidden; }
+.organograma-impressao-svg { display: block; flex: none; }
 .organograma-cartao-svg { --no-barra: var(--organograma-cinza); --no-fundo: var(--organograma-cinza-fundo); }
 .organograma-cartao-svg[data-cor="azul"] { --no-barra: var(--organograma-azul); --no-fundo: var(--organograma-azul-fundo); }
 .organograma-cartao-svg[data-cor="verde"] { --no-barra: var(--organograma-verde); --no-fundo: var(--organograma-verde-fundo); }

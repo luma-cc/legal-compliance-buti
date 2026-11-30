@@ -1,4 +1,5 @@
 import type { LayoutOrganograma, NoVisual } from '@/lib/societario/organograma-visual';
+import { escalaFolhaOrganograma } from '@/lib/societario/organograma-folha';
 import { OrganogramaLegenda } from './OrganogramaLegenda';
 
 function CartaoVetorial({ no, incluirDocumentos }: { no: NoVisual; incluirDocumentos: boolean }) {
@@ -33,20 +34,21 @@ export function OrganogramaImpressao({ layout, periodo, incluirDocumentos, inclu
   incluirLegenda: boolean;
   geradoEm: Date;
 }) {
+  const escala = escalaFolhaOrganograma(layout);
   return <section className="organograma-impressao" aria-label="E.01 Organograma Societário para impressão">
     <div className="organograma-cabecalho-impressao">
       <p>E - EXECUTIVO</p>
       <img src="/assets/butia_investimentos_positivo.svg" alt="Butiá Investimentos" />
       <h1>E.01 Organograma Societário | {periodo}</h1>
     </div>
-    {layout.nos.length ? <svg className="organograma-impressao-svg" viewBox={`0 0 ${layout.largura} ${layout.altura}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sociedades, sócios e percentuais de participação">
+    {layout.nos.length ? <div className="organograma-area-desenho"><svg className="organograma-impressao-svg" width={`${escala.larguraMm}mm`} height={`${escala.alturaMm}mm`} data-fonte-minima-pt={escala.menorFontePt.toFixed(2)} viewBox={`0 0 ${layout.largura} ${layout.altura}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sociedades, sócios e percentuais de participação">
       {layout.ligacoes.map(l => <g key={l.id}>
         <path d={l.d} className="organograma-ligacao" />
         <rect x={l.xEtiqueta} y={l.yEtiqueta} width={l.larguraEtiqueta} height={l.alturaEtiqueta} rx={4} className="organograma-percentual-fundo" />
         <text x={l.xEtiqueta + l.larguraEtiqueta / 2} y={l.yEtiqueta + l.alturaEtiqueta - 5} data-fonte={l.fonteEtiqueta} textAnchor="middle" className="organograma-percentual">{l.percentual}</text>
       </g>)}
       {layout.nos.map(no => <CartaoVetorial key={no.id} no={no} incluirDocumentos={incluirDocumentos} />)}
-    </svg> : <p className="organograma-vazio">Nenhuma participação societária cadastrada para o organograma.</p>}
+    </svg></div> : <p className="organograma-vazio">Nenhuma participação societária cadastrada para o organograma.</p>}
     <footer className="organograma-rodape">
       {incluirLegenda && <OrganogramaLegenda />}
       <p>Gerado em {geradoEm.toLocaleDateString('pt-BR')} {geradoEm.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p>

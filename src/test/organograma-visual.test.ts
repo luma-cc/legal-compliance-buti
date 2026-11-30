@@ -110,7 +110,7 @@ describe('composição completa dos cartões', () => {
     if(!m||!v)throw new Error('Pessoas ausentes');
     const bpsa=layout.nos.find(n=>n.id==='BPSA');
     if(!bpsa)throw new Error('Sociedade ausente');
-    expect(m.x).toBe(v.x);expect(v.y-m.y).toBeCloseTo(.7*(Math.max(bpsa.altura,m.altura)+56));
+    expect(m.x).toBe(v.x);expect(v.y-m.y).toBeCloseTo(Math.max(.7*(Math.max(bpsa.altura,m.altura)+56), m.altura+20));
     expect(layout.ligacoes.map(l=>l.percentual)).toEqual(['4,00%','1,20%']);
   });
 

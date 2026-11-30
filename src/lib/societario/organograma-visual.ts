@@ -129,6 +129,114 @@ export function larguraTextoOrganograma(texto: string, fonte: number): number {
   return Math.ceil([...texto].reduce((s, c) => s + (/^[ilI1., :;|]$/.test(c) ? .3 : /^[MWmw@%]$/.test(c) ? .85 : /^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ0-9]$/.test(c) ? .66 : .56), 0) * fonte);
 }
 
+export const FOLGA_EMPILHADOS = 20;
+export const FOLGA_CONTORNO = 24;
+export const SEPARACAO_SAIDAS = 12;
+
+/** Cards sharing a column keep a visual gap; only drawing coordinates move, never saved positions. */
+function afastarEmpilhados(nos: NoVisual[]) {
+  for (let volta = 0; volta < nos.length; volta++) {
+    let mudou = false;
+    const ordenados = [...nos].sort((a, b) => a.y - b.y || a.x - b.x);
+    for (const [i, b] of ordenados.entries()) for (const a of ordenados.slice(0, i)) {
+      if (a.x >= b.x + b.largura || a.x + a.largura <= b.x) continue;
+      const minimo = a.y + a.altura + FOLGA_EMPILHADOS;
+      if (b.y >= a.y && b.y < minimo) { b.y = minimo; mudou = true; }
+    }
+    if (!mudou) return;
+  }
+}
+
+type Trecho = { a: PontoCanal; b: PontoCanal; origem: string };
+function distanciaTrechos(t: Trecho, u: Trecho): number {
+  const v = t.a.x === t.b.x;
+  if (v !== (u.a.x === u.b.x)) return Infinity;
+  const sobre = v
+    ? Math.min(Math.max(t.a.y, t.b.y), Math.max(u.a.y, u.b.y)) - Math.max(Math.min(t.a.y, t.b.y), Math.min(u.a.y, u.b.y))
+    : Math.min(Math.max(t.a.x, t.b.x), Math.max(u.a.x, u.b.x)) - Math.max(Math.min(t.a.x, t.b.x), Math.min(u.a.x, u.b.x));
+  if (sobre <= 1) return Infinity;
+  return v ? Math.abs(t.a.x - u.a.x) : Math.abs(t.a.y - u.a.y);
+}
+function trechoInvadeCartao(a: PontoCanal, b: PontoCanal, l: LigacaoVisual, nos: NoVisual[]): boolean {
+  return nos.some(n => {
+    const extremo = n.id === l.origem || n.id === l.destino;
+    const f = extremo ? 0 : SEPARACAO_SAIDAS - .5;
+    const fx = extremo ? 0 : FOLGA_CONTORNO - .5;
+    return a.x === b.x
+      ? a.x > n.x - fx && a.x < n.x + n.largura + fx && Math.max(a.y, b.y) > n.y - f && Math.min(a.y, b.y) < n.y + n.altura + f
+      : a.y > n.y - f && a.y < n.y + n.altura + f && Math.max(a.x, b.x) > n.x - f && Math.min(a.x, b.x) < n.x + n.largura + f;
+  });
+}
+
+/** Links leaving one card's base get ordered stems and their own horizontal lanes, 12 px apart, without crossings. */
+export function redistribuirSaidasBase(ligacoes: LigacaoVisual[], nos: NoVisual[]) {
+  const mapa = new Map(nos.map(n => [n.id, n]));
+  const grupos = new Map<string, LigacaoVisual[]>();
+  for (const l of ligacoes) {
+    const o = mapa.get(l.origem); const d = mapa.get(l.destino); const p0 = l.pontos[0]; const pn = l.pontos.at(-1);
+    if (!o || !d || !p0 || !pn || p0.y !== o.y + o.altura || pn.y !== d.y || d.y <= p0.y) continue;
+    grupos.set(o.id, [...(grupos.get(o.id) ?? []), l]);
+  }
+  for (const [id, grupo] of grupos) {
+    if (grupo.length < 2) continue;
+    const o = mapa.get(id); if (!o) continue;
+    const base = o.y + o.altura;
+    const itens = grupo.map(l => ({ l, x2: l.pontos.at(-1)?.x ?? 0, y2: l.pontos.at(-1)?.y ?? 0, x1: 0 })).sort((a, b) => a.x2 - b.x2);
+    const centro = o.x + o.largura / 2;
+    itens.forEach((it, i) => { it.x1 = centro + (i - (itens.length - 1) / 2) * 24; });
+    itens.forEach((it, i) => {
+      const vizinhosOk = (x: number) => itens.every((v, j) => j === i || Math.abs(v.x1 - x) >= SEPARACAO_SAIDAS);
+      if (Math.abs(it.x2 - it.x1) < 24 && it.x2 >= o.x + 12 && it.x2 <= o.x + o.largura - 12 && vizinhosOk(it.x2)) it.x1 = it.x2;
+    });
+    const esquerda = itens.filter(it => it.x2 < it.x1).sort((a, b) => a.x1 - b.x1);
+    const direita = itens.filter(it => it.x2 > it.x1).sort((a, b) => a.x1 - b.x1);
+    const yMin = base + SEPARACAO_SAIDAS;
+    const yMax = Math.min(...grupo.map(l => l.yEtiqueta - 4), ...itens.map(it => it.y2 - SEPARACAO_SAIDAS));
+    const faixas = Math.max(esquerda.length, direita.length);
+    if (yMin + (faixas - 1) * SEPARACAO_SAIDAS > yMax) continue;
+    const yFaixa = new Map<LigacaoVisual, number>();
+    esquerda.forEach((it, i) => yFaixa.set(it.l, yMin + i * SEPARACAO_SAIDAS));
+    direita.forEach((it, i) => yFaixa.set(it.l, yMin + (direita.length - 1 - i) * SEPARACAO_SAIDAS));
+    const novos = new Map(itens.map(it => {
+      const y = yFaixa.get(it.l);
+      const pts: PontoCanal[] = y === undefined ? [{ x: it.x1, y: base }, { x: it.x2, y: it.y2 }] : [{ x: it.x1, y: base }, { x: it.x1, y }, { x: it.x2, y }, { x: it.x2, y: it.y2 }];
+      return [it.l, pts];
+    }));
+    const etiquetas = ligacoes.filter(l => !grupo.includes(l));
+    const valido = [...novos].every(([l, pts]) => pts.every((b, k) => {
+      const a = pts[k - 1]; if (!a) return true;
+      if (trechoInvadeCartao(a, b, l, nos)) return false;
+      return !etiquetas.some(e => Math.max(a.x, b.x) > e.xEtiqueta && Math.min(a.x, b.x) < e.xEtiqueta + e.larguraEtiqueta && Math.max(a.y, b.y) > e.yEtiqueta && Math.min(a.y, b.y) < e.yEtiqueta + e.alturaEtiqueta);
+    }));
+    if (valido) for (const [l, pts] of novos) l.pontos = pts;
+  }
+}
+
+/** Interior segments of links leaving the same card are nudged apart; ports and card entries stay fixed. */
+export function separarTrechos(ligacoes: LigacaoVisual[], nos: NoVisual[]) {
+  const colocados: Trecho[] = [];
+  for (const l of ligacoes) {
+    const pts = l.pontos;
+    for (let k = 2; k < pts.length - 1; k++) {
+      const a = pts[k - 1]; const b = pts[k]; const antes = pts[k - 2]; const depois = pts[k + 1];
+      if (!a || !b || !antes || !depois) continue;
+      const vertical = a.x === b.x;
+      if ((antes.x === a.x) === vertical || (b.x === depois.x) === vertical) continue;
+      const conflito = (pa: PontoCanal, pb: PontoCanal) => colocados.some(t => t.origem === l.origem && distanciaTrechos({ a: pa, b: pb, origem: l.origem }, t) < SEPARACAO_SAIDAS - .01);
+      if (!conflito(a, b)) continue;
+      for (const passo of [1, -1, 2, -2, 3, -3, 4, -4]) {
+        const d = passo * SEPARACAO_SAIDAS;
+        const na = vertical ? { x: a.x + d, y: a.y } : { x: a.x, y: a.y + d };
+        const nb = vertical ? { x: b.x + d, y: b.y } : { x: b.x, y: b.y + d };
+        if (!vertical && (na.y < Math.min(antes.y, depois.y) || na.y > Math.max(antes.y, depois.y))) continue;
+        if (conflito(na, nb) || trechoInvadeCartao(na, nb, l, nos) || trechoInvadeCartao(antes, na, l, nos) || trechoInvadeCartao(nb, depois, l, nos)) continue;
+        pts[k - 1] = na; pts[k] = nb; break;
+      }
+    }
+    for (let k = 1; k < pts.length; k++) { const a = pts[k - 1]; const b = pts[k]; if (a && b) colocados.push({ a, b, origem: l.origem }); }
+  }
+}
+
 /** Content-sized cards and cumulative integer layers preserve saved logical coordinates. */
 export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao = false, opcoes: OpcoesVisuais = {}): LayoutOrganograma {
   if (!grafo.nos.length) return { nos: [], ligacoes: [], camadas: [], largura: 0, altura: 0, passoX: 0, ysCamadas: [] };
@@ -177,6 +285,7 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
     n.x = margem + ((p?.coluna ?? 0) - minColuna) * passoX;
     n.y = (ys.get(base) ?? margem) + fracao * ((ys.get(base + 1) ?? margem) - (ys.get(base) ?? margem));
   });
+  afastarEmpilhados(nos);
   const largura = Math.max(...nos.map(n => n.x + n.largura)) + margem;
   const altura = Math.max(...nos.map(n => n.y + n.altura)) + margem;
   const camadas = [...new Set(nos.map(n => n.camadaVisual))].sort((a,b) => a-b).map(camada => ({ camada, nos: nos.filter(n => n.camadaVisual === camada) }));
@@ -249,6 +358,9 @@ export function posicionarOrganogramaVisual(grafo: GrafoOrganograma, impressao =
     }
     return { ...l, pontos, d: caminhoArredondado(pontos) };
   });
+  redistribuirSaidasBase(ligacoes, nos);
+  separarTrechos(ligacoes, nos);
+  for (const l of ligacoes) l.d = caminhoArredondado(l.pontos);
   const ysCamadas = [...ys.entries()].sort((a,b) => a[0]-b[0]).map(([camada, y]) => ({ camada, y }));
   return { nos, ligacoes, camadas, largura, altura, passoX, ysCamadas };
 }
