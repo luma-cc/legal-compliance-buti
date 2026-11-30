@@ -1,4 +1,4 @@
 - Keep Contratos Phase 2 isolated from Societário: reuse its browser-safe URI/pagination helpers, never call its mutating functions.
 - Use authorized server functions and GET-only SharePoint helpers; never log personal fields or provider bodies.
 - Reserve readings before inference, enforce the enabled flag on both reservation and execution, and consume native SDK streams without timeouts or automatic inference replays.
-- Process at most ten durable reservations per batch sequentially from the browser; only the atomic SECURITY INVOKER review function applies selected fields and derived records.
+- Process at most ten durable reservations per batch sequentially from the browser; only the atomic SECURITY INVOKER review function applies selected fields and derived records.- File types come from `classificarArquivo` (name rules + only root/contract-named subfolders); "outro" never counts as a document or AI candidate. Reclassification goes through `reclassificar_arquivos_contratos`, keeping `tipo_anterior` so it can be undone without deleting rows.

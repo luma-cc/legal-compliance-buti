@@ -1,9 +1,9 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { AlertTriangle, ExternalLink, FolderOpen, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatarData } from "@/lib/societario/contratos-sociais";
-import { CATEGORIAS, formatarDataTexto, linhaDoTempo, situacaoContrato, type Contrato, type DadosContratos, type Indices } from "@/lib/contratos/contratos";
+import { CATEGORIAS, formatarDataTexto, linhaDoTempo, situacaoContrato, type ArquivoContrato, type Contrato, type DadosContratos, type Indices } from "@/lib/contratos/contratos";
 import { Confirmar } from "@/components/societario/Comum";
 import { ROTULO_COMPLIANCE, ROTULO_RENOVACAO, ROTULO_RISCO, SeloDadoPessoal, SeloStatus } from "./Comum";
 import { LeituraContratoIA } from "./LeituraContratoIA";
@@ -101,20 +101,38 @@ export function GavetaContrato({ contrato: c, dados, ix, hoje, aoFechar, editar,
             {c.obs && <p className="whitespace-pre-wrap text-sm"><span className="text-muted-foreground">Obs.: </span>{c.obs}</p>}
           </Bloco>
           <Bloco titulo="Documentos">
-            {arquivos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum documento ligado.</p> : (
-              <ul className="space-y-1 text-sm">
-                {arquivos.map((f) => (
-                  <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                    <span className="min-w-0 truncate">{f.web && f.status_rede !== "removido" ? <a className="text-primary underline-offset-2 hover:underline" href={f.web} target="_blank" rel="noreferrer">{f.nome || "Documento"} <ExternalLink className="inline h-3 w-3" /></a> : (f.nome || "Documento")}{f.status_rede === "removido" && <span className="ml-2 text-xs text-muted-foreground">Sumiu da pasta</span>}</span>
-                    <span className="shrink-0 text-muted-foreground">{f.tipo ?? "—"} · {formatarDataTexto(f.data_texto)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {arquivos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum documento ligado.</p> : <DocumentosAgrupados arquivos={arquivos} />}
             {c.pasta_web && <Button asChild size="sm" variant="outline"><a href={c.pasta_web} target="_blank" rel="noreferrer"><FolderOpen className="h-4 w-4" />Abrir pasta na rede</a></Button>}
           </Bloco>
         </div>
       </SheetContent>
     </Sheet>
   );
+}
+
+const ORDEM_TIPOS = ["contrato", "aditivo", "reajuste", "renovacao", "distrato", "anexo", "minuta"] as const;
+const ROTULO_TIPO: Record<string, string> = { contrato: "Contratos", aditivo: "Aditivos", reajuste: "Reajustes", renovacao: "Renovações", distrato: "Distratos", anexo: "Anexos", minuta: "Minutas", sem: "Sem tipo" };
+const MAX_GRUPO = 30;
+function DocumentosAgrupados({ arquivos }: { arquivos: ArquivoContrato[] }) {
+  const grupos = [...ORDEM_TIPOS, "sem"].map((t) => ({ tipo: t, itens: arquivos.filter((f) => (f.tipo ?? "sem") === t) })).filter((g) => g.itens.length > 0);
+  const outros = arquivos.filter((f) => f.tipo === "outro");
+  return <div className="space-y-3">
+    {grupos.map((g) => <div key={g.tipo}><p className="mb-1 text-xs font-medium uppercase text-muted-foreground">{ROTULO_TIPO[g.tipo]} ({g.itens.length})</p><ListaDocs itens={g.itens} /></div>)}
+    {outros.length > 0 && <details><summary className="cursor-pointer text-xs font-medium uppercase text-muted-foreground">Outros arquivos ({outros.length})</summary><div className="mt-1"><ListaDocs itens={outros} /></div></details>}
+  </div>;
+}
+function ListaDocs({ itens }: { itens: ArquivoContrato[] }) {
+  const [todos, setTodos] = useState(false);
+  const visiveis = todos ? itens : itens.slice(0, MAX_GRUPO);
+  return <>
+    <ul className="space-y-1 text-sm">
+      {visiveis.map((f) => (
+        <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <span className="min-w-0 truncate">{f.web && f.status_rede !== "removido" ? <a className="text-primary underline-offset-2 hover:underline" href={f.web} target="_blank" rel="noreferrer">{f.nome || "Documento"} <ExternalLink className="inline h-3 w-3" /></a> : (f.nome || "Documento")}{f.status_rede === "removido" && <span className="ml-2 text-xs text-muted-foreground">Sumiu da pasta</span>}</span>
+          <span className="shrink-0 text-muted-foreground">{formatarDataTexto(f.data_texto)}</span>
+        </li>
+      ))}
+    </ul>
+    {itens.length > MAX_GRUPO && <button type="button" className="mt-1 text-xs text-primary hover:underline" onClick={() => setTodos((v) => !v)}>{todos ? "Mostrar menos" : `Ver todos (${itens.length})`}</button>}
+  </>;
 }

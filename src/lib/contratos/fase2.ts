@@ -8,7 +8,7 @@ export const MAX_LOTE = 10;
 export const MAX_PAGINAS = 20;
 export const MAX_BYTES = 20 * 1024 * 1024;
 export const categoriaSchema = z.enum(["fornecedor", "parceria", "mfo", "distribuicao", "gente"]);
-export const tipoArquivoSchema = z.enum(["contrato", "aditivo", "reajuste", "distrato", "anexo", "minuta", "renovacao"]);
+export const tipoArquivoSchema = z.enum(["contrato", "aditivo", "reajuste", "distrato", "anexo", "minuta", "renovacao", "outro"]);
 const texto = z.string().max(10000).nullable();
 const resumo = z.string().max(10000).refine((s) => {
   const frases = s.match(/[^.!?]+[.!?]+(?:\s|$)/g) ?? [];
@@ -47,12 +47,39 @@ export function exigirIA(valor: string | null | undefined): void {
 export async function executarComChave<T>(valor: string | null | undefined, executar: () => Promise<T>): Promise<T> {
   exigirIA(valor); return executar();
 }
-export function deduzirTipoArquivo(nome: string): z.infer<typeof tipoArquivoSchema> {
-  const n = normalizarNomeArquivo(nome);
+export type TipoArquivo = z.infer<typeof tipoArquivoSchema>;
+/** Classifica pelo nome do arquivo, sem diferenciar maiúsculas e acentos; ordem de precedência fixa. */
+export function deduzirTipoArquivo(nome: string): TipoArquivo {
+  const n = ` ${normalizarNomeArquivo(nome).replace(/\.[a-z0-9]{2,5}$/, "").replace(/[_\-.()\[\]]+/g, " ")} `;
   if (/distrato|rescis/.test(n)) return "distrato";
+  if (/aditivo|termo adit| ta /.test(n)) return "aditivo";
   if (/reajuste|repactua/.test(n)) return "reajuste";
-  if (/aditivo|\bta\b|termo adit/.test(n)) return "aditivo";
-  return "contrato";
+  if (/renovacao/.test(n)) return "renovacao";
+  if (/minuta|draft/.test(n)) return "minuta";
+  if (/contrato|acordo|termo de adesao| mou |memorando|apolice|gestao/.test(n)) return "contrato";
+  if (/anexo|adendo/.test(n)) return "anexo";
+  return "outro";
+}
+export const TIPOS_CANDIDATOS_IA: readonly TipoArquivo[] = ["contrato", "aditivo", "reajuste", "distrato", "renovacao"];
+/** Subpasta cujo nome indica documentos contratuais. */
+export function subpastaContratual(nome: string): boolean {
+  return /contrato|aditivo|assinad|minuta|distrato|reajuste|renovacao|mou|acordo/.test(normalizarNomeArquivo(nome));
+}
+/** Raiz da pasta da contraparte ou alguma subpasta contratual no caminho; o resto vira "outro". */
+export function classificarArquivo(nome: string, subpastas: readonly string[] = []): TipoArquivo {
+  if (subpastas.length > 0 && !subpastas.some(subpastaContratual)) return "outro";
+  return deduzirTipoArquivo(nome);
+}
+export interface MudancaTipo { id: string; categoria: string; de: string | null; para: TipoArquivo }
+export function previaReclassificacao(arquivos: { id: string; contrato_id: string; nome: string | null; tipo: string | null; uri: string | null }[], categoriaPor: Map<string, string>, subpastasPorUri: Map<string, string[]>) {
+  const mudancas: MudancaTipo[] = [];
+  for (const a of arquivos) {
+    const para = classificarArquivo(a.nome ?? "", (a.uri && subpastasPorUri.get(a.uri)) || []);
+    if (para !== a.tipo) mudancas.push({ id: a.id, categoria: categoriaPor.get(a.contrato_id) ?? "—", de: a.tipo, para });
+  }
+  const porCategoria: Record<string, { mudam: number; viramOutro: number }> = {};
+  for (const m of mudancas) { const c = (porCategoria[m.categoria] ??= { mudam: 0, viramOutro: 0 }); c.mudam++; if (m.para === "outro") c.viramOutro++; }
+  return { mudancas, total: mudancas.length, viramOutro: mudancas.filter((m) => m.para === "outro").length, porCategoria };
 }
 export function ignorarPasta(nome: string): boolean {
   return /^(em analise|x\s*-\s*ex|contrato padr|z\.)/.test(normalizarNomeArquivo(nome));
@@ -70,7 +97,7 @@ export const PASTAS_MONITORADAS = [
   { caminho: "COMERCIAL/Distribuição/Contratos/Alocadores", categoria: "distribuicao", tipo: "Distribuidor", empresa: null, subcategoria: "Alocadores" },
   { caminho: "ADMINISTRATIVO/Gente/Contratos", categoria: "gente", tipo: "Colaborador", empresa: "BGI", subcategoria: null },
 ] as const;
-export interface ArquivoRede { itemId: string; nome: string; uri: string; web: string | null; modificadoEm: string | null }
+export interface ArquivoRede { itemId: string; nome: string; subpastas?: string[]; uri: string; web: string | null; modificadoEm: string | null }
 export interface ArquivoExistente { id: string; nome: string | null; uri: string | null; web: string | null; status_rede?: string; modificado_rede_em?: string | null }
 export function compararArquivosRede(atuais: ArquivoRede[], existentes: ArquivoExistente[]) {
   const usados = new Set<string>();
@@ -90,7 +117,7 @@ export function compararArquivosRede(atuais: ArquivoRede[], existentes: ArquivoE
   return { presentes, sumidos, contadores: { encontrados: atuais.length, novos: presentes.filter((p) => !p.existente).length, sumidos: sumidos.length, semAlteracao: presentes.filter((p) => p.existente && !p.alterado).length, atualizados: presentes.filter((p) => p.alterado).length } };
 }
 export function documentosElegiveis(arquivos: ArquivoContrato[]) {
-  return arquivos.filter((a) => a.status_rede !== "removido" && a.uri && /\.pdf$/i.test(a.nome ?? "") && ["contrato", "aditivo"].includes(a.tipo ?? deduzirTipoArquivo(a.nome ?? "")));
+  return arquivos.filter((a) => a.status_rede !== "removido" && a.uri && /\.pdf$/i.test(a.nome ?? "") && TIPOS_CANDIDATOS_IA.includes((a.tipo ?? deduzirTipoArquivo(a.nome ?? "")) as TipoArquivo));
 }
 export function previaLote(contratos: Contrato[], arquivos: ArquivoContrato[], incluirPessoais = false) {
   const candidatos = contratos.filter((c) => (incluirPessoais || !c.dado_pessoal) && documentosElegiveis(arquivos.filter((a) => a.contrato_id === c.id)).length > 0)

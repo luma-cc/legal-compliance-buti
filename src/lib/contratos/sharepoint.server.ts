@@ -30,17 +30,17 @@ export async function listarGraph(caminho: string): Promise<Item[]> {
 export async function arquivosDaPasta(uri: string): Promise<ArquivoRede[]> {
   const { driveId, itemId } = extrairPastaSharePoint(uri);
   const arquivos: ArquivoRede[] = [], vistos = new Set<string>();
-  async function visitar(id: string, nivel: number) {
+  async function visitar(id: string, nivel: number, subpastas: string[]) {
     if (vistos.has(id)) return;
     if (vistos.size >= 200) throw new Error("A pasta excede o limite de subpastas por verificação.");
     vistos.add(id);
     const itens = await listarGraph(`/drives/${encodeURIComponent(driveId)}/items/${encodeURIComponent(id)}/children`);
     for (const item of itens) {
-      if (item.file) arquivos.push({ itemId: item.id, nome: item.name, web: item.webUrl ?? null, uri: `file:///${driveId}/${item.id}`, modificadoEm: item.lastModifiedDateTime ?? null });
-      else if (item.folder && nivel < 3 && !ignorarPasta(item.name)) await visitar(item.id, nivel + 1);
+      if (item.file) arquivos.push({ itemId: item.id, nome: item.name, web: item.webUrl ?? null, uri: `file:///${driveId}/${item.id}`, modificadoEm: item.lastModifiedDateTime ?? null, subpastas });
+      else if (item.folder && nivel < 3 && !ignorarPasta(item.name)) await visitar(item.id, nivel + 1, [...subpastas, item.name]);
     }
   }
-  await visitar(itemId, 0); return arquivos;
+  await visitar(itemId, 0, []); return arquivos;
 }
 export interface ContraparteNova { nome: string; categoria: string; tipo: string; subcategoria: string | null; empresa: string | null; uri: string; web: string | null; caminho: string }
 export async function buscarPastasNovas(categoria: string | undefined, existentes: { pasta_uri: string | null; categoria: string; contraparte: string }[]) {

@@ -374,8 +374,10 @@ export type Database = {
           modificado_rede_em: string | null
           nome: string | null
           ordem: number | null
+          reclassificado_em: string | null
           status_rede: string
           tipo: string | null
+          tipo_anterior: string | null
           uri: string | null
           web: string | null
         }
@@ -386,8 +388,10 @@ export type Database = {
           modificado_rede_em?: string | null
           nome?: string | null
           ordem?: number | null
+          reclassificado_em?: string | null
           status_rede?: string
           tipo?: string | null
+          tipo_anterior?: string | null
           uri?: string | null
           web?: string | null
         }
@@ -398,8 +402,10 @@ export type Database = {
           modificado_rede_em?: string | null
           nome?: string | null
           ordem?: number | null
+          reclassificado_em?: string | null
           status_rede?: string
           tipo?: string | null
+          tipo_anterior?: string | null
           uri?: string | null
           web?: string | null
         }
@@ -927,6 +933,11 @@ export type Database = {
       decidir_leitura_ia_contrato: {
         Args: { p_aprovar: boolean; p_campos: string[]; p_leitura_id: string }
         Returns: undefined
+      }
+      desfazer_reclassificacao_contratos: { Args: never; Returns: number }
+      reclassificar_arquivos_contratos: {
+        Args: { p_mudancas: Json }
+        Returns: number
       }
       sincronizar_arquivos_contrato: {
         Args: { p_arquivos: Json; p_contrato: string; p_sumidos: string[] }

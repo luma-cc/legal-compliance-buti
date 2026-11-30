@@ -45,7 +45,7 @@ const mfo = c({ id: "c2", codigo: "ct-2", contraparte: "Fulano de Tal", razao_so
 const dados: DadosContratos = {
   contratos: [base, mfo, c({ id: "c3", codigo: "ct-3", contraparte: "Parceiro X", categoria: "parceria", tipo: "Parceiro", compliance_aprovado: "pendente", objeto: "Indicação", resumo: null, subcategoria: null })],
   empresas: [{ contrato_id: "c1", sociedade_id: "s1" }, { contrato_id: "c2", sociedade_id: "s2" }],
-  aditivos: [], arquivos: [{ id: "f1", contrato_id: "c1", ordem: 1, nome: "contrato.pdf", tipo: "contrato", data_texto: null, uri: null, web: null, status_rede: "presente", modificado_rede_em: null }],
+  aditivos: [], arquivos: [{ id: "f1", contrato_id: "c1", ordem: 1, nome: "contrato.pdf", tipo: "contrato", data_texto: null, uri: null, web: null, status_rede: "presente", modificado_rede_em: null, tipo_anterior: null, reclassificado_em: null }],
   sociedades: [{ id: "s1", sigla: "BGI", nome: "BGI", cnpj: null, externa: false }, { id: "s2", sigla: "BTA", nome: "BTA", cnpj: null, externa: false }],
 };
 const ix = indexar(dados);

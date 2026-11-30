@@ -115,7 +115,7 @@ export function filtrarContratos(lista: Contrato[], f: FiltrosContratos, ix: Ind
       if (f.compliance === "pendente_calc" ? !compliancePendente(c) : (c.compliance_aprovado ?? "") !== f.compliance) return false;
     }
     if (f.revisar && !c.revisar_motivo?.trim()) return false;
-    if (f.semdoc && (ix.arquivosPor.get(c.id)?.length ?? 0) > 0) return false;
+    if (f.semdoc && documentosContados(ix, c.id) > 0) return false;
     return true;
   });
 }
@@ -128,7 +128,7 @@ export function indicadores(lista: Contrato[], ix: Indices, hoje: string) {
     ativos: n("Ativo"), aVencer: n("A vencer"), vencidos: n("Vencido"), renovados: n("Renovado (automático)"), aConfirmar: n("A confirmar"),
     compliancePendente: lista.filter(compliancePendente).length,
     revisar: lista.filter((c) => !!c.revisar_motivo?.trim()).length,
-    semDocumento: lista.filter((c) => (ix.arquivosPor.get(c.id)?.length ?? 0) === 0).length,
+    semDocumento: lista.filter((c) => documentosContados(ix, c.id) === 0).length,
   };
 }
 
@@ -175,4 +175,9 @@ export function gerarCsv(lista: Contrato[], ix: Indices, hoje: string, incluirPe
       situacaoContrato(c, hoje).fimPeriodo ?? "", c.renovacao, situacaoContrato(c, hoje).status, c.compliance_aprovado, ix.aditivosPor.get(c.id)?.length ?? 0].map(esc).join(";");
   });
   return [cab.join(";"), ...linhas].join("\n");
+}
+
+/** Arquivos de tipo "outro" (cadastro, extratos etc.) não contam como documento do contrato. */
+export function documentosContados(ix: Pick<Indices, "arquivosPor">, contratoId: string): number {
+  return (ix.arquivosPor.get(contratoId) ?? []).filter((a) => a.tipo !== "outro").length;
 }

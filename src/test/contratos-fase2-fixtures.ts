@@ -12,7 +12,7 @@ export const contratoTeste: Contrato = {
   empresas_confirmadas: false, analisado_ia_em: null, pasta_uri: "file:///b!teste/pasta", pasta_web: null, revisar_motivo: null, dado_pessoal: false,
   criado_em: "2026-11-30T18:00:00Z", atualizado_em: "2026-11-30T18:00:00Z",
 };
-export const arquivoTeste: ArquivoContrato = { id: FID, contrato_id: CID, ordem: 1, nome: "contrato.pdf", tipo: "contrato", data_texto: null, uri: "file:///b!teste/arquivo", web: null, status_rede: "presente", modificado_rede_em: null };
+export const arquivoTeste: ArquivoContrato = { id: FID, contrato_id: CID, ordem: 1, nome: "contrato.pdf", tipo: "contrato", data_texto: null, uri: "file:///b!teste/arquivo", web: null, status_rede: "presente", modificado_rede_em: null, tipo_anterior: null, reclassificado_em: null };
 export const resultadoTeste: ResultadoIAContrato = {
   campos: { razao_social: "Proposta", cnpj_contraparte: null, objeto: "Prestação de serviços", resumo: null, inicio: null, vencimento_tipo: null, vencimento: null, renovacao: null, renovacao_meses: null, aviso: null, aviso_dias: null, reajuste: null, multa: null, exclusividade: null },
   arquivo_principal: FID, arquivos: [{ id: FID, tipo: "contrato" }], empresas: ["BGI"], aditivos: [], nao_encontrados: ["cnpj_contraparte"],

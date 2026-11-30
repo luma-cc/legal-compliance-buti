@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { FolderSync, Search, ScanText } from "lucide-react";
+import { FolderSync, Search, ScanText, Tags, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Confirmar } from "@/components/societario/Comum";
 import { categoriaSchema, IA_DESATIVADA } from "@/lib/contratos/fase2";
 import { CHAVE_FASE2, fase2Query } from "@/lib/contratos/fase2-query";
 import { CHAVE_CONTRATOS, type DadosContratos } from "@/lib/contratos/contratos";
-import { buscarContrapartesNovas, cadastrarContrapartesNovas, cancelarReservasContratos, executarLeituraContrato, prepararLeiturasContratos, previaLeituraLote, verificarPastasContratos } from "@/lib/contratos/fase2.functions";
+import { buscarContrapartesNovas, cadastrarContrapartesNovas, cancelarReservasContratos, executarLeituraContrato, prepararLeiturasContratos, previaLeituraLote, verificarPastasContratos, previaReclassificarArquivos, aplicarReclassificacaoArquivos, desfazerReclassificacaoArquivos } from "@/lib/contratos/fase2.functions";
 import { RevisaoContratoIA } from "./RevisaoContratoIA";
 
 type Novas = Awaited<ReturnType<typeof buscarContrapartesNovas>>;
 type Verificacao = Awaited<ReturnType<typeof verificarPastasContratos>>;
+type Reclass = Awaited<ReturnType<typeof previaReclassificarArquivos>>;
 type Previa = Awaited<ReturnType<typeof previaLeituraLote>>;
 
 export function RedeContratos({ categoria, dados }: { categoria?: string | undefined; dados: DadosContratos }) {
@@ -24,6 +25,9 @@ export function RedeContratos({ categoria, dados }: { categoria?: string | undef
   const [novas, setNovas] = useState<Novas | null>(null), [selecionadas, setSelecionadas] = useState<string[]>([]), [resultado, setResultado] = useState<Verificacao | null>(null);
   const [loteAberto, setLoteAberto] = useState(false), [pessoais, setPessoais] = useState(false), [pessoaisConfirmados, setPessoaisConfirmados] = useState(false), [lote, setLote] = useState<Previa | null>(null);
   const [revisaoId, setRevisaoId] = useState<string | null>(null);
+  const prevReclass = useServerFn(previaReclassificarArquivos), aplicarReclass = useServerFn(aplicarReclassificacaoArquivos), desfazerReclass = useServerFn(desfazerReclassificacaoArquivos);
+  const [reclass, setReclass] = useState<Reclass | null>(null), [desfazerAberto, setDesfazerAberto] = useState(false);
+  const podeDesfazer = dados.arquivos.some((a) => a.reclassificado_em);
   const filtro = cat.success ? { categoria: cat.data } : {};
   async function operar(acao: () => Promise<void>) {
     setOcupado(true); setErro(""); setMensagem("");
@@ -36,6 +40,13 @@ export function RedeContratos({ categoria, dados }: { categoria?: string | undef
   async function buscarNovas() { await operar(async () => { const r = await buscar({ data: filtro }); setNovas(r); setSelecionadas([]); }); }
   async function salvarNovas() {
     await operar(async () => { const r = await cadastrar({ data: { ...filtro, uris: selecionadas, confirmado: true } }); setMensagem(`${r.criadas} contraparte(s) cadastrada(s) para revisão.`); setNovas(null); await qc.invalidateQueries({ queryKey: CHAVE_CONTRATOS }); });
+  }
+  async function verReclassificacao() { await operar(async () => { setReclass(await prevReclass({ data: filtro })); }); }
+  async function confirmarReclassificacao() {
+    await operar(async () => { const r = await aplicarReclass({ data: { ...filtro, confirmado: true } }); setReclass(null); setMensagem(`${r.alterados} arquivo(s) reclassificado(s). Nada foi apagado.`); await qc.invalidateQueries({ queryKey: CHAVE_CONTRATOS }); });
+  }
+  async function confirmarDesfazer() {
+    await operar(async () => { const r = await desfazerReclass({ data: { confirmado: true } }); setDesfazerAberto(false); setMensagem(`${r.restaurados} arquivo(s) voltaram ao tipo anterior.`); await qc.invalidateQueries({ queryKey: CHAVE_CONTRATOS }); });
   }
   async function atualizarPrevia(incluir: boolean) {
     if (!cat.success) return;
@@ -68,6 +79,8 @@ export function RedeContratos({ categoria, dados }: { categoria?: string | undef
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="outline" disabled={ocupado} onClick={() => void conferirPastas()}><FolderSync className="h-4 w-4" />Verificar pastas</Button>
       <Button variant="outline" disabled={ocupado} onClick={() => void buscarNovas()}><Search className="h-4 w-4" />Buscar contrapartes novas</Button>
+      <Button variant="outline" disabled={ocupado} onClick={() => void verReclassificacao()}><Tags className="h-4 w-4" />Reclassificar arquivos já ligados</Button>
+      {podeDesfazer && <Button variant="ghost" disabled={ocupado} onClick={() => setDesfazerAberto(true)}><Undo2 className="h-4 w-4" />Desfazer reclassificação</Button>}
       {categoria && <Button variant="outline" disabled={!data.habilitada || ocupado || reservaAtiva} onClick={() => { setLoteAberto(true); setPessoais(false); setPessoaisConfirmados(false); void atualizarPrevia(false); }}><ScanText className="h-4 w-4" />Ler lote</Button>}
     </div>
     {!data.habilitada && <p className="text-xs text-muted-foreground">{IA_DESATIVADA}</p>}
@@ -84,6 +97,21 @@ export function RedeContratos({ categoria, dados }: { categoria?: string | undef
       <ul className="mt-2 divide-y">{leituras.map((l) => <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{dados.contratos.find((c) => c.id === l.contrato_id)?.codigo} · {l.status.replaceAll("_", " ")}</span><Button size="sm" variant="outline" onClick={() => setRevisaoId(l.id)}>{l.status === "pendente_revisao" ? "Revisar" : "Consultar"}</Button></li>)}</ul>
     </details>}
     {reservaAtiva && !ocupado && <p className="text-xs text-muted-foreground">Há uma leitura reservada ou em andamento. Leituras interrompidas não são repetidas automaticamente.</p>}
+    <Dialog open={reclass !== null} onOpenChange={(v) => { if (!v && !ocupado) setReclass(null); }}><DialogContent className="sm:max-w-lg">
+      <DialogHeader><DialogTitle>Prévia da reclassificação</DialogTitle></DialogHeader>
+      {reclass && <div className="space-y-3 text-sm">
+        <p>{reclass.total} arquivo(s) mudam de tipo; {reclass.viramOutro} passam a "outro". Nenhum arquivo é apagado e o tipo anterior fica guardado para desfazer.</p>
+        {reclass.total > 0 && <table className="w-full text-xs"><thead><tr className="text-left text-muted-foreground"><th>Categoria</th><th>Mudam</th><th>Viram "outro"</th></tr></thead>
+          <tbody>{Object.entries(reclass.porCategoria).map(([c, v]) => <tr key={c} className="border-t"><td className="py-1">{c === "distribuicao" ? "Asset" : c}</td><td>{v.mudam}</td><td>{v.viramOutro}</td></tr>)}</tbody></table>}
+        {reclass.pastasFalharam > 0 && <p className="text-xs text-muted-foreground">{reclass.pastasFalharam} pasta(s) não puderam ser consultadas; seus arquivos foram avaliados só pelo nome.</p>}
+        <div className="flex justify-end gap-2"><Button variant="outline" disabled={ocupado} onClick={() => setReclass(null)}>Cancelar</Button><Button disabled={ocupado || reclass.total === 0} onClick={() => void confirmarReclassificacao()}>Confirmar reclassificação</Button></div>
+      </div>}
+    </DialogContent></Dialog>
+    <Dialog open={desfazerAberto} onOpenChange={(v) => { if (!ocupado) setDesfazerAberto(v); }}><DialogContent className="sm:max-w-md">
+      <DialogHeader><DialogTitle>Desfazer reclassificação</DialogTitle></DialogHeader>
+      <p className="text-sm">Todos os arquivos reclassificados voltam ao tipo anterior.</p>
+      <div className="flex justify-end gap-2"><Button variant="outline" disabled={ocupado} onClick={() => setDesfazerAberto(false)}>Cancelar</Button><Button disabled={ocupado} onClick={() => void confirmarDesfazer()}>Desfazer</Button></div>
+    </DialogContent></Dialog>
     <Dialog open={novas !== null} onOpenChange={(v) => { if (!v && !ocupado) setNovas(null); }}><DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
       <DialogHeader><DialogTitle>Revisar contrapartes novas</DialogTitle></DialogHeader>
       {novas?.falhas.map((f) => <p key={f} role="alert" className="text-sm text-destructive">{f}</p>)}

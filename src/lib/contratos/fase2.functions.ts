@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireAuthorizedUser } from "@/lib/auth/authorized-middleware";
-import { categoriaSchema, campoRevisaoSchema, compararArquivosRede, deduzirTipoArquivo, documentosElegiveis, exigirIA, IA_DESATIVADA, MAX_LOTE, MODELO_CONTRATOS, previaLote, resultadoSchema } from "./fase2";
+import { categoriaSchema, campoRevisaoSchema, classificarArquivo, compararArquivosRede, previaReclassificacao, documentosElegiveis, exigirIA, IA_DESATIVADA, MAX_LOTE, MODELO_CONTRATOS, previaLote, resultadoSchema } from "./fase2";
 
 type DB = SupabaseClient<Database>;
 const ERRO = "Não foi possível concluir a operação de contratos. Tente novamente.";
@@ -52,7 +52,7 @@ export const verificarPastasContratos = createServerFn({ method: "POST" }).middl
       try {
         const atuais = await arquivosDaPasta(c.pasta_uri);
         const comp = compararArquivosRede(atuais, arquivos.filter((a) => a.contrato_id === c.id));
-        conferir(await db.rpc("sincronizar_arquivos_contrato", { p_contrato: c.id, p_arquivos: comp.presentes.map((p) => ({ id: p.existente?.id ?? null, nome: p.arquivo.nome, tipo: deduzirTipoArquivo(p.arquivo.nome), uri: p.arquivo.uri, web: p.arquivo.web, modificado_em: p.arquivo.modificadoEm })), p_sumidos: comp.sumidos.map((a) => a.id) }));
+        conferir(await db.rpc("sincronizar_arquivos_contrato", { p_contrato: c.id, p_arquivos: comp.presentes.map((p) => ({ id: p.existente?.id ?? null, nome: p.arquivo.nome, tipo: classificarArquivo(p.arquivo.nome, p.arquivo.subpastas), uri: p.arquivo.uri, web: p.arquivo.web, modificado_em: p.arquivo.modificadoEm })), p_sumidos: comp.sumidos.map((a) => a.id) }));
         resultados.push({ contratoId: c.id, codigo: c.codigo, contadores: comp.contadores, erro: false });
       } catch { resultados.push({ contratoId: c.id, codigo: c.codigo, contadores: null, erro: true }); }
     }
@@ -157,4 +157,39 @@ export const decidirLeituraContrato = createServerFn({ method: "POST" }).middlew
     const decisao = await context.supabase.rpc("decidir_leitura_ia_contrato", { p_leitura_id: data.leituraId, p_aprovar: data.aprovar, p_campos: data.campos });
     if (decisao.error) throw new Error("Não foi possível aplicar a revisão. Atualize os dados e confira se o contrato mudou após a leitura.");
     return { decidido: true };
+  });
+async function calcularReclassificacao(db: DB, categoria?: string) {
+  const contratos = await carregarContratos(db, categoria);
+  const arquivos = await carregarArquivos(db, contratos.map((c) => c.id));
+  const { arquivosDaPasta } = await import("./sharepoint.server");
+  const subpastasPorUri = new Map<string, string[]>();
+  let pastasFalharam = 0;
+  for (const c of contratos) {
+    if (!c.pasta_uri) continue;
+    try { for (const a of await arquivosDaPasta(c.pasta_uri)) subpastasPorUri.set(a.uri, a.subpastas ?? []); } catch { pastasFalharam++; }
+  }
+  return { ...previaReclassificacao(arquivos, new Map(contratos.map((c) => [c.id, c.categoria])), subpastasPorUri), pastasFalharam };
+}
+export const previaReclassificarArquivos = createServerFn({ method: "POST" }).middleware([requireAuthorizedUser])
+  .inputValidator((d) => categoriaOpcional.parse(d))
+  .handler(async ({ context, data }) => {
+    const r = await calcularReclassificacao(context.supabase, data.categoria);
+    return { total: r.total, viramOutro: r.viramOutro, porCategoria: r.porCategoria, pastasFalharam: r.pastasFalharam };
+  });
+export const aplicarReclassificacaoArquivos = createServerFn({ method: "POST" }).middleware([requireAuthorizedUser])
+  .inputValidator((d) => categoriaOpcional.extend({ confirmado: z.literal(true) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const r = await calcularReclassificacao(context.supabase, data.categoria);
+    let alterados = 0;
+    for (let i = 0; i < r.mudancas.length; i += 200) {
+      const res = await context.supabase.rpc("reclassificar_arquivos_contratos", { p_mudancas: r.mudancas.slice(i, i + 200).map((m) => ({ id: m.id, tipo: m.para })) });
+      conferir(res); alterados += res.data ?? 0;
+    }
+    return { alterados };
+  });
+export const desfazerReclassificacaoArquivos = createServerFn({ method: "POST" }).middleware([requireAuthorizedUser])
+  .inputValidator((d) => z.object({ confirmado: z.literal(true) }).parse(d))
+  .handler(async ({ context }) => {
+    const res = await context.supabase.rpc("desfazer_reclassificacao_contratos"); conferir(res);
+    return { restaurados: res.data ?? 0 };
   });
