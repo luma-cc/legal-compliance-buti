@@ -9,8 +9,10 @@ export async function checkAccess() {
   return { status: 'authorized' as const, user: data.user };
 }
 
+/** Legal overview is the landing page after sign-in. */
+export const APOS_LOGIN = '/legal/visao-geral/painel';
 export function safeReturnPath(value: unknown): string {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n]/.test(value)) return '/';
-  if (value.split(/[?#]/)[0] === '/auth' || value.split(/[?#]/)[0] === '/reset-password') return '/';
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n]/.test(value)) return APOS_LOGIN;
+  if (value.split(/[?#]/)[0] === '/auth' || value.split(/[?#]/)[0] === '/reset-password' || value === '/') return APOS_LOGIN;
   return value;
 }

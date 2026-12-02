@@ -31,7 +31,7 @@ describe('Authorized access', () => {
 });
 describe('Login return destination', () => {
   it.each(['https://external.example', '//external.example', '/\\external.example', '/auth', '/reset-password'])('rejects unsafe or looping target %s', value => {
-    expect(safeReturnPath(value)).toBe('/');
+    expect(safeReturnPath(value)).toBe('/legal/visao-geral/painel');
   });
   it('preserves an internal Legal destination', () => {
     expect(safeReturnPath('/legal/contratos/mfo/clientes')).toBe('/legal/contratos/mfo/clientes');

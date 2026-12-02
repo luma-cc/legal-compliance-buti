@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EmConstrucao } from "@/components/EmConstrucao";
+import { PainelVisaoGeral } from "@/components/visao-geral/PainelVisaoGeral";
 
 export const Route = createFileRoute("/_authenticated/legal/visao-geral/painel")({
   head: () => ({
     meta: [
-      { title: "Painel | Butiá Legal & Compliance" },
-      { name: "description", content: "Painel — Butiá Legal & Compliance. Em construção." },
-      { property: "og:title", content: "Painel | Butiá Legal & Compliance" },
-      { property: "og:description", content: "Painel — Butiá Legal & Compliance. Em construção." },
+      { title: "Visão geral | Butiá Legal & Compliance" },
+      { name: "description", content: "Indicadores e pendências de Contratos, Procurações, Societário e Processos." },
+      { property: "og:title", content: "Visão geral | Butiá Legal & Compliance" },
+      { property: "og:description", content: "Indicadores e pendências do módulo Legal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -16,5 +16,5 @@ export const Route = createFileRoute("/_authenticated/legal/visao-geral/painel")
 });
 
 function Pagina() {
-  return <EmConstrucao titulo="Painel" />;
+  return <PainelVisaoGeral />;
 }
