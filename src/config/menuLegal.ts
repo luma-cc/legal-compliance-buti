@@ -66,6 +66,7 @@ export const MENU_LEGAL: ItemMenu[] = [
   {
     id: "contencioso", titulo: "Contencioso", descricao: "Processos.",
     icone: Scale, prefixo: "/legal/contencioso", to: rotas.processos,
+    subitens: [{ id: "processos", titulo: "Processos", to: rotas.processos }],
   },
   {
     id: "ferramentas", titulo: "Ferramentas", descricao: "Rede e análise IA.",

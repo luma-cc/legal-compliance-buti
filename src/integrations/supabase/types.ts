@@ -21,6 +21,7 @@ export type Database = {
           id: string
           texto: string | null
         }
+        ComputedFields: never
         Insert: {
           agenda_id: string
           data?: string | null
@@ -56,6 +57,7 @@ export type Database = {
           status: string | null
           titulo: string | null
         }
+        ComputedFields: never
         Insert: {
           base?: string | null
           codigo?: string | null
@@ -98,6 +100,7 @@ export type Database = {
           sociedade_id: string
           texto: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -139,6 +142,7 @@ export type Database = {
           sociedade_id: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           altera_participacao?: boolean
           arquivo_nome?: string | null
@@ -188,6 +192,7 @@ export type Database = {
           chave: string
           valor: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -243,6 +248,7 @@ export type Database = {
           vencimento: string | null
           vencimento_tipo: string | null
         }
+        ComputedFields: never
         Insert: {
           analisado_ia_em?: string | null
           atualizado_em?: string
@@ -336,6 +342,7 @@ export type Database = {
           quatro_palavras: string | null
           titulo: string | null
         }
+        ComputedFields: never
         Insert: {
           arquivo_uri?: string | null
           contrato_id: string
@@ -381,6 +388,7 @@ export type Database = {
           uri: string | null
           web: string | null
         }
+        ComputedFields: never
         Insert: {
           contrato_id: string
           data_texto?: string | null
@@ -424,6 +432,7 @@ export type Database = {
           contrato_id: string
           sociedade_id: string
         }
+        ComputedFields: never
         Insert: {
           contrato_id: string
           sociedade_id: string
@@ -455,16 +464,17 @@ export type Database = {
           created_at: string
           id: string
           modelo: string
-          resultado: Json
+          resultado: NonNullable<Json>
           revisado_em: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           arquivo_id: string
           created_at?: string
           id?: string
           modelo: string
-          resultado: Json
+          resultado: NonNullable<Json>
           revisado_em?: string | null
           status?: string
         }
@@ -473,7 +483,7 @@ export type Database = {
           created_at?: string
           id?: string
           modelo?: string
-          resultado?: Json
+          resultado?: NonNullable<Json>
           revisado_em?: string | null
           status?: string
         }
@@ -489,7 +499,7 @@ export type Database = {
       }
       leituras_ia_contratos: {
         Row: {
-          arquivos_lidos: Json
+          arquivos_lidos: NonNullable<Json>
           contrato_atualizado_em: string | null
           contrato_id: string
           criado_em: string
@@ -500,11 +510,12 @@ export type Database = {
           lote_id: string
           modelo: string
           processamento: string
-          resultado: Json
+          resultado: NonNullable<Json>
           status: string
         }
+        ComputedFields: never
         Insert: {
-          arquivos_lidos?: Json
+          arquivos_lidos?: NonNullable<Json>
           contrato_atualizado_em?: string | null
           contrato_id: string
           criado_em?: string
@@ -515,11 +526,11 @@ export type Database = {
           lote_id?: string
           modelo: string
           processamento?: string
-          resultado?: Json
+          resultado?: NonNullable<Json>
           status?: string
         }
         Update: {
-          arquivos_lidos?: Json
+          arquivos_lidos?: NonNullable<Json>
           contrato_atualizado_em?: string | null
           contrato_id?: string
           criado_em?: string
@@ -530,7 +541,7 @@ export type Database = {
           lote_id?: string
           modelo?: string
           processamento?: string
-          resultado?: Json
+          resultado?: NonNullable<Json>
           status?: string
         }
         Relationships: [
@@ -552,6 +563,7 @@ export type Database = {
           id: string
           no_chave: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
@@ -569,6 +581,248 @@ export type Database = {
           no_chave?: string
         }
         Relationships: []
+      }
+      processos: {
+        Row: {
+          abertura: string | null
+          area: string | null
+          atualizado_em: string
+          atualizado_por: string | null
+          classe: string | null
+          codigo_legado: string | null
+          contraria: string | null
+          criado_em: string
+          escritorio: string | null
+          id: string
+          numero: string | null
+          objeto: string | null
+          orgao: string | null
+          origem: string | null
+          parte_processo: string | null
+          pasta: string | null
+          polo: string | null
+          responsavel: string | null
+          revisar_motivo: string | null
+          risco: string | null
+          status: string
+          tipo: string
+          titulo: string
+          tribunal: string | null
+          valor_causa: number | null
+          valor_risco: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          abertura?: string | null
+          area?: string | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          classe?: string | null
+          codigo_legado?: string | null
+          contraria?: string | null
+          criado_em?: string
+          escritorio?: string | null
+          id?: string
+          numero?: string | null
+          objeto?: string | null
+          orgao?: string | null
+          origem?: string | null
+          parte_processo?: string | null
+          pasta?: string | null
+          polo?: string | null
+          responsavel?: string | null
+          revisar_motivo?: string | null
+          risco?: string | null
+          status?: string
+          tipo?: string
+          titulo: string
+          tribunal?: string | null
+          valor_causa?: number | null
+          valor_risco?: number | null
+        }
+        Update: {
+          abertura?: string | null
+          area?: string | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          classe?: string | null
+          codigo_legado?: string | null
+          contraria?: string | null
+          criado_em?: string
+          escritorio?: string | null
+          id?: string
+          numero?: string | null
+          objeto?: string | null
+          orgao?: string | null
+          origem?: string | null
+          parte_processo?: string | null
+          pasta?: string | null
+          polo?: string | null
+          responsavel?: string | null
+          revisar_motivo?: string | null
+          risco?: string | null
+          status?: string
+          tipo?: string
+          titulo?: string
+          tribunal?: string | null
+          valor_causa?: number | null
+          valor_risco?: number | null
+        }
+        Relationships: []
+      }
+      processos_andamentos: {
+        Row: {
+          criado_em: string
+          data: string | null
+          destinatarios: string | null
+          djen_id: string | null
+          fonte: string | null
+          id: string
+          link: string | null
+          novo: boolean
+          processo_id: string
+          resumo: string | null
+          texto: string | null
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          data?: string | null
+          destinatarios?: string | null
+          djen_id?: string | null
+          fonte?: string | null
+          id?: string
+          link?: string | null
+          novo?: boolean
+          processo_id: string
+          resumo?: string | null
+          texto?: string | null
+          tipo?: string | null
+        }
+        Update: {
+          criado_em?: string
+          data?: string | null
+          destinatarios?: string | null
+          djen_id?: string | null
+          fonte?: string | null
+          id?: string
+          link?: string | null
+          novo?: boolean
+          processo_id?: string
+          resumo?: string | null
+          texto?: string | null
+          tipo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "processos_andamentos_processo_id_fkey"
+            columns: ["processo_id"]
+            isOneToOne: false
+            referencedRelation: "processos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      processos_andamentos_comentarios: {
+        Row: {
+          andamento_id: string
+          autor: string | null
+          data: string
+          id: string
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          andamento_id: string
+          autor?: string | null
+          data?: string
+          id?: string
+          texto: string
+        }
+        Update: {
+          andamento_id?: string
+          autor?: string | null
+          data?: string
+          id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "processos_andamentos_comentarios_andamento_id_fkey"
+            columns: ["andamento_id"]
+            isOneToOne: false
+            referencedRelation: "processos_andamentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      processos_empresas: {
+        Row: {
+          processo_id: string
+          sociedade_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          processo_id: string
+          sociedade_id: string
+        }
+        Update: {
+          processo_id?: string
+          sociedade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "processos_empresas_processo_id_fkey"
+            columns: ["processo_id"]
+            isOneToOne: false
+            referencedRelation: "processos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "processos_empresas_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      processos_prazos: {
+        Row: {
+          criado_em: string
+          cumprido_em: string | null
+          data: string
+          descricao: string | null
+          id: string
+          processo_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          cumprido_em?: string | null
+          data: string
+          descricao?: string | null
+          id?: string
+          processo_id: string
+        }
+        Update: {
+          criado_em?: string
+          cumprido_em?: string | null
+          data?: string
+          descricao?: string | null
+          id?: string
+          processo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "processos_prazos_processo_id_fkey"
+            columns: ["processo_id"]
+            isOneToOne: false
+            referencedRelation: "processos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       procuracoes: {
         Row: {
@@ -590,6 +844,7 @@ export type Database = {
           validade: string | null
           validade_texto: string | null
         }
+        ComputedFields: never
         Insert: {
           codigo?: string | null
           created_at?: string
@@ -637,6 +892,7 @@ export type Database = {
           procuracao_id: string
           texto: string | null
         }
+        ComputedFields: never
         Insert: {
           data?: string | null
           id?: string
@@ -680,6 +936,7 @@ export type Database = {
           visto_em: string | null
           web_url: string | null
         }
+        ComputedFields: never
         Insert: {
           ato_id?: string | null
           created_at?: string
@@ -764,6 +1021,7 @@ export type Database = {
           tipo_societario: string | null
           vigente_texto: string | null
         }
+        ComputedFields: never
         Insert: {
           administracao?: string | null
           ato_vigente?: number | null
@@ -836,6 +1094,7 @@ export type Database = {
           sociedade_id: string
           sociedade_socia_id: string | null
         }
+        ComputedFields: never
         Insert: {
           camada_organograma?: number | null
           cor_organograma?: string | null
@@ -893,6 +1152,7 @@ export type Database = {
           nome: string
           perfil: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           nome: string
@@ -934,7 +1194,10 @@ export type Database = {
         Args: { p_aprovar: boolean; p_campos: string[]; p_leitura_id: string }
         Returns: undefined
       }
-      desfazer_reclassificacao_contratos: { Args: never; Returns: number }
+      desfazer_reclassificacao_contratos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       reclassificar_arquivos_contratos: {
         Args: { p_mudancas: Json }
         Returns: number
@@ -943,7 +1206,7 @@ export type Database = {
         Args: { p_arquivos: Json; p_contrato: string; p_sumidos: string[] }
         Returns: undefined
       }
-      usuario_autorizado: { Args: never; Returns: boolean }
+      usuario_autorizado: { Args: Record<PropertyKey, never>; Returns: boolean }
       vincular_arquivo_societario: {
         Args: { p_arquivo_id: string; p_ato_id: string }
         Returns: undefined
