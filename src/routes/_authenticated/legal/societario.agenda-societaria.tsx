@@ -7,6 +7,7 @@ import { agendaQuery } from "@/lib/societario/agenda";
 import { procuracoesQuery } from "@/lib/societario/procuracoes";
 
 const busca = z.object({
+  abrir: fallback(z.string().optional(), undefined),
   sociedade: fallback(z.string().optional(), undefined),
   status: fallback(z.string().optional(), undefined),
   recorrencia: fallback(z.string().optional(), undefined),
@@ -44,7 +45,7 @@ function Erro({ error, reset }: ErrorComponentProps) {
 }
 
 function Pagina() {
-  const filtros = Route.useSearch();
+  const { abrir, ...filtros } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <AgendaSocietaria filtros={filtros} mudarFiltros={(f) => void navigate({ to: ".", search: f, replace: true })} />;
+  return <AgendaSocietaria abrir={abrir} limparAbrir={() => void navigate({ to: ".", search: (p) => ({ ...p, abrir: undefined }), replace: true })} filtros={filtros} mudarFiltros={(f) => void navigate({ to: ".", search: f, replace: true })} />;
 }

@@ -11,14 +11,28 @@ export const TIPOS_ATENCAO: { id: TipoAtencao; rotulo: string }[] = [
   { id: "agenda", rotulo: "Agenda" }, { id: "processo", rotulo: "Processo" },
 ];
 
+/** "Abrir" always goes to the item's own record through ?abrir=<id>; no names ever go in the URL. */
 export type Destino =
-  | { to: "/legal/contratos/todos"; search: { busca?: string; empresa?: string } }
-  | { to: "/legal/societario/procuracoes"; search: { aba?: string; texto?: string; situacao?: string } }
-  | { to: "/legal/societario/agenda-societaria"; search: { texto?: string } }
-  | { to: "/legal/contencioso/processos"; search: { busca?: string } };
+  | { to: "/legal/contratos/todos"; search: { abrir: string } }
+  | { to: "/legal/societario/procuracoes"; search: { abrir: string; aba?: string } }
+  | { to: "/legal/societario/agenda-societaria"; search: { abrir: string } }
+  | { to: "/legal/contencioso/processos"; search: { abrir: string } }
+  | { to: "/legal/visao-geral/tarefas"; search: { abrir: string } };
+
+export function destinoDe(tipo: TipoAtencao | "tarefa", id: string, extra?: { aba?: string | null }): Destino {
+  switch (tipo) {
+    case "contrato": return { to: "/legal/contratos/todos", search: { abrir: id } };
+    case "procuracao": return { to: "/legal/societario/procuracoes", search: { abrir: id, ...(extra?.aba ? { aba: extra.aba } : {}) } };
+    case "agenda": return { to: "/legal/societario/agenda-societaria", search: { abrir: id } };
+    case "processo": return { to: "/legal/contencioso/processos", search: { abrir: id } };
+    case "tarefa": return { to: "/legal/visao-geral/tarefas", search: { abrir: id } };
+  }
+}
 
 export interface ItemAtencao {
+  /** Stable key of the automatic pendência; also stored as tarefas.origem_chave. */
   chave: string; tipo: TipoAtencao; descricao: string; empresas: string[]; data: string; dias: number; destino: Destino;
+  origemId: string;
 }
 
 export interface DadosVisaoGeral {
@@ -38,12 +52,9 @@ export function itensAtencao(d: DadosVisaoGeral, hoje: string): ItemAtencao[] {
       const s = situacaoContrato(c, hoje);
       if (STATUS_CONTRATO_FORA.has(s.status) || !s.fimPeriodo) continue;
       const empresas = (ix.empresasPor.get(c.id) ?? []).map((id) => ix.sociedadePor.get(id)?.sigla ?? "").filter(Boolean);
-      // Personal-data contracts (MFO) link by company, keeping the counterparty name out of the URL.
-      const destino: Destino = c.dado_pessoal
-        ? { to: "/legal/contratos/todos", search: { empresa: ix.empresasPor.get(c.id)?.[0] ?? "" } }
-        : { to: "/legal/contratos/todos", search: { busca: c.contraparte } };
-      add({ chave: `c-${c.id}-fim`, tipo: "contrato", descricao: `${c.contraparte} — vencimento`, empresas, data: s.fimPeriodo, destino });
-      if (s.denunciarAte) add({ chave: `c-${c.id}-den`, tipo: "contrato", descricao: `${c.contraparte} — denunciar até`, empresas, data: s.denunciarAte, destino });
+      const destino = destinoDe("contrato", c.id);
+      add({ chave: `contrato:${c.id}:vencimento`, tipo: "contrato", descricao: `${c.contraparte} — vencimento`, empresas, data: s.fimPeriodo, destino, origemId: c.id });
+      if (s.denunciarAte) add({ chave: `contrato:${c.id}:denuncia`, tipo: "contrato", descricao: `${c.contraparte} — denunciar até`, empresas, data: s.denunciarAte, destino, origemId: c.id });
     }
   }
   if (d.procuracoes) {
@@ -51,9 +62,9 @@ export function itensAtencao(d: DadosVisaoGeral, hoje: string): ItemAtencao[] {
       const sit = situacaoProcuracao(p, hoje);
       if ((sit !== "Vencida" && sit !== "A vencer") || !p.validade) continue;
       add({
-        chave: `p-${p.id}`, tipo: "procuracao", descricao: `${p.outorgante ?? "—"} → ${p.outorgado ?? "—"}`,
+        chave: `procuracao:${p.id}:validade`, tipo: "procuracao", origemId: p.id, descricao: `${p.outorgante ?? "—"} → ${p.outorgado ?? "—"}`,
         empresas: p.sigla_outorgante ? [p.sigla_outorgante] : [], data: p.validade,
-        destino: { to: "/legal/societario/procuracoes", search: { ...(p.direcao ? { aba: p.direcao } : {}), situacao: sit, ...(p.outorgado ? { texto: p.outorgado } : {}) } },
+        destino: destinoDe("procuracao", p.id, { aba: p.direcao }),
       });
     }
   }
@@ -62,8 +73,8 @@ export function itensAtencao(d: DadosVisaoGeral, hoje: string): ItemAtencao[] {
     for (const c of filtrarAgenda(d.agenda.compromissos, d.agenda.sociedades, {})) {
       if (concluido(c) || !c.data) continue;
       add({
-        chave: `a-${c.id}`, tipo: "agenda", descricao: c.titulo ?? "Compromisso", empresas: c.sociedade_id && sigla.get(c.sociedade_id) ? [sigla.get(c.sociedade_id)!] : [],
-        data: c.data, destino: { to: "/legal/societario/agenda-societaria", search: { texto: c.codigo ?? c.titulo ?? "" } },
+        chave: `agenda:${c.id}:data`, tipo: "agenda", origemId: c.id, descricao: c.titulo ?? "Compromisso", empresas: c.sociedade_id && sigla.get(c.sociedade_id) ? [sigla.get(c.sociedade_id)!] : [],
+        data: c.data, destino: destinoDe("agenda", c.id),
       });
     }
   }
@@ -74,7 +85,7 @@ export function itensAtencao(d: DadosVisaoGeral, hoje: string): ItemAtencao[] {
       const empresas = (ix.empresasPor.get(p.id) ?? []).map((id) => ix.siglaPor.get(id) ?? "").filter(Boolean);
       for (const z of ix.prazosPor.get(p.id) ?? []) {
         if (z.cumprido_em) continue;
-        add({ chave: `z-${z.id}`, tipo: "processo", descricao: `${p.titulo} — ${z.descricao ?? "prazo"}`, empresas, data: z.data, destino: { to: "/legal/contencioso/processos", search: { busca: p.numero ?? p.titulo } } });
+        add({ chave: `processo:${p.id}:prazo:${z.id}`, tipo: "processo", origemId: p.id, descricao: `${p.titulo} — ${z.descricao ?? "prazo"}`, empresas, data: z.data, destino: destinoDe("processo", p.id) });
       }
     }
   }
@@ -90,9 +101,9 @@ export type Janela = "vencidos" | "30" | "60" | "90";
 export const JANELAS: { id: Janela; rotulo: string }[] = [
   { id: "vencidos", rotulo: "Somente vencidos" }, { id: "30", rotulo: "30 dias" }, { id: "60", rotulo: "60 dias" }, { id: "90", rotulo: "90 dias" },
 ];
-export interface FiltrosAtencao { tipos?: TipoAtencao[] | undefined; empresa?: string | undefined; janela?: Janela | undefined }
+export interface FiltrosAtencao { tipos?: string[] | undefined; empresa?: string | undefined; janela?: Janela | undefined }
 
-export function filtrarAtencao(itens: ItemAtencao[], f: FiltrosAtencao): ItemAtencao[] {
+export function filtrarAtencao<T extends Pick<ItemAtencao, "dias" | "empresas"> & { tipo: string }>(itens: T[], f: FiltrosAtencao): T[] {
   const janela = f.janela ?? "60";
   const limite = janela === "vencidos" ? -1 : Number(janela);
   return itens.filter((x) => {

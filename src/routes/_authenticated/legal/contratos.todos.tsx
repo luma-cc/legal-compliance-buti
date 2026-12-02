@@ -35,7 +35,7 @@ function Erro({ error, reset }: ErrorComponentProps) {
 }
 
 function Pagina() {
-  const filtros = Route.useSearch();
+  const { abrir, ...filtros } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <ListaContratos titulo="Todos os contratos" descricao="Todos os contratos do grupo, com status calculado e filtros." filtros={filtros} mudar={(f) => void navigate({ to: ".", search: f, replace: true })} />;
+  return <ListaContratos titulo="Todos os contratos" descricao="Todos os contratos do grupo, com status calculado e filtros." abrir={abrir} limparAbrir={() => void navigate({ to: ".", search: (p) => ({ ...p, abrir: undefined }), replace: true })} filtros={filtros} mudar={(f) => void navigate({ to: ".", search: f, replace: true })} />;
 }

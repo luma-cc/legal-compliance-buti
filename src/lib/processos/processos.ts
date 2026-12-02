@@ -152,8 +152,9 @@ export function ordenarProcessos(lista: Processo[], ix: Pick<Indices, "prazosPor
   const chave = (p: Processo) => proximoPrazo(ix.prazosPor.get(p.id) ?? [])?.data ?? "9999-99-99";
   return [...lista].sort((a, b) => Number(a.status === "encerrado") - Number(b.status === "encerrado") || chave(a).localeCompare(chave(b)) || a.titulo.localeCompare(b.titulo, "pt-BR"));
 }
-export function somaRiscoProvavel(lista: Pick<Processo, "risco" | "valor_risco">[]): number {
-  return Math.round(lista.filter((p) => p.risco === "provavel").reduce((s, p) => s + Number(p.valor_risco ?? 0), 0) * 100) / 100;
+/** Provável sum for accounting provision: closed processos never count. */
+export function somaRiscoProvavel(lista: (Pick<Processo, "risco" | "valor_risco"> & { status?: string | null })[]): number {
+  return Math.round(lista.filter((p) => p.risco === "provavel" && p.status !== "encerrado").reduce((s, p) => s + Number(p.valor_risco ?? 0), 0) * 100) / 100;
 }
 export function indicadores(lista: Processo[], ix: Indices, hoje: string) {
   const abertos = lista.filter((p) => p.status !== "encerrado");

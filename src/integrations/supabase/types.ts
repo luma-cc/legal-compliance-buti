@@ -1146,6 +1146,58 @@ export type Database = {
           },
         ]
       }
+      tarefas: {
+        Row: {
+          atualizado_em: string
+          concluida_em: string | null
+          criado_em: string
+          criado_por: string | null
+          descricao: string | null
+          id: string
+          origem_chave: string | null
+          origem_id: string | null
+          origem_tipo: string
+          prazo: string | null
+          prioridade: string
+          responsavel_email: string | null
+          status: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          concluida_em?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          id?: string
+          origem_chave?: string | null
+          origem_id?: string | null
+          origem_tipo?: string
+          prazo?: string | null
+          prioridade?: string
+          responsavel_email?: string | null
+          status?: string
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          concluida_em?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          descricao?: string | null
+          id?: string
+          origem_chave?: string | null
+          origem_id?: string | null
+          origem_tipo?: string
+          prazo?: string | null
+          prioridade?: string
+          responsavel_email?: string | null
+          status?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
       usuarios_autorizados: {
         Row: {
           email: string
@@ -1198,10 +1250,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      listar_responsaveis: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          nome: string
+        }[]
+      }
       reclassificar_arquivos_contratos: {
         Args: { p_mudancas: Json }
         Returns: number
       }
+      responsavel_autorizado: { Args: { p_email: string }; Returns: boolean }
       sincronizar_arquivos_contrato: {
         Args: { p_arquivos: Json; p_contrato: string; p_sumidos: string[] }
         Returns: undefined

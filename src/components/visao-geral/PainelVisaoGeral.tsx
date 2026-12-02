@@ -6,11 +6,14 @@ import { procuracoesQuery } from "@/lib/societario/procuracoes";
 import { agendaQuery } from "@/lib/societario/agenda";
 import { processosQuery, formatarReais } from "@/lib/processos/processos";
 import { hojeSP } from "@/lib/societario/datas-sp";
-import { blocos, filtrarAtencao, itensAtencao, JANELAS, paginar, POR_PAGINA, TIPOS_ATENCAO, type Janela, type TipoAtencao } from "@/lib/visao-geral/atencao";
+import { blocos, filtrarAtencao, itensAtencao, JANELAS, paginar, POR_PAGINA, TIPOS_ATENCAO, type Janela } from "@/lib/visao-geral/atencao";
+import { atencaoComTarefas, indicadoresTarefas, tarefasQuery } from "@/lib/tarefas/tarefas";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const fmtData = (iso: string) => iso.split("-").reverse().join("/");
-const rotuloTipo = (t: TipoAtencao) => TIPOS_ATENCAO.find((x) => x.id === t)?.rotulo ?? t;
+const TIPOS_VISAO: { id: string; rotulo: string }[] = [...TIPOS_ATENCAO, { id: "tarefa", rotulo: "Tarefa" }];
+const rotuloTipo = (t: string) => TIPOS_VISAO.find((x) => x.id === t)?.rotulo ?? t;
 
 function Numero({ valor, rotulo, children }: { valor: number | string | null | undefined; rotulo: string; children: (conteudo: React.ReactNode) => React.ReactNode }) {
   const conteudo = <><span className="block font-display text-2xl font-semibold text-primary">{valor ?? "—"}</span><span className="text-xs text-muted-foreground">{rotulo}</span></>;
@@ -31,11 +34,12 @@ function Bloco({ titulo, carregando, erro, children }: { titulo: string; carrega
 
 export function PainelVisaoGeral() {
   const hoje = hojeSP();
-  const qc = useQuery(contratosQuery), qp = useQuery(procuracoesQuery), qa = useQuery(agendaQuery), qz = useQuery(processosQuery);
+  const qc = useQuery(contratosQuery), qp = useQuery(procuracoesQuery), qa = useQuery(agendaQuery), qz = useQuery(processosQuery), qt = useQuery(tarefasQuery);
   const dados = useMemo(() => ({ contratos: qc.data, procuracoes: qp.data, agenda: qa.data, processos: qz.data }), [qc.data, qp.data, qa.data, qz.data]);
   const b = useMemo(() => blocos(dados, hoje), [dados, hoje]);
-  const todos = useMemo(() => itensAtencao(dados, hoje), [dados, hoje]);
-  const [tipos, setTipos] = useState<TipoAtencao[]>([]);
+  const todos = useMemo(() => atencaoComTarefas(itensAtencao(dados, hoje), qt.data?.tarefas ?? [], hoje), [dados, hoje, qt.data]);
+  const it = qt.data ? indicadoresTarefas(qt.data.tarefas, hoje, qt.data.usuarioEmail) : null;
+  const [tipos, setTipos] = useState<string[]>([]);
   const [empresa, setEmpresa] = useState("");
   const [janela, setJanela] = useState<Janela>("60");
   const [pagina, setPagina] = useState(1);
@@ -43,14 +47,14 @@ export function PainelVisaoGeral() {
   const empresas = useMemo(() => [...new Set(todos.flatMap((x) => x.empresas))].sort(), [todos]);
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
   const pag = Math.min(pagina, paginas);
-  const carregando = qc.isPending || qp.isPending || qa.isPending || qz.isPending;
+  const carregando = qc.isPending || qp.isPending || qa.isPending || qz.isPending || qt.isPending;
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8">
       <h1 className="font-display text-2xl font-semibold text-primary">Visão geral</h1>
       <p className="mt-1 text-sm text-muted-foreground">Resumo dos módulos Legal. Somente leitura.</p>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Bloco titulo="Contratos" carregando={qc.isPending} erro={qc.isError}>
           <Numero valor={b.contratos?.vencidos} rotulo="vencidos">{(c) => <Link className={cls} to="/legal/contratos/todos" search={{ status: "Vencido" }}>{c}</Link>}</Numero>
           <Numero valor={b.contratos?.aVencer} rotulo="a vencer (90 dias)">{(c) => <Link className={cls} to="/legal/contratos/todos" search={{ status: "A vencer" }}>{c}</Link>}</Numero>
@@ -71,13 +75,18 @@ export function PainelVisaoGeral() {
           <Numero valor={b.processos?.andamentosNovos} rotulo="andamentos novos">{(c) => <Link className={cls} to="/legal/contencioso/processos">{c}</Link>}</Numero>
           <Numero valor={b.processos ? formatarReais(b.processos.riscoProvavel) : undefined} rotulo="risco provável — base para provisão contábil">{(c) => <Link className={cls} to="/legal/contencioso/processos" search={{ risco: "provavel" }}>{c}</Link>}</Numero>
         </Bloco>
+        <Bloco titulo="Tarefas" carregando={qt.isPending} erro={qt.isError}>
+          <Numero valor={it?.abertas} rotulo="abertas">{(c) => <Link className={cls} to="/legal/visao-geral/tarefas">{c}</Link>}</Numero>
+          <Numero valor={it?.vencidas} rotulo="vencidas">{(c) => <Link className={cls} to="/legal/visao-geral/tarefas" search={{ janela: "vencidas" }}>{c}</Link>}</Numero>
+          <Numero valor={it?.minhasAbertas} rotulo="minhas abertas">{(c) => <Link className={cls} to="/legal/visao-geral/tarefas" search={{ minhas: true }}>{c}</Link>}</Numero>
+        </Bloco>
       </div>
 
       <section aria-label="O que exige atenção" className="mt-8 rounded-lg border bg-card p-4">
         <h2 className="font-display text-lg font-semibold text-primary">O que exige atenção</h2>
         <div className="mt-3 flex flex-wrap items-end gap-4 text-sm">
           <fieldset className="flex flex-wrap gap-3"><legend className="sr-only">Tipo</legend>
-            {TIPOS_ATENCAO.map((t) => <label key={t.id} className="flex items-center gap-1.5">
+            {TIPOS_VISAO.map((t) => <label key={t.id} className="flex items-center gap-1.5">
               <input type="checkbox" checked={tipos.includes(t.id)} onChange={(e) => { setPagina(1); setTipos(e.target.checked ? [...tipos, t.id] : tipos.filter((x) => x !== t.id)); }} />{t.rotulo}
             </label>)}
           </fieldset>
@@ -98,7 +107,7 @@ export function PainelVisaoGeral() {
           <thead><tr className="border-b text-left text-xs uppercase text-muted-foreground"><th className="py-2 pr-3">Tipo</th><th className="pr-3">Descrição</th><th className="pr-3">Empresa(s)</th><th className="pr-3">Data</th><th className="pr-3">Prazo</th><th /></tr></thead>
           <tbody>{paginar(filtrados, pag).map((x) => <tr key={x.chave} className="border-b last:border-0">
             <td className="py-2 pr-3 whitespace-nowrap">{rotuloTipo(x.tipo)}</td>
-            <td className="pr-3">{x.descricao}</td>
+            <td className="pr-3">{x.descricao}{x.comTarefa && <Badge variant="secondary" className="ml-2">com tarefa</Badge>}</td>
             <td className="pr-3">{x.empresas.join(", ") || "—"}</td>
             <td className="pr-3 whitespace-nowrap">{fmtData(x.data)}</td>
             <td className={`pr-3 whitespace-nowrap ${x.dias < 0 ? "font-medium text-destructive" : ""}`}>{x.dias < 0 ? `vencido há ${-x.dias} dia${x.dias === -1 ? "" : "s"}` : x.dias === 0 ? "hoje" : `${x.dias} dia${x.dias === 1 ? "" : "s"}`}</td>

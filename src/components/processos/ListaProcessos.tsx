@@ -1,3 +1,4 @@
+import { useAbrirFicha } from "@/lib/abrir";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Download, Plus } from "lucide-react";
@@ -28,7 +29,7 @@ function Indicador({ rotulo, valor, legenda, alerta }: { rotulo: string; valor: 
 }
 const corRisco: Record<string, string> = { provavel: "text-destructive", possivel: "text-amber-700 dark:text-amber-300", remoto: "text-muted-foreground" };
 
-export function ListaProcessos({ filtros, mudar }: { filtros: FiltrosProcessos; mudar: (f: FiltrosProcessos) => void }) {
+export function ListaProcessos({ filtros, mudar, abrir, limparAbrir }: { filtros: FiltrosProcessos; mudar: (f: FiltrosProcessos) => void; abrir?: string | undefined; limparAbrir?: () => void }) {
   const { data } = useSuspenseQuery(processosQuery);
   const qc = useQueryClient();
   const hoje = hojeSP();
@@ -40,10 +41,12 @@ export function ListaProcessos({ filtros, mudar }: { filtros: FiltrosProcessos; 
   const set = (p: Partial<FiltrosProcessos>) => mudar({ ...filtros, ...p });
   const internas = data.sociedades.filter((s) => !s.externa);
   const aberto = data.processos.find((p) => p.id === abertoId) ?? null;
+  const ficha = useAbrirFicha(abrir, data.processos.map((p) => p.id), setAbertoId, limparAbrir);
   const opcoes = (o: Record<string, string>) => Object.entries(o).map(([id, r]) => <option key={id} value={id}>{r}</option>);
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-12">
+      {ficha.aviso && <p role="status" className="mb-4 rounded-md border border-amber-400/60 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/30">{ficha.aviso}</p>}
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold text-primary">Processos</h1>

@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useAbrirFicha } from "@/lib/abrir";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Ban, Info, Pencil, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,8 +31,15 @@ const COR: Record<Situacao, string> = {
 };
 const simNao = (v: boolean | null) => (v == null ? "—" : v ? "Sim" : "Não");
 
-export function Procuracoes({ aba, filtros, mudar }: { aba: Direcao; filtros: FiltrosProcuracoes; mudar: (aba: Direcao, f: FiltrosProcuracoes) => void }) {
+export function Procuracoes({ aba, filtros, mudar, abrir, limparAbrir }: { aba: Direcao; filtros: FiltrosProcuracoes; mudar: (aba: Direcao, f: FiltrosProcuracoes) => void; abrir?: string | undefined; limparAbrir?: () => void }) {
   const { data } = useSuspenseQuery(procuracoesQuery);
+  const ficha = useAbrirFicha(abrir, data.procuracoes.map((p) => p.id), () => {}, () => {
+    // Switching to the record's tab also drops ?abrir; otherwise just clear it.
+    const alvo = data.procuracoes.find((p) => p.id === abrir);
+    if (alvo?.direcao && alvo.direcao !== aba && DIRECOES.some((d) => d.id === alvo.direcao)) mudar(alvo.direcao as Direcao, {});
+    else limparAbrir?.();
+  });
+  useEffect(() => { if (ficha.alvo) document.getElementById(`procuracao-${ficha.alvo}`)?.scrollIntoView({ block: "center" }); }, [ficha.alvo]);
   const hoje = hojeSP();
   const daAba = data.procuracoes.filter((p) => p.direcao === aba);
   const lista = filtrarProcuracoes(daAba, filtros, hoje);
@@ -76,6 +84,7 @@ export function Procuracoes({ aba, filtros, mudar }: { aba: Direcao; filtros: Fi
           </select></div>
       </div>
 
+      {ficha.aviso && <p role="status" className="mt-4 rounded-md border border-amber-400/60 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/30">{ficha.aviso}</p>}
       {escrita.error && <p role="alert" className="mt-4 text-sm text-destructive">{escrita.error.message}</p>}
 
       {lista.length === 0
@@ -85,7 +94,7 @@ export function Procuracoes({ aba, filtros, mudar }: { aba: Direcao; filtros: Fi
             const sit = situacaoProcuracao(p, hoje);
             const obs = data.observacoes.filter((o) => o.procuracao_id === p.id);
             return (
-              <li key={p.id} className={`rounded-lg border bg-card p-5 ${sit === "Vencida" ? "border-destructive/50" : ""}`}>
+              <li key={p.id} id={`procuracao-${p.id}`} aria-current={ficha.alvo === p.id ? "true" : undefined} className={`rounded-lg border bg-card p-5 ${sit === "Vencida" ? "border-destructive/50" : ""} ${ficha.alvo === p.id ? "ring-2 ring-accent" : ""}`}>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

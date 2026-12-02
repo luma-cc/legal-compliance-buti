@@ -1,4 +1,5 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useAbrirFicha } from "@/lib/abrir";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, CalendarClock, Check, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
@@ -31,7 +32,7 @@ function useEscrita() {
 }
 const checar = (r: { error: unknown }) => { if (r.error) throw new Error("Não foi possível salvar. Tente novamente."); };
 
-export function AgendaSocietaria({ filtros, mudarFiltros }: { filtros: FiltrosAgenda; mudarFiltros: (f: FiltrosAgenda) => void }) {
+export function AgendaSocietaria({ filtros, mudarFiltros, abrir, limparAbrir }: { filtros: FiltrosAgenda; mudarFiltros: (f: FiltrosAgenda) => void; abrir?: string | undefined; limparAbrir?: () => void }) {
   const { data } = useSuspenseQuery(agendaQuery);
   const hoje = hojeSP();
   const internas = sociedadesInternas(data.sociedades);
@@ -39,6 +40,8 @@ export function AgendaSocietaria({ filtros, mudarFiltros }: { filtros: FiltrosAg
   const itens = useMemo(() => filtrarAgenda(data.compromissos, data.sociedades, filtros), [data, filtros]);
   const cont = contadoresAgenda(itens, hoje);
   const escrita = useEscrita();
+  const ficha = useAbrirFicha(abrir, visiveis.map((c) => c.id), () => {}, limparAbrir);
+  useEffect(() => { if (ficha.alvo) document.getElementById(`compromisso-${ficha.alvo}`)?.scrollIntoView({ block: "center" }); }, [ficha.alvo]);
   const [oferta, setOferta] = useState<Compromisso | null>(null);
   const proxima = oferta ? proximaOcorrenciaAnual(oferta) : null;
   const statusExistentes = [...new Set([...STATUS_AGENDA, ...visiveis.map((c) => c.status).filter((s): s is string => !!s)])];
@@ -80,6 +83,7 @@ export function AgendaSocietaria({ filtros, mudarFiltros }: { filtros: FiltrosAg
           <Input id="f-txt" placeholder="Título, base, responsável…" value={filtros.texto ?? ""} onChange={(e) => mudarFiltros({ ...filtros, texto: e.target.value || undefined })} /></div>
       </div>
 
+      {ficha.aviso && <p role="status" className="mt-4 rounded-md border border-amber-400/60 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/30">{ficha.aviso}</p>}
       {escrita.error && <p role="alert" className="mt-4 text-sm text-destructive">{escrita.error.message}</p>}
 
       {data.compromissos.length === 0
@@ -88,14 +92,14 @@ export function AgendaSocietaria({ filtros, mudarFiltros }: { filtros: FiltrosAg
           {GRUPOS.map((g) => {
             const lista = itens.filter((c) => grupoDoCompromisso(c, hoje) === g.id);
             return (
-              <Collapsible key={g.id} defaultOpen={g.id !== "concluidos"} className={`rounded-lg border bg-card ${g.id === "vencidos" && lista.length ? "border-destructive/50" : ""}`}>
+              <Collapsible key={`${g.id}-${ficha.alvo ?? ""}`} defaultOpen={g.id !== "concluidos" || lista.some((c) => c.id === ficha.alvo)} className={`rounded-lg border bg-card ${g.id === "vencidos" && lista.length ? "border-destructive/50" : ""}`}>
                 <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-5 py-3 text-left">
                   <span className={`font-display text-lg font-semibold ${g.id === "vencidos" && lista.length ? "text-destructive" : "text-primary"}`}>{g.titulo} <span className="text-sm font-normal text-muted-foreground">({lista.length})</span></span>
                   <ChevronDown className="h-4 w-4 shrink-0 transition group-data-[state=open]:rotate-180" />
                 </CollapsibleTrigger>
                 <CollapsibleContent className="border-t">
                   {lista.length === 0 ? <p className="px-5 py-4 text-sm text-muted-foreground">Nenhum compromisso.</p>
-                    : <ul className="divide-y">{lista.map((c) => <Item key={c.id} c={c} grupo={g.id} hoje={hoje} dados={data} escrita={escrita} internas={internas} aoConcluirAnual={setOferta} />)}</ul>}
+                    : <ul className="divide-y">{lista.map((c) => <Item key={`${c.id}-${ficha.alvo === c.id}`} destacado={ficha.alvo === c.id} c={c} grupo={g.id} hoje={hoje} dados={data} escrita={escrita} internas={internas} aoConcluirAnual={setOferta} />)}</ul>}
                 </CollapsibleContent>
               </Collapsible>
             );
@@ -128,11 +132,11 @@ function AlertaProcuracoes({ hoje }: { hoje: string }) {
 
 type Escrita = ReturnType<typeof useEscrita>;
 
-function Item({ c, grupo, hoje, dados, escrita, internas, aoConcluirAnual }: {
-  c: Compromisso; grupo: string; hoje: string; dados: { observacoes: { id: string; agenda_id: string; data: string | null; texto: string | null }[]; sociedades: SociedadeResumo[] };
+function Item({ destacado = false, c, grupo, hoje, dados, escrita, internas, aoConcluirAnual }: {
+  destacado?: boolean; c: Compromisso; grupo: string; hoje: string; dados: { observacoes: { id: string; agenda_id: string; data: string | null; texto: string | null }[]; sociedades: SociedadeResumo[] };
   escrita: Escrita; internas: SociedadeResumo[]; aoConcluirAnual: (c: Compromisso) => void;
 }) {
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(destacado);
   const sigla = dados.sociedades.find((s) => s.id === c.sociedade_id)?.sigla;
   const obs = dados.observacoes.filter((o) => o.agenda_id === c.id);
   const concluir = () => escrita.mutate(async () => {
@@ -140,7 +144,7 @@ function Item({ c, grupo, hoje, dados, escrita, internas, aoConcluirAnual }: {
     if (proximaOcorrenciaAnual(c)) aoConcluirAnual(c);
   });
   return (
-    <li className={`px-5 py-4 ${grupo === "vencidos" ? "bg-destructive/5" : ""}`}>
+    <li id={`compromisso-${c.id}`} aria-current={destacado ? "true" : undefined} className={`px-5 py-4 ${grupo === "vencidos" ? "bg-destructive/5" : ""} ${destacado ? "ring-2 ring-inset ring-accent" : ""}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
         <button type="button" className="min-w-0 text-left" onClick={() => setAberto(!aberto)} aria-expanded={aberto}>
           <p className="font-medium text-foreground">{c.titulo ?? "(sem título)"}</p>

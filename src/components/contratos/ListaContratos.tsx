@@ -1,3 +1,4 @@
+import { useAbrirFicha } from "@/lib/abrir";
 import { Suspense, useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Download, Plus } from "lucide-react";
@@ -52,7 +53,8 @@ function baixar(nome: string, conteudo: string) {
   const a = document.createElement("a"); a.href = url; a.download = nome; a.click(); URL.revokeObjectURL(url);
 }
 
-export function ListaContratos({ titulo, descricao, categoria, filtros, mudar }: {
+export function ListaContratos({ titulo, descricao, categoria, filtros, mudar, abrir, limparAbrir }: {
+  abrir?: string | undefined; limparAbrir?: () => void;
   titulo: string; descricao: string; categoria?: string; filtros: FiltrosContratos; mudar: (f: FiltrosContratos) => void;
 }) {
   const { data } = useSuspenseQuery(contratosQuery);
@@ -61,6 +63,7 @@ export function ListaContratos({ titulo, descricao, categoria, filtros, mudar }:
   const base = categoria ? data.contratos.filter((c) => c.categoria === categoria) : data.contratos;
   const lista = filtrarContratos(base, filtros, ix, hoje);
   const det = useDetalheContrato(data, ix, categoria);
+  const ficha = useAbrirFicha(abrir, base.map((c) => c.id), det.abrir, limparAbrir);
   const [pessoais, setPessoais] = useState(false);
   const temPessoal = lista.some((c) => c.dado_pessoal);
   const set = (p: Partial<FiltrosContratos>) => mudar({ ...filtros, ...p });
@@ -86,6 +89,7 @@ export function ListaContratos({ titulo, descricao, categoria, filtros, mudar }:
         <input type="checkbox" checked={pessoais} onChange={(e) => setPessoais(e.target.checked)} />Incluir dados pessoais no CSV
       </label>
 
+      {ficha.aviso && <p role="status" className="mt-4 rounded-md border border-amber-400/60 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/30">{ficha.aviso}</p>}
       <Suspense fallback={<p className="mt-4 text-sm text-muted-foreground" role="status">Carregando controles da rede…</p>}><RedeContratos categoria={categoria} dados={data} /></Suspense>
 
       <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">

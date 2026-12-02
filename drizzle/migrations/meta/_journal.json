@@ -141,6 +141,13 @@
       "when": 1796222530117,
       "tag": "0019_processos_contencioso",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796240808094,
+      "tag": "0020_tarefas",
+      "breakpoints": true
     }
   ]
 }

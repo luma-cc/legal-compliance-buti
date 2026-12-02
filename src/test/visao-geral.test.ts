@@ -45,31 +45,31 @@ describe("Visão geral — lista de atenção", () => {
   const itens = itensAtencao(dados(), HOJE);
   const chaves = itens.map((x) => x.chave);
   it("vencidos primeiro, mais atrasado no topo, depois data mais próxima", () => {
-    expect(chaves.slice(0, 2)).toEqual(["c-c-venc-fim", "z-z1"]);
+    expect(chaves.slice(0, 2)).toEqual(["contrato:c-venc:vencimento", "processo:pr1:prazo:z1"]);
     const futuros = itens.filter((x) => x.dias >= 0).map((x) => x.data);
     expect(futuros).toEqual([...futuros].sort());
     expect(ordenarAtencao([{ chave: "b", dias: 5, data: "2026-12-07" }, { chave: "a", dias: -1, data: "2026-12-01" }] as ItemAtencao[]).map((x) => x.chave)).toEqual(["a", "b"]);
   });
   it("inclui e exclui cada fonte", () => {
-    expect(chaves).not.toContain("c-c-enc-fim");
-    expect(chaves).not.toContain("c-c-sem-fim");
-    expect(chaves).toContain("p-p-av");
-    expect(chaves).not.toContain("p-p-enc");
-    expect(chaves).not.toContain("p-p-long");
-    expect(chaves).toContain("a-ag1");
-    expect(chaves).not.toContain("a-ag2");
-    expect(chaves).not.toContain("a-ag3");
-    expect(chaves).not.toContain("z-z2");
-    expect(chaves).not.toContain("z-z3");
+    expect(chaves).not.toContain("contrato:c-enc:vencimento");
+    expect(chaves).not.toContain("contrato:c-sem:vencimento");
+    expect(chaves).toContain("procuracao:p-av:validade");
+    expect(chaves).not.toContain("procuracao:p-enc:validade");
+    expect(chaves).not.toContain("procuracao:p-long:validade");
+    expect(chaves).toContain("agenda:ag1:data");
+    expect(chaves).not.toContain("agenda:ag2:data");
+    expect(chaves).not.toContain("agenda:ag3:data");
+    expect(chaves).not.toContain("processo:pr1:prazo:z2");
+    expect(chaves).not.toContain("processo:pr2:prazo:z3");
   });
   it("janela padrão 60, somente vencidos e 30 dias", () => {
-    expect(filtrarAtencao(itens, {}).map((x) => x.chave)).toEqual(["c-c-venc-fim", "z-z1", "a-ag1", "p-p-av", "c-c-40-fim"]);
+    expect(filtrarAtencao(itens, {}).map((x) => x.chave)).toEqual(["contrato:c-venc:vencimento", "processo:pr1:prazo:z1", "agenda:ag1:data", "procuracao:p-av:validade", "contrato:c-40:vencimento"]);
     expect(filtrarAtencao(itens, { janela: "vencidos" }).every((x) => x.dias < 0)).toBe(true);
-    expect(filtrarAtencao(itens, { janela: "30" }).map((x) => x.chave)).not.toContain("c-c-40-fim");
+    expect(filtrarAtencao(itens, { janela: "30" }).map((x) => x.chave)).not.toContain("contrato:c-40:vencimento");
   });
   it("filtra por tipo e por empresa", () => {
     expect(filtrarAtencao(itens, { tipos: ["processo", "agenda"] }).map((x) => x.tipo)).toEqual(["processo", "agenda"]);
-    expect(filtrarAtencao(itens, { empresa: "BTA" }).map((x) => x.chave)).toEqual(["z-z1", "p-p-av", "c-c-40-fim"]);
+    expect(filtrarAtencao(itens, { empresa: "BTA" }).map((x) => x.chave)).toEqual(["processo:pr1:prazo:z1", "procuracao:p-av:validade", "contrato:c-40:vencimento"]);
   });
   it("pagina de 30 em 30", () => {
     const muitos = Array.from({ length: 65 }, (_, i) => i);
@@ -84,7 +84,7 @@ describe("Visão geral — blocos", () => {
     expect(b.contratos).toEqual({ vencidos: 1, aVencer: 1, semDocumento: 3, revisar: 1, aConfirmar: 1 });
     expect(b.procuracoes).toEqual({ vencidas: 0, aVencer: 1 });
     expect(b.agenda).toEqual({ abertos: 1, proximos30: 1 });
-    expect(b.processos).toMatchObject({ emAndamento: 1, prazoVencido: 1, riscoProvavel: 1500 });
+    expect(b.processos).toMatchObject({ emAndamento: 1, prazoVencido: 1, riscoProvavel: 1000 });
   });
   it("não tem exportação", () => {
     const fonte = readFileSync("src/components/visao-geral/PainelVisaoGeral.tsx", "utf8") + readFileSync("src/lib/visao-geral/atencao.ts", "utf8");

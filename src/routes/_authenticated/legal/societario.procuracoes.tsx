@@ -6,6 +6,7 @@ import { Procuracoes } from "@/components/societario/Procuracoes";
 import { DIRECOES, procuracoesQuery, type Direcao } from "@/lib/societario/procuracoes";
 
 const busca = z.object({
+  abrir: fallback(z.string().optional(), undefined),
   aba: fallback(z.string().optional(), undefined),
   situacao: fallback(z.string().optional(), undefined),
   texto: fallback(z.string().optional(), undefined),
@@ -43,8 +44,8 @@ function Erro({ error, reset }: ErrorComponentProps) {
 }
 
 function Pagina() {
-  const { aba, ...filtros } = Route.useSearch();
+  const { aba, abrir, ...filtros } = Route.useSearch();
   const navigate = Route.useNavigate();
   const atual: Direcao = DIRECOES.find((d) => d.id === aba)?.id ?? "outorgada";
-  return <Procuracoes aba={atual} filtros={filtros} mudar={(a, f) => void navigate({ to: ".", search: { aba: a, ...f }, replace: true })} />;
+  return <Procuracoes abrir={abrir} limparAbrir={() => void navigate({ to: ".", search: (p) => ({ ...p, abrir: undefined }), replace: true })} aba={atual} filtros={filtros} mudar={(a, f) => void navigate({ to: ".", search: { aba: a, ...f }, replace: true })} />;
 }
