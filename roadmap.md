@@ -150,3 +150,11 @@
 - [x] Modo estudo na ficha (quadros, links de alertas) e nota CPC 25 em Processos
 - [x] Textos da tela lidos de wealth_textos com reserva "Texto padrão"
 - [ ] Importar o conteúdo (aguarda o SQL da Luana)
+
+## Migração de Compliance e Gente-Gestão
+- [ ] Levantar código e banco do módulo de origem, sem alterar Ops & Risks nem expor dados pessoais (bloqueado: link ou nome exato do projeto “Módulo Jurídico Butiá”).
+- [ ] Documentar cada parte existente com campos, preenchimento, telas, integrações, lacunas, contagens, proteção, fórmulas e automações.
+- [ ] Em Gente-Gestão, incluir pessoas/equipes, admissões/desligamentos e início do histórico, ausências, home office, certificações, indicadores e presença de sexo, idade, cor ou raça; somente campos e contagens, sem nomes.
+- [ ] Antes de qualquer exportação, verificar e avisar se o link do módulo original ainda é público.
+- [ ] Exportar somente coleções sem dado pessoal; demais partes ficam limitadas a estrutura e contagens.
+- [ ] Inventariar uso de IA, instruções, dados enviados e eventual envio de nomes.
