@@ -1217,6 +1217,332 @@ export type Database = {
         }
         Relationships: []
       }
+      wealth_bens: {
+        Row: {
+          acordo_socios: boolean | null
+          beneficiarios: string | null
+          classe: string
+          comunicacao: string | null
+          data_base: string | null
+          descricao: string | null
+          familia_id: string
+          id: string
+          ordem: number
+          pendencia: string | null
+          titularidade: string
+          uf: string | null
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          acordo_socios?: boolean | null
+          beneficiarios?: string | null
+          classe?: string
+          comunicacao?: string | null
+          data_base?: string | null
+          descricao?: string | null
+          familia_id: string
+          id?: string
+          ordem?: number
+          pendencia?: string | null
+          titularidade?: string
+          uf?: string | null
+          valor?: number | null
+        }
+        Update: {
+          acordo_socios?: boolean | null
+          beneficiarios?: string | null
+          classe?: string
+          comunicacao?: string | null
+          data_base?: string | null
+          descricao?: string | null
+          familia_id?: string
+          id?: string
+          ordem?: number
+          pendencia?: string | null
+          titularidade?: string
+          uf?: string | null
+          valor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wealth_bens_familia_id_fkey"
+            columns: ["familia_id"]
+            isOneToOne: false
+            referencedRelation: "wealth_familias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wealth_dividas: {
+        Row: {
+          credor: string | null
+          descricao: string | null
+          familia_id: string
+          id: string
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          credor?: string | null
+          descricao?: string | null
+          familia_id: string
+          id?: string
+          valor?: number | null
+        }
+        Update: {
+          credor?: string | null
+          descricao?: string | null
+          familia_id?: string
+          id?: string
+          valor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wealth_dividas_familia_id_fkey"
+            columns: ["familia_id"]
+            isOneToOne: false
+            referencedRelation: "wealth_familias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wealth_estruturas: {
+        Row: {
+          descricao: string | null
+          familia_id: string
+          id: string
+          jurisdicao: string | null
+          nome: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          descricao?: string | null
+          familia_id: string
+          id?: string
+          jurisdicao?: string | null
+          nome?: string | null
+          tipo?: string
+        }
+        Update: {
+          descricao?: string | null
+          familia_id?: string
+          id?: string
+          jurisdicao?: string | null
+          nome?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wealth_estruturas_familia_id_fkey"
+            columns: ["familia_id"]
+            isOneToOne: false
+            referencedRelation: "wealth_familias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wealth_eventos: {
+        Row: {
+          data: string | null
+          familia_id: string
+          id: string
+          texto: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          data?: string | null
+          familia_id: string
+          id?: string
+          texto?: string | null
+        }
+        Update: {
+          data?: string | null
+          familia_id?: string
+          id?: string
+          texto?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wealth_eventos_familia_id_fkey"
+            columns: ["familia_id"]
+            isOneToOne: false
+            referencedRelation: "wealth_familias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wealth_familias: {
+        Row: {
+          aliquotas: NonNullable<Json>
+          atualizado_em: string
+          atualizado_por: string | null
+          cliente_ref: string | null
+          codigo: string
+          criado_em: string
+          exemplo: boolean
+          id: string
+          nome: string
+          pacto: boolean
+          premissas: NonNullable<Json>
+          premissas2: NonNullable<Json>
+          responsavel: string | null
+          testamento: boolean
+          titular_estado_civil: string | null
+          titular_nascimento: string | null
+          titular_nome: string | null
+          titular_profissao: string | null
+          titular_regime: string | null
+          titular_residencia_fiscal: string | null
+          titular_uf: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aliquotas?: NonNullable<Json>
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cliente_ref?: string | null
+          codigo: string
+          criado_em?: string
+          exemplo?: boolean
+          id?: string
+          nome: string
+          pacto?: boolean
+          premissas?: NonNullable<Json>
+          premissas2?: NonNullable<Json>
+          responsavel?: string | null
+          testamento?: boolean
+          titular_estado_civil?: string | null
+          titular_nascimento?: string | null
+          titular_nome?: string | null
+          titular_profissao?: string | null
+          titular_regime?: string | null
+          titular_residencia_fiscal?: string | null
+          titular_uf?: string | null
+        }
+        Update: {
+          aliquotas?: NonNullable<Json>
+          atualizado_em?: string
+          atualizado_por?: string | null
+          cliente_ref?: string | null
+          codigo?: string
+          criado_em?: string
+          exemplo?: boolean
+          id?: string
+          nome?: string
+          pacto?: boolean
+          premissas?: NonNullable<Json>
+          premissas2?: NonNullable<Json>
+          responsavel?: string | null
+          testamento?: boolean
+          titular_estado_civil?: string | null
+          titular_nascimento?: string | null
+          titular_nome?: string | null
+          titular_profissao?: string | null
+          titular_regime?: string | null
+          titular_residencia_fiscal?: string | null
+          titular_uf?: string | null
+        }
+        Relationships: []
+      }
+      wealth_membros: {
+        Row: {
+          familia_id: string
+          id: string
+          incapaz: boolean
+          nascimento: string | null
+          nome: string | null
+          ordem: number
+          parentesco: string
+        }
+        ComputedFields: never
+        Insert: {
+          familia_id: string
+          id?: string
+          incapaz?: boolean
+          nascimento?: string | null
+          nome?: string | null
+          ordem?: number
+          parentesco?: string
+        }
+        Update: {
+          familia_id?: string
+          id?: string
+          incapaz?: boolean
+          nascimento?: string | null
+          nome?: string | null
+          ordem?: number
+          parentesco?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wealth_membros_familia_id_fkey"
+            columns: ["familia_id"]
+            isOneToOne: false
+            referencedRelation: "wealth_familias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wealth_plano: {
+        Row: {
+          complexo: boolean
+          etapa: string
+          familia_id: string
+          id: string
+          juridico: boolean
+          ordem: number
+          origem: string | null
+          prazo: string | null
+          responsavel: string | null
+          status: string
+          tarefa_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          complexo?: boolean
+          etapa: string
+          familia_id: string
+          id?: string
+          juridico?: boolean
+          ordem?: number
+          origem?: string | null
+          prazo?: string | null
+          responsavel?: string | null
+          status?: string
+          tarefa_id?: string | null
+        }
+        Update: {
+          complexo?: boolean
+          etapa?: string
+          familia_id?: string
+          id?: string
+          juridico?: boolean
+          ordem?: number
+          origem?: string | null
+          prazo?: string | null
+          responsavel?: string | null
+          status?: string
+          tarefa_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wealth_plano_familia_id_fkey"
+            columns: ["familia_id"]
+            isOneToOne: false
+            referencedRelation: "wealth_familias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wealth_plano_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

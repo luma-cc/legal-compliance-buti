@@ -17,15 +17,17 @@ export type Destino =
   | { to: "/legal/societario/procuracoes"; search: { abrir: string; aba?: string } }
   | { to: "/legal/societario/agenda-societaria"; search: { abrir: string } }
   | { to: "/legal/contencioso/processos"; search: { abrir: string } }
-  | { to: "/legal/visao-geral/tarefas"; search: { abrir: string } };
+  | { to: "/legal/visao-geral/tarefas"; search: { abrir: string } }
+  | { to: "/legal/wealth-planning/familias"; search: { abrir: string } };
 
-export function destinoDe(tipo: TipoAtencao | "tarefa", id: string, extra?: { aba?: string | null }): Destino {
+export function destinoDe(tipo: TipoAtencao | "tarefa" | "familia", id: string, extra?: { aba?: string | null }): Destino {
   switch (tipo) {
     case "contrato": return { to: "/legal/contratos/todos", search: { abrir: id } };
     case "procuracao": return { to: "/legal/societario/procuracoes", search: { abrir: id, ...(extra?.aba ? { aba: extra.aba } : {}) } };
     case "agenda": return { to: "/legal/societario/agenda-societaria", search: { abrir: id } };
     case "processo": return { to: "/legal/contencioso/processos", search: { abrir: id } };
     case "tarefa": return { to: "/legal/visao-geral/tarefas", search: { abrir: id } };
+    case "familia": return { to: "/legal/wealth-planning/familias", search: { abrir: id } };
   }
 }
 

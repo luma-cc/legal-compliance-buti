@@ -191,14 +191,18 @@ function Pendencias({ hoje, criar }: { hoje: string; criar: (r: RascunhoTarefa) 
   );
 }
 
-function FormTarefa({ tarefa, rascunho, aoFechar }: { tarefa: Tarefa | null; rascunho: RascunhoTarefa | null; aoFechar: () => void }) {
+export function FormTarefa({ tarefa, rascunho, aoFechar, aoCriar }: { tarefa: Tarefa | null; rascunho: RascunhoTarefa | null; aoFechar: () => void; aoCriar?: (id: string) => Promise<void> | void }) {
   const { data } = useSuspenseQuery(tarefasQuery);
   const qc = useQueryClient();
   const origemTipo = tarefa?.origem_tipo ?? rascunho?.origem_tipo ?? "manual";
   const salvar = useMutation({
     mutationFn: async (v: { titulo: string; descricao: string | null; responsavel_email: string | null; prazo: string | null; prioridade: string; status?: string }) => {
       if (tarefa) checar(await supabase.from("tarefas").update(v).eq("id", tarefa.id));
-      else checar(await supabase.from("tarefas").insert({ ...v, origem_tipo: origemTipo, origem_id: rascunho?.origem_id ?? null, origem_chave: rascunho?.origem_chave ?? null }));
+      else {
+        const r = await supabase.from("tarefas").insert({ ...v, origem_tipo: origemTipo, origem_id: rascunho?.origem_id ?? null, origem_chave: rascunho?.origem_chave ?? null }).select("id").single();
+        checar(r);
+        if (r.data && aoCriar) await aoCriar(r.data.id);
+      }
     },
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: CHAVE_TAREFAS }); aoFechar(); },
   });
@@ -216,7 +220,7 @@ function FormTarefa({ tarefa, rascunho, aoFechar }: { tarefa: Tarefa | null; ras
         <DialogHeader><DialogTitle>{tarefa ? "Editar tarefa" : "Nova tarefa"}</DialogTitle></DialogHeader>
         <form id="form-tarefa" onSubmit={enviar} className="space-y-3">
           <div className="space-y-1"><Label htmlFor="ft-titulo">Título</Label><Input id="ft-titulo" name="titulo" required defaultValue={tarefa?.titulo ?? rascunho?.titulo ?? ""} /></div>
-          <div className="space-y-1"><Label htmlFor="ft-desc">Descrição</Label><Textarea id="ft-desc" name="descricao" defaultValue={tarefa?.descricao ?? ""} /></div>
+          <div className="space-y-1"><Label htmlFor="ft-desc">Descrição</Label><Textarea id="ft-desc" name="descricao" defaultValue={tarefa?.descricao ?? rascunho?.descricao ?? ""} /></div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1"><Label htmlFor="ft-resp">Responsável</Label>
               <select id="ft-resp" name="responsavel" className={classeSelect} defaultValue={tarefa?.responsavel_email ?? data.usuarioEmail ?? ""}>

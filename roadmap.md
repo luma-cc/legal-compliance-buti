@@ -131,3 +131,10 @@
 - Verificação: 303 testes passaram; telas logadas desktop/mobile e aprovação seletiva com resposta simulada conferidas, dados temporários removidos e IA false ao terminar.
 - Fornecedores: 190 arquivos, 85 novos vinculados na primeira consulta; última consulta: 0 novos, 0 sumidos, 190 sem alteração, 0 atualizados. Bloomberg retorna itemNotFound (404); nenhuma ausência foi gravada para essa pasta. Prévia de três novas contrapartes cancelada sem cadastro.
 - Leitura real de documentos não executada por solicitação do usuário; sem garantia empírica de extração/latência da IA antes de habilitar.
+
+## Wealth planning — Famílias (parte 1)
+- [x] Tabelas com RLS e cascata; origem "familia" em Tarefas.
+- [x] Lista com busca, exemplos e nova família (FAM-NN).
+- [x] Ficha com 4 abas, salvamento ao sair do campo, validações e plano de ação.
+- [x] Criar tarefa pela ficha e por etapa; Abrir origem volta à ficha.
+- [ ] Parte 2: indicadores, diagnóstico sucessório e cenários (aguarda especificação).

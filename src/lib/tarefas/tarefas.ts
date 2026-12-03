@@ -23,8 +23,8 @@ export const tarefasQuery = queryOptions({ queryKey: CHAVE_TAREFAS, queryFn: car
 export type StatusTarefa = "aberta" | "em_andamento" | "concluida" | "cancelada";
 export const STATUS_TAREFA: Record<StatusTarefa, string> = { aberta: "Aberta", em_andamento: "Em andamento", concluida: "Concluída", cancelada: "Cancelada" };
 export const PRIORIDADES: Record<string, string> = { alta: "Alta", media: "Média", baixa: "Baixa" };
-export type OrigemTipo = "manual" | TipoAtencao;
-export const ORIGENS: Record<OrigemTipo, string> = { manual: "Manual", contrato: "Contrato", procuracao: "Procuração", agenda: "Agenda", processo: "Processo" };
+export type OrigemTipo = "manual" | TipoAtencao | "familia";
+export const ORIGENS: Record<OrigemTipo, string> = { manual: "Manual", contrato: "Contrato", procuracao: "Procuração", agenda: "Agenda", processo: "Processo", familia: "Família" };
 
 /** "Aberta" for counting and dedup means still to do: aberta or em_andamento. */
 export const estaAberta = (t: Pick<Tarefa, "status">) => t.status === "aberta" || t.status === "em_andamento";
@@ -97,7 +97,7 @@ export function marcarComTarefa(itens: ItemAtencao[], tarefas: Tarefa[]): ItemCo
 }
 export const pendenciasSemTarefa = (itens: ItemAtencao[], tarefas: Tarefa[]) => { const c = chavesComTarefa(tarefas); return itens.filter((x) => !c.has(x.chave)); };
 
-export interface RascunhoTarefa { titulo: string; prazo: string | null; origem_tipo: OrigemTipo; origem_id: string | null; origem_chave: string | null }
+export interface RascunhoTarefa { titulo: string; descricao?: string | null; prazo: string | null; origem_tipo: OrigemTipo; origem_id: string | null; origem_chave: string | null }
 export const rascunhoDePendencia = (x: ItemAtencao): RascunhoTarefa => ({ titulo: x.descricao, prazo: x.data, origem_tipo: x.tipo, origem_id: x.origemId, origem_chave: x.chave });
 
 /** Visão geral list: pendências tagged "com tarefa" plus open manual tasks with a deadline (type "Tarefa"). */
@@ -112,5 +112,10 @@ export function atencaoComTarefas(itens: ItemAtencao[], tarefas: Tarefa[], hoje:
 
 export function destinoOrigem(t: Pick<Tarefa, "origem_tipo" | "origem_id">): Destino | null {
   if (!t.origem_id || t.origem_tipo === "manual") return null;
-  return destinoDe(t.origem_tipo as TipoAtencao, t.origem_id);
+  return destinoDe(t.origem_tipo as TipoAtencao | "familia", t.origem_id);
 }
+
+/** Draft for a task created from a Wealth planning family or plan step; only ids travel, never names. */
+export const rascunhoDeFamilia = (familiaId: string, etapa?: { etapa: string; prazo: string | null } | null): RascunhoTarefa => ({
+  titulo: etapa?.etapa ?? "", prazo: etapa?.prazo ?? null, origem_tipo: "familia", origem_id: familiaId, origem_chave: null,
+});
