@@ -1446,6 +1446,52 @@ export type Database = {
         }
         Relationships: []
       }
+      wealth_guia_temas: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          base_legal: string | null
+          codigo: string
+          explicacao: string | null
+          id: string
+          ordem: number
+          pergunta: string | null
+          resposta: string | null
+          resumo: string | null
+          revisado_em: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          base_legal?: string | null
+          codigo: string
+          explicacao?: string | null
+          id?: string
+          ordem?: number
+          pergunta?: string | null
+          resposta?: string | null
+          resumo?: string | null
+          revisado_em?: string | null
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          base_legal?: string | null
+          codigo?: string
+          explicacao?: string | null
+          id?: string
+          ordem?: number
+          pergunta?: string | null
+          resposta?: string | null
+          resumo?: string | null
+          revisado_em?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
       wealth_membros: {
         Row: {
           familia_id: string
@@ -1542,6 +1588,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      wealth_textos: {
+        Row: {
+          aba: string | null
+          atualizado_em: string
+          atualizado_por: string | null
+          chave: string
+          grupo: string
+          id: string
+          nivel: string | null
+          ordem: number
+          secao: string | null
+          tema_codigo: string | null
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          aba?: string | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave: string
+          grupo: string
+          id?: string
+          nivel?: string | null
+          ordem?: number
+          secao?: string | null
+          tema_codigo?: string | null
+          texto?: string
+        }
+        Update: {
+          aba?: string | null
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave?: string
+          grupo?: string
+          id?: string
+          nivel?: string | null
+          ordem?: number
+          secao?: string | null
+          tema_codigo?: string | null
+          texto?: string
+        }
+        Relationships: []
       }
     }
     Views: {

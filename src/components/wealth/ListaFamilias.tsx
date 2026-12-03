@@ -11,11 +11,15 @@ import { useAbrirFicha } from "@/lib/abrir";
 import { CHAVE_WEALTH, ERRO_WEALTH, filtrarFamilias, proximoCodigo, resumoFamilia, wealthQuery } from "@/lib/wealth/wealth";
 import { FichaFamilia } from "./FichaFamilia";
 import { analisar, contarAlertas, entradaDe } from "@/lib/wealth/calculos";
+import { AVISOS_PADRAO, aplicarTextosAlertas, resolver } from "@/lib/wealth/textos";
+import { Txt, useTextos } from "./Estudo";
 
 const R = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefined; limparAbrir?: () => void }) {
   const { data } = useSuspenseQuery(wealthQuery);
+  const mapa = useTextos();
+  const aviso = (k: string) => resolver(mapa, k, AVISOS_PADRAO[k] ?? "");
   const [busca, setBusca] = useState("");
   const [exemplos, setExemplos] = useState(false);
   const [abertoId, setAbertoId] = useState<string | null>(null);
@@ -30,7 +34,7 @@ export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefin
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold text-primary">Famílias</h1>
-          <p className="mt-2 text-muted-foreground">Planejamento patrimonial e sucessório das famílias atendidas.</p>
+          <p className="mt-2 text-muted-foreground"><Txt r={aviso("aviso.lista_cabecalho")} /></p>
         </div>
         <Button onClick={() => setNova(true)}><Plus className="h-4 w-4" />Nova família</Button>
       </div>
@@ -42,13 +46,13 @@ export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefin
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={exemplos} onChange={(e) => setExemplos(e.target.checked)} />Mostrar casos de exemplo</label>
       </div>
 
-      {data.familias.length === 0 ? <p className="mt-10 text-muted-foreground">Nenhuma família cadastrada ainda.</p>
+      {data.familias.length === 0 ? <p className="mt-10 text-muted-foreground"><Txt r={aviso("aviso.lista_vazia")} /></p>
         : lista.length === 0 ? <p className="mt-10 text-muted-foreground">Nenhuma família encontrada.</p> : (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((f) => {
             const r = resumoFamilia(data, f.id);
             const a = analisar(entradaDe(data, f));
-            const n = contarAlertas(a.alertas);
+            const n = contarAlertas(aplicarTextosAlertas(a.alertas, a, mapa));
             return (
               <button key={f.id} type="button" onClick={() => setAbertoId(f.id)} className="rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">

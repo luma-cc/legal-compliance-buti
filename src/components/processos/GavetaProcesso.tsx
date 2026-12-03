@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { AlertTriangle, Check, ExternalLink, Info, Lock, MessageSquare, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Txt, useTextos } from "@/components/wealth/Estudo";
+import { resolver, useModoEstudo } from "@/lib/wealth/textos";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +18,15 @@ import {
   CAMPOS_TEXTO, comentar, cumprirPrazo, encerrarProcesso, excluirProcesso, marcarLido, montarProcesso, registrarAndamento,
   removerAndamento, removerPrazo, salvarPrazo, salvarProcesso, type CampoProcesso, type ValoresProcesso,
 } from "@/lib/processos/acoes";
+
+/** Study mode note (Wealth planning texts); hidden when study mode is off. */
+export function NotaCpc25() {
+  const ligado = useModoEstudo();
+  const mapa = useTextos();
+  if (!ligado) return null;
+  const r = resolver(mapa, "estudar.cpc25", "CPC 25: risco provável é provisionado; possível é apenas divulgado em nota; remoto não exige registro.");
+  return <p data-testid="estudar-cpc25" className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-primary sm:col-span-2"><span className="font-semibold">Para estudar:</span> <Txt r={r} /></p>;
+}
 
 function Campo({ rotulo, children, largo }: { rotulo: string; children: ReactNode; largo?: boolean }) {
   return <div className={`space-y-1 ${largo ? "sm:col-span-2" : ""}`}><Label className="text-xs">{rotulo}</Label>{children}</div>;
@@ -137,6 +148,7 @@ function Conteudo({ p, dados, ix, aoFechar, aoMudar, aoCriar }: {
               <Campo rotulo="Valor da causa (R$)"><Input inputMode="decimal" {...t("valor_causa")} /></Campo>
               <Campo rotulo="Valor de risco (R$)"><Input inputMode="decimal" {...t("valor_risco")} /></Campo>
               <Campo rotulo="Risco">{sel("risco", RISCOS, "—")}</Campo>
+              <NotaCpc25 />
               <Campo rotulo="Status">{sel("status", STATUS)}</Campo>
               <Campo rotulo="Abertura"><Input type="date" {...t("abertura")} /></Campo>
               <Campo rotulo="Escritório"><Input {...t("escritorio")} /></Campo>

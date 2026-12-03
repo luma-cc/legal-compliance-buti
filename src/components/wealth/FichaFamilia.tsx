@@ -19,6 +19,8 @@ import {
 import { CaixaAuto, CampoAuto, Secao, SelectAuto } from "./Campos";
 import { AbaCenarios, AbaDiagnostico, IndicadoresFicha } from "./Analise";
 import { analisar, entradaDe, sugerirPlano } from "@/lib/wealth/calculos";
+import { AVISOS_PADRAO, resolver } from "@/lib/wealth/textos";
+import { CaixaModoEstudo, ParaEstudar, Txt, useTextos } from "./Estudo";
 
 type Tabela = "wealth_familias" | "wealth_membros" | "wealth_bens" | "wealth_dividas" | "wealth_estruturas" | "wealth_plano" | "wealth_eventos";
 const fmtData = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : "—");
@@ -37,6 +39,8 @@ export function FichaFamilia({ familia, dados, aoFechar }: { familia: Familia | 
 
 function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: () => void }) {
   const qc = useQueryClient();
+  const mapa = useTextos();
+  const aviso = (k: string) => resolver(mapa, k, AVISOS_PADRAO[k] ?? "");
   const [salvo, setSalvo] = useState(false);
   const [tarefa, setTarefa] = useState<{ rascunho: RascunhoTarefa; etapaId: string | null } | null>(null);
   const escrita = useMutation({
@@ -77,10 +81,11 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
           </div>
         </SheetDescription>
       </SheetHeader>
-      <IndicadoresFicha a={analise} />
+      <IndicadoresFicha a={analise} mapa={mapa} />
       {escrita.error && <p role="alert" className="mt-3 text-sm text-destructive">{escrita.error.message}</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={() => setTarefa({ rascunho: rascunhoDeFamilia(f.id), etapaId: null })}><ListPlus className="h-4 w-4" />Criar tarefa</Button>
+        <CaixaModoEstudo />
         <Confirmar gatilho={<Button size="sm" variant="outline" className="text-destructive"><Trash2 className="h-4 w-4" />Excluir família</Button>}
           titulo="Excluir família?" descricao="Membros, bens, dívidas, estruturas, plano de ação e eventos desta família também serão apagados. Esta ação não pode ser desfeita." acao="Excluir"
           aoConfirmar={() => escrita.mutate(async () => { checar(await supabase.from("wealth_familias").delete().eq("id", f.id)); aoFechar(); })} />
@@ -96,6 +101,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
 
         <TabsContent value="familia">
           <Secao titulo="Família">
+            <ParaEstudar chave="estudar.familia" mapa={mapa} />
             <div className="grid gap-3 sm:grid-cols-3">
               <CampoAuto id="f-nome" rotulo="Nome da família" valor={f.nome} aoSalvar={(v) => v && fam({ nome: v })} validar={(v) => (v ? null : "Informe o nome.")} />
               <CampoAuto id="f-resp" rotulo="Quem conduz" valor={f.responsavel} aoSalvar={(v) => fam({ responsavel: v })} />
@@ -104,6 +110,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
             <div className="mt-2"><CaixaAuto id="f-ex" rotulo="Caso de exemplo" valor={f.exemplo} aoSalvar={(v) => fam({ exemplo: v })} /></div>
           </Secao>
           <Secao titulo="Titular">
+            <ParaEstudar chave="estudar.titular" mapa={mapa} />
             <div className="grid gap-3 sm:grid-cols-3">
               <CampoAuto id="t-nome" rotulo="Nome" valor={f.titular_nome} aoSalvar={(v) => fam({ titular_nome: v })} />
               <CampoAuto id="t-nasc" rotulo="Nascimento" tipo="date" valor={f.titular_nascimento} validar={(v) => validarNascimento(v)} aoSalvar={(v) => fam({ titular_nascimento: v })} />
@@ -136,6 +143,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
           </Secao>
 
           <Secao titulo="Bens" acao={<Button size="sm" variant="outline" onClick={() => inserir("wealth_bens", { classe: "imovel", titularidade: "titular", ordem: prox(bens) })}><Plus className="h-4 w-4" />Adicionar bem</Button>}>
+            <ParaEstudar chave="estudar.patrimonio" mapa={mapa} />
             {bens.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum bem.</p> : bens.map((b) => {
               const c = camposDaClasse(b.classe);
               const up = (p: TablesUpdate<"wealth_bens">) => atualizar("wealth_bens", b.id, p);
@@ -186,6 +194,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
           </Secao>
 
           <Secao titulo="Premissas">
+            <p className="mb-2 text-xs text-muted-foreground"><Txt r={aviso("aviso.premissas_calculo")} /></p>
             <div className="grid gap-3 sm:grid-cols-4">
               {(["honorarios", "custas"] as const).map((k) => (
                 <CampoAuto key={k} id={`pr-${k}`} rotulo={k === "honorarios" ? "Honorários (%)" : "Custas (%)"} valor={String(numero(f.premissas, k, PREMISSAS_PADRAO[k])).replace(".", ",")}
@@ -209,13 +218,13 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
         </TabsContent>
 
         <TabsContent value="diagnostico">
-          <AbaDiagnostico a={analise} sugestoes={sugestoes} sugerir={() => escrita.mutate(async () => {
+          <AbaDiagnostico a={analise} e={entrada} mapa={mapa} sugestoes={sugestoes} sugerir={() => escrita.mutate(async () => {
             const base = prox(plano);
             checar(await supabase.from("wealth_plano").insert(sugestoes.map((x, i) => ({ familia_id: f.id, etapa: x.etapa, juridico: x.juridico, complexo: x.complexo, origem: x.origem, status: "aberta", ordem: base + i }))));
           })} />
         </TabsContent>
         <TabsContent value="cenarios">
-          <AbaCenarios a={analise} p2={p2}
+          <AbaCenarios a={analise} e={entrada} mapa={mapa} p2={p2}
             salvarP2={(k, v) => { const { [k]: _, ...resto } = p2; fam({ premissas2: (v === null ? resto : { ...resto, [k]: v }) as never }); }}
             jaNoPlano={(id) => plano.some((x) => x.origem === `cenario:${id}`)}
             levar={(id, nome) => inserir("wealth_plano", { etapa: nome, origem: `cenario:${id}`, status: "aberta", ordem: prox(plano) })} />
@@ -223,6 +232,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
 
         <TabsContent value="plano">
           <Secao titulo="Etapas" acao={<Button size="sm" variant="outline" onClick={() => inserir("wealth_plano", { etapa: "Nova etapa", status: "aberta", ordem: prox(plano) })}><Plus className="h-4 w-4" />Nova etapa</Button>}>
+            <ParaEstudar chave="estudar.plano" mapa={mapa} />
             {plano.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma etapa.</p> : plano.map((p) => {
               const up = (x: TablesUpdate<"wealth_plano">) => atualizar("wealth_plano", p.id, x);
               return (
@@ -246,6 +256,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
             })}
           </Secao>
           <Secao titulo="Eventos de vida">
+            <p className="mb-2 text-xs text-muted-foreground"><Txt r={aviso("aviso.eventos_vida")} /></p>
             <NovoEvento adicionar={(data, texto) => inserir("wealth_eventos", { data, texto })} />
             {eventos.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nenhum evento.</p> : (
               <ul className="mt-3 divide-y rounded-md border">{eventos.map((e) => (

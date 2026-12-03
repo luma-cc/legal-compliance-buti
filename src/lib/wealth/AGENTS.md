@@ -8,3 +8,5 @@
 - VALIDAR (Marília): no descendants → CC 1.836–1.839 in `partilhar` (nearest ascendant degree; spouse 1/3 with 2 parents, else 1/2, regardless of regime; grandparents split by line; then spouse, then siblings with the collateral warning). Member registered = alive.
 - VALIDAR (Marília): holding/offshore-owned assets leave the titular's inheritance and ITCMD and show as `estruturas`; alert when no titular `participacao` asset is registered.
 - VALIDAR (Marília): holding scenario notary base = only the titular's real estate with the same ×0,5 adjustment for common assets (or universal regime).
+- Didactic texts come from `wealth_textos` via `resolver` in `textos.ts` with the in-code text as fallback (shown with a "Texto padrão" marker); the DB `nivel` overrides alert level everywhere (cards and ficha) so counts stay consistent. Never log these texts.
+- Study mode is a module-level browser-session flag (`useModoEstudo`, default on, never stored); it only hides "Para estudar" boxes and guide links, never numbers or alerts. The guide (`wealth_guia_temas`) allows edit and "revisado hoje" only, no create/delete; `?tema=<codigo>` is the only URL param.

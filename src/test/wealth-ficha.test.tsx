@@ -1,3 +1,4 @@
+import type React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { CHAVE_TAREFAS } from "@/lib/tarefas/tarefas";
 
 const { escritas, from } = vi.hoisted(() => ({ escritas: [] as unknown[][], from: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from } }));
+vi.mock("@tanstack/react-router", () => ({ Link: ({ children, search }: { children: React.ReactNode; search?: { tema?: string } }) => <a href={`/guia?tema=${search?.tema ?? ""}`}>{children}</a> }));
 
 const dados = (): DadosWealth => ({
   familias: [{ id: "f1", codigo: "FAM-01", nome: "Família Teste", responsavel: "Equipe", exemplo: false, premissas: { honorarios: 6, custas: 1.5 }, aliquotas: { MG: 5, SP: 4 } } as never],

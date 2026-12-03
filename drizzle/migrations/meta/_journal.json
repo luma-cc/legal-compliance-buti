@@ -162,6 +162,13 @@
       "when": 1796308285333,
       "tag": "0022_wealth_parentesco_avos",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796309679595,
+      "tag": "0023_wealth_guia_textos",
+      "breakpoints": true
     }
   ]
 }

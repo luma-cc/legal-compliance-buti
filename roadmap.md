@@ -143,3 +143,10 @@
 
 ## Menu lateral do Legal
 - [x] Nova ordem, Visão geral abre o Painel e expande, Contencioso sem submenu; testes.
+
+## Wealth — Guia de estudo e Modo estudo
+- [x] Tabelas wealth_guia_temas e wealth_textos com acesso de autorizados
+- [x] Página Guia de estudo com ?tema=, selos, edição e revisado hoje
+- [x] Modo estudo na ficha (quadros, links de alertas) e nota CPC 25 em Processos
+- [x] Textos da tela lidos de wealth_textos com reserva "Texto padrão"
+- [ ] Importar o conteúdo (aguarda o SQL da Luana)

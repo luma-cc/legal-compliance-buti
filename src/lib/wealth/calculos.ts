@@ -152,26 +152,29 @@ export function partilhar(e: EntradaFamilia, d: Diagnostico): Concorrencia {
 }
 
 export type NivelAlerta = "critico" | "atencao" | "info";
-export interface Alerta { chave: string; nivel: NivelAlerta; titulo: string; texto: string }
-export const AVISO_COLATERAIS = "Não considera irmãos unilaterais, sobrinhos nem tios: conferir";
+export interface Alerta { chave: string; nivel: NivelAlerta; titulo: string; texto: string; /** count for the {n} marker */ n?: number }
 export const AVISO_ESTRUTURAS = "Cadastre a participação do titular na estrutura como bem de classe 'participação'.";
-export const AVISO_SIMPLIFICADO = "Cálculo simplificado: não considera netos por representação, renúncia, colação de doações, bens excluídos da comunhão nem a tributação da holding.";
 
 /** Item 4. */
 export function alertas(e: EntradaFamilia, d: Diagnostico, p: Concorrencia, hoje: string = hojeSP()): Alerta[] {
   const a: Alerta[] = [];
   const reg = e.familia.titular_regime ?? "";
   const filhos = e.membros.filter((m) => FILHOS.includes(m.parentesco));
-  if (filhos.some((m) => { const i = idade(m.nascimento, hoje); return i !== null && i < 18; }))
-    a.push({ chave: "menor", nivel: "atencao", titulo: "Herdeiro menor", texto: "Há filho com menos de 18 anos." });
+  const menores = filhos.filter((m) => { const i = idade(m.nascimento, hoje); return i !== null && i < 18; }).length;
+  if (menores > 0)
+    a.push({ chave: "menor", nivel: "atencao", titulo: "Herdeiro menor", texto: "Há filho com menos de 18 anos.", n: menores });
   if (p.concorre && filhos.some((m) => m.parentesco === "filho_outra"))
     a.push({ chave: "conflito", nivel: "critico", titulo: "Conflito potencial", texto: "Filho de outra união concorre com o cônjuge." });
-  if (e.bens.some((b) => PREVIDENCIA.includes(b.classe) && !b.beneficiarios?.trim()))
-    a.push({ chave: "beneficiario", nivel: "atencao", titulo: "Beneficiário ausente", texto: "Previdência ou seguro sem beneficiários indicados." });
-  if (e.bens.some((b) => b.classe === "participacao" && !b.acordo_socios))
-    a.push({ chave: "acordo", nivel: "atencao", titulo: "Sem acordo de sócios", texto: "Participação societária sem acordo de sócios." });
-  if (e.bens.some((b) => b.classe === "imovel" && b.pendencia?.trim()))
-    a.push({ chave: "pendencia", nivel: "atencao", titulo: "Pendência registral", texto: "Imóvel com pendência registral." });
+  const conta = (f: (b: EntradaFamilia["bens"][number]) => boolean) => e.bens.filter(f).length;
+  const semBenef = conta((b) => PREVIDENCIA.includes(b.classe) && !b.beneficiarios?.trim());
+  if (semBenef > 0)
+    a.push({ chave: "beneficiario", nivel: "atencao", titulo: "Beneficiário ausente", texto: "Previdência ou seguro sem beneficiários indicados.", n: semBenef });
+  const semAcordo = conta((b) => b.classe === "participacao" && !b.acordo_socios);
+  if (semAcordo > 0)
+    a.push({ chave: "acordo", nivel: "atencao", titulo: "Sem acordo de sócios", texto: "Participação societária sem acordo de sócios.", n: semAcordo });
+  const pend = conta((b) => b.classe === "imovel" && !!b.pendencia?.trim());
+  if (pend > 0)
+    a.push({ chave: "pendencia", nivel: "atencao", titulo: "Pendência registral", texto: "Imóvel com pendência registral.", n: pend });
   if (e.bens.some((b) => b.classe === "fin_off" || b.titularidade === "offshore") || e.estruturas.some((s) => s.tipo === "offshore" || s.tipo === "trust"))
     a.push({ chave: "exterior", nivel: "info", titulo: "Bens no exterior", texto: "Há bens ou estruturas no exterior." });
   if (e.bens.some((b) => b.titularidade === "holding" || b.titularidade === "offshore") && !e.bens.some((b) => b.classe === "participacao" && b.titularidade === "titular"))
@@ -186,7 +189,7 @@ export function alertas(e: EntradaFamilia, d: Diagnostico, p: Concorrencia, hoje
   if (!e.familia.testamento && d.disponivel > 0)
     a.push({ chave: "testamento", nivel: "info", titulo: "Sem testamento", texto: "A parte disponível não tem destinação em testamento." });
   if (d.ufsSemAliquota.length > 0)
-    a.push({ chave: "aliquota", nivel: "atencao", titulo: "Alíquota faltando", texto: `Sem alíquota de ITCMD para: ${d.ufsSemAliquota.join(", ")}.` });
+    a.push({ chave: "aliquota", nivel: "atencao", titulo: "Alíquota faltando", texto: `Sem alíquota de ITCMD para: ${d.ufsSemAliquota.join(", ")}.`, n: d.ufsSemAliquota.length });
   a.push({ chave: "lc227", nivel: "info", titulo: "Transição do ITCMD (LC 227/2026)", texto: "Acompanhar a transição das regras do ITCMD." });
   return a;
 }
