@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EmConstrucao } from "@/components/EmConstrucao";
 import { Confirmar } from "@/components/societario/Comum";
 import { FormTarefa } from "@/components/tarefas/Tarefas";
 import { CHAVE_TAREFAS, rascunhoDeFamilia, type RascunhoTarefa } from "@/lib/tarefas/tarefas";
@@ -18,6 +17,8 @@ import {
   type DadosWealth, type Familia,
 } from "@/lib/wealth/wealth";
 import { CaixaAuto, CampoAuto, Secao, SelectAuto } from "./Campos";
+import { AbaCenarios, AbaDiagnostico, IndicadoresFicha } from "./Analise";
+import { analisar, entradaDe, sugerirPlano } from "@/lib/wealth/calculos";
 
 type Tabela = "wealth_familias" | "wealth_membros" | "wealth_bens" | "wealth_dividas" | "wealth_estruturas" | "wealth_plano" | "wealth_eventos";
 const fmtData = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : "—");
@@ -59,6 +60,11 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
   const eventos = d.eventos.filter((x) => x.familia_id === f.id);
   const aliq = (f.aliquotas && typeof f.aliquotas === "object" && !Array.isArray(f.aliquotas) ? f.aliquotas : ALIQUOTAS_PADRAO) as Record<string, number>;
   const prox = (xs: { ordem: number }[]) => xs.reduce((m, x) => Math.max(m, x.ordem), 0) + 1;
+  // Recomputed on every render; never stored.
+  const entrada = entradaDe(d, f);
+  const analise = analisar(entrada);
+  const sugestoes = sugerirPlano(entrada, analise.diagnostico, plano);
+  const p2 = (f.premissas2 && typeof f.premissas2 === "object" && !Array.isArray(f.premissas2) ? f.premissas2 : {}) as Record<string, unknown>;
 
   return (
     <>
@@ -71,6 +77,7 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
           </div>
         </SheetDescription>
       </SheetHeader>
+      <IndicadoresFicha a={analise} />
       {escrita.error && <p role="alert" className="mt-3 text-sm text-destructive">{escrita.error.message}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => setTarefa({ rascunho: rascunhoDeFamilia(f.id), etapaId: null })}><ListPlus className="h-4 w-4" />Criar tarefa</Button>
@@ -201,8 +208,18 @@ function Conteudo({ f, d, aoFechar }: { f: Familia; d: DadosWealth; aoFechar: ()
           </Secao>
         </TabsContent>
 
-        <TabsContent value="diagnostico"><EmConstrucao titulo="Diagnóstico sucessório" /></TabsContent>
-        <TabsContent value="cenarios"><EmConstrucao titulo="Cenários e honorários" /></TabsContent>
+        <TabsContent value="diagnostico">
+          <AbaDiagnostico a={analise} sugestoes={sugestoes} sugerir={() => escrita.mutate(async () => {
+            const base = prox(plano);
+            checar(await supabase.from("wealth_plano").insert(sugestoes.map((x, i) => ({ familia_id: f.id, etapa: x.etapa, juridico: x.juridico, complexo: x.complexo, origem: x.origem, status: "aberta", ordem: base + i }))));
+          })} />
+        </TabsContent>
+        <TabsContent value="cenarios">
+          <AbaCenarios a={analise} p2={p2}
+            salvarP2={(k, v) => { const { [k]: _, ...resto } = p2; fam({ premissas2: (v === null ? resto : { ...resto, [k]: v }) as never }); }}
+            jaNoPlano={(id) => plano.some((x) => x.origem === `cenario:${id}`)}
+            levar={(id, nome) => inserir("wealth_plano", { etapa: nome, origem: `cenario:${id}`, status: "aberta", ordem: prox(plano) })} />
+        </TabsContent>
 
         <TabsContent value="plano">
           <Secao titulo="Etapas" acao={<Button size="sm" variant="outline" onClick={() => inserir("wealth_plano", { etapa: "Nova etapa", status: "aberta", ordem: prox(plano) })}><Plus className="h-4 w-4" />Nova etapa</Button>}>

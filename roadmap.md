@@ -137,4 +137,5 @@
 - [x] Lista com busca, exemplos e nova família (FAM-NN).
 - [x] Ficha com 4 abas, salvamento ao sair do campo, validações e plano de ação.
 - [x] Criar tarefa pela ficha e por etapa; Abrir origem volta à ficha.
-- [ ] Parte 2: indicadores, diagnóstico sucessório e cenários (aguarda especificação).
+- [x] Parte 2: indicadores, diagnóstico, alertas, partilha e cenários (cálculo puro, sem gravar).
+- [ ] Validar com a Marília: bens em holding/offshore na herança e base de imóveis da implantação da holding.

@@ -10,6 +10,9 @@ import { Label } from "@/components/ui/label";
 import { useAbrirFicha } from "@/lib/abrir";
 import { CHAVE_WEALTH, ERRO_WEALTH, filtrarFamilias, proximoCodigo, resumoFamilia, wealthQuery } from "@/lib/wealth/wealth";
 import { FichaFamilia } from "./FichaFamilia";
+import { analisar, contarAlertas, entradaDe } from "@/lib/wealth/calculos";
+
+const R = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefined; limparAbrir?: () => void }) {
   const { data } = useSuspenseQuery(wealthQuery);
@@ -32,9 +35,6 @@ export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefin
         <Button onClick={() => setNova(true)}><Plus className="h-4 w-4" />Nova família</Button>
       </div>
 
-      <div className="mt-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground" aria-label="Indicadores">
-        Indicadores de patrimônio, custo sucessório e alertas — em breve.
-      </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -47,6 +47,8 @@ export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefin
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((f) => {
             const r = resumoFamilia(data, f.id);
+            const a = analisar(entradaDe(data, f));
+            const n = contarAlertas(a.alertas);
             return (
               <button key={f.id} type="button" onClick={() => setAbertoId(f.id)} className="rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
@@ -56,6 +58,14 @@ export function ListaFamilias({ abrir, limparAbrir }: { abrir?: string | undefin
                 <p className="mt-1 truncate text-sm text-muted-foreground">Conduz: {f.responsavel || "—"}</p>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span>{r.membros} membro(s)</span><span>{r.bens} bem(ns)</span><span>Etapas {r.feitas}/{r.total}</span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-sm">
+                  <div><p className="text-xs text-muted-foreground">Patrimônio do titular</p><p className="font-medium tabular-nums">{R(a.patrimonio)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Custo do inventário</p><p className={`font-medium tabular-nums ${a.diagnostico.liquidezInsuficiente ? "text-destructive" : ""}`}>{R(a.diagnostico.custo)}</p></div>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                  {n.critico > 0 && <span className="rounded bg-destructive/10 px-1.5 py-0.5 font-semibold text-destructive">{n.critico} crítico(s)</span>}
+                  {n.atencao > 0 && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">{n.atencao} de atenção</span>}
                 </div>
               </button>
             );
