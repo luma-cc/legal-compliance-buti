@@ -155,6 +155,13 @@
       "when": 1796305906744,
       "tag": "0021_wealth_planning",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796308285333,
+      "tag": "0022_wealth_parentesco_avos",
+      "breakpoints": true
     }
   ]
 }

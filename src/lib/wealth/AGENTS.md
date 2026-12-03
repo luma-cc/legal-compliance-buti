@@ -5,5 +5,6 @@
 - Fields autosave on blur via `CampoAuto`; class change goes through `ajustarClasse` to clear fields the DB check would reject.
 - Tasks from a family/step use `FormTarefa` with `origem_tipo = 'familia'`; the step stores the created `tarefa_id` (FK on delete set null). No AI in this module.
 - Part 2 (diagnosis, alerts, sharing, scenarios) is pure in `calculos.ts`, recomputed on every render and never stored; only premissas2 and accepted plan steps are written.
-- VALIDAR (Marília): holding/offshore-owned assets currently follow the same common/particular rule and stay in the inheritance — confirm whether they should leave it.
-- VALIDAR: holding scenario "imóveis" in implantação = only the titular's real estate with the same ×0,5 adjustment for common assets.
+- VALIDAR (Marília): no descendants → CC 1.836–1.839 in `partilhar` (nearest ascendant degree; spouse 1/3 with 2 parents, else 1/2, regardless of regime; grandparents split by line; then spouse, then siblings with the collateral warning). Member registered = alive.
+- VALIDAR (Marília): holding/offshore-owned assets leave the titular's inheritance and ITCMD and show as `estruturas`; alert when no titular `participacao` asset is registered.
+- VALIDAR (Marília): holding scenario notary base = only the titular's real estate with the same ×0,5 adjustment for common assets (or universal regime).

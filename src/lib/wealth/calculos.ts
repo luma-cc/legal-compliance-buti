@@ -24,19 +24,21 @@ export interface Diagnostico {
   temConjuge: boolean; liquidezInsuficiente: boolean;
   /** Owner's share of real estate and holdings (×0,5 when common), used by the holding scenario. */
   imoveisTitular: number; participacoesTitular: number;
+  /** validar (Marília): holding/offshore-owned assets stay out of the inheritance and ITCMD. */
+  estruturas: number;
 }
 
 /** Item 1: classification; titularidade "conjuge" counts only when common. */
 function classificar(e: EntradaFamilia) {
   const reg = e.familia.titular_regime ?? "";
-  let comum = 0, partic = 0, fora = 0, liquidez = 0, imoveis = 0, particip = 0;
+  let comum = 0, partic = 0, fora = 0, estruturas = 0, liquidez = 0, imoveis = 0, particip = 0;
   const partePorUF: Record<string, number> = {};
   for (const b of e.bens) {
     const v = Number(b.valor ?? 0);
     if (PREVIDENCIA.includes(b.classe)) { if (b.titularidade !== "conjuge") fora += v; continue; }
     const ehComum = reg === "universal" || (b.comunicacao === "comum" && !["convencional", "obrigatoria", "solteiro"].includes(reg));
     if (b.titularidade === "conjuge" && !ehComum) continue;
-    // validar: holding/offshore seguem a mesma regra (confirmar se deveriam sair da herança).
+    if (b.titularidade === "holding" || b.titularidade === "offshore") { estruturas += v; continue; }
     let parte: number;
     if (ehComum) { comum += v; parte = v / 2; } else { partic += v; parte = v; }
     if (b.classe === "fin_on") liquidez += parte;
@@ -45,7 +47,7 @@ function classificar(e: EntradaFamilia) {
     const uf = (b.classe === "imovel" ? b.uf : e.familia.titular_uf) ?? "—";
     partePorUF[uf] = (partePorUF[uf] ?? 0) + parte;
   }
-  return { comum, partic, fora, liquidez, partePorUF, imoveis, particip };
+  return { comum, partic, fora, estruturas, liquidez, partePorUF, imoveis, particip };
 }
 
 export function aliquotasDe(f: EntradaFamilia["familia"]): Record<string, number> {
@@ -79,12 +81,12 @@ export function diagnosticar(e: EntradaFamilia): Diagnostico {
     comum: c.comum, partic: c.partic, fora: c.fora, liquidez: c.liquidez, dividas, meacao, heranca, fatorLiq,
     partePorUF: c.partePorUF, itcmdPorUF, ufsSemAliquota, itcmd, legitima: heranca / 2, disponivel: heranca / 2,
     honorarios, custas, custo, temConjuge, liquidezInsuficiente: custo > 0 && c.liquidez < custo,
-    imoveisTitular: c.imoveis, participacoesTitular: c.particip,
+    imoveisTitular: c.imoveis, participacoesTitular: c.particip, estruturas: c.estruturas,
   };
 }
 
 export interface Quinhao { quem: string; papel: string; meacao: number; heranca: number; fora: number }
-export interface Concorrencia { concorre: boolean; base: number; conjuge: number; porFilho: number; quinhoes: Quinhao[]; totais: { meacao: number; heranca: number; fora: number } }
+export interface Concorrencia { colaterais: boolean; concorre: boolean; base: number; conjuge: number; porFilho: number; quinhoes: Quinhao[]; totais: { meacao: number; heranca: number; fora: number } }
 
 /** Base on which the spouse competes with children (CC 1.829). */
 export function baseConcorrencia(reg: string, d: Pick<Diagnostico, "partic" | "comum" | "dividas" | "heranca">): number {
@@ -108,7 +110,7 @@ export function partilhar(e: EntradaFamilia, d: Diagnostico): Concorrencia {
   const pais = e.membros.filter((m) => m.parentesco === "pai" || m.parentesco === "mae");
   const irmaos = e.membros.filter((m) => m.parentesco === "irmao");
   const q: Quinhao[] = [];
-  let base = 0, conjuge = 0, porFilho = 0;
+  let base = 0, conjuge = 0, porFilho = 0, colaterais = false;
   if (filhos.length > 0) {
     if (conj) {
       base = baseConcorrencia(reg, d);
@@ -118,24 +120,41 @@ export function partilhar(e: EntradaFamilia, d: Diagnostico): Concorrencia {
     porFilho = (d.heranca - conjuge) / filhos.length;
     if (conj) q.push({ quem: nome(conj, "Cônjuge"), papel: "Cônjuge/companheiro(a)", meacao: d.meacao, heranca: conjuge, fora: 0 });
     filhos.forEach((f, i) => q.push({ quem: nome(f, `Filho(a) ${i + 1}`), papel: f.parentesco === "filho_outra" ? "Filho(a) de outra união" : "Filho(a)", meacao: 0, heranca: porFilho, fora: 0 }));
-  } else if (conj) {
-    const fr = pais.length >= 2 ? 1 / 3 : pais.length === 1 ? 1 / 2 : 1;
-    conjuge = d.heranca * fr; base = d.heranca;
-    q.push({ quem: nome(conj, "Cônjuge"), papel: "Cônjuge/companheiro(a)", meacao: d.meacao, heranca: conjuge, fora: 0 });
-    pais.forEach((p) => q.push({ quem: nome(p, p.parentesco === "pai" ? "Pai" : "Mãe"), papel: "Ascendente", meacao: 0, heranca: (d.heranca - conjuge) / pais.length, fora: 0 }));
-  } else if (irmaos.length > 0) {
-    irmaos.forEach((x, i) => q.push({ quem: nome(x, `Irmão(ã) ${i + 1}`), papel: "Irmão(ã)", meacao: 0, heranca: d.heranca / irmaos.length, fora: 0 }));
+  } else {
+    // CC 1.836–1.839 (validar com a Marília): nearest degree excludes the remoter; parents before grandparents.
+    const avos = e.membros.filter((m) => m.parentesco === "avo_paterno" || m.parentesco === "avo_materno");
+    const asc = pais.length > 0 ? pais : avos;
+    if (asc.length > 0) {
+      if (conj) { conjuge = d.heranca * (pais.length >= 2 ? 1 / 3 : 1 / 2); base = d.heranca; }
+      const resto = d.heranca - conjuge;
+      if (conj) q.push({ quem: nome(conj, "Cônjuge"), papel: "Cônjuge/companheiro(a)", meacao: d.meacao, heranca: conjuge, fora: 0 });
+      if (pais.length > 0) {
+        pais.forEach((p) => q.push({ quem: nome(p, p.parentesco === "pai" ? "Pai" : "Mãe"), papel: "Ascendente", meacao: 0, heranca: resto / pais.length, fora: 0 }));
+      } else {
+        const pat = avos.filter((a) => a.parentesco === "avo_paterno"), mat = avos.filter((a) => a.parentesco === "avo_materno");
+        const linhas = [pat, mat].filter((l) => l.length > 0);
+        for (const l of linhas) l.forEach((a) => q.push({ quem: nome(a, a.parentesco === "avo_paterno" ? "Avô/avó paterno(a)" : "Avô/avó materno(a)"), papel: "Ascendente", meacao: 0, heranca: resto / linhas.length / l.length, fora: 0 }));
+      }
+    } else if (conj) {
+      conjuge = d.heranca; base = d.heranca;
+      q.push({ quem: nome(conj, "Cônjuge"), papel: "Cônjuge/companheiro(a)", meacao: d.meacao, heranca: conjuge, fora: 0 });
+    } else if (irmaos.length > 0) {
+      colaterais = true;
+      irmaos.forEach((x, i) => q.push({ quem: nome(x, `Irmão(ã) ${i + 1}`), papel: "Irmão(ã)", meacao: 0, heranca: d.heranca / irmaos.length, fora: 0 }));
+    }
   }
   for (const b of e.bens) {
     if (!PREVIDENCIA.includes(b.classe) || b.titularidade === "conjuge") continue;
     q.push({ quem: b.beneficiarios || "Beneficiário não indicado", papel: `Fora do inventário (${b.descricao || b.classe.toUpperCase()})`, meacao: 0, heranca: 0, fora: Number(b.valor ?? 0) });
   }
   const totais = q.reduce((t, x) => ({ meacao: t.meacao + x.meacao, heranca: t.heranca + x.heranca, fora: t.fora + x.fora }), { meacao: 0, heranca: 0, fora: 0 });
-  return { concorre: !!conj && filhos.length > 0 && base > 0, base, conjuge, porFilho, quinhoes: q, totais };
+  return { colaterais, concorre: !!conj && filhos.length > 0 && base > 0, base, conjuge, porFilho, quinhoes: q, totais };
 }
 
 export type NivelAlerta = "critico" | "atencao" | "info";
 export interface Alerta { chave: string; nivel: NivelAlerta; titulo: string; texto: string }
+export const AVISO_COLATERAIS = "Não considera irmãos unilaterais, sobrinhos nem tios: conferir";
+export const AVISO_ESTRUTURAS = "Cadastre a participação do titular na estrutura como bem de classe 'participação'.";
 export const AVISO_SIMPLIFICADO = "Cálculo simplificado: não considera netos por representação, renúncia, colação de doações, bens excluídos da comunhão nem a tributação da holding.";
 
 /** Item 4. */
@@ -155,6 +174,8 @@ export function alertas(e: EntradaFamilia, d: Diagnostico, p: Concorrencia, hoje
     a.push({ chave: "pendencia", nivel: "atencao", titulo: "Pendência registral", texto: "Imóvel com pendência registral." });
   if (e.bens.some((b) => b.classe === "fin_off" || b.titularidade === "offshore") || e.estruturas.some((s) => s.tipo === "offshore" || s.tipo === "trust"))
     a.push({ chave: "exterior", nivel: "info", titulo: "Bens no exterior", texto: "Há bens ou estruturas no exterior." });
+  if (e.bens.some((b) => b.titularidade === "holding" || b.titularidade === "offshore") && !e.bens.some((b) => b.classe === "participacao" && b.titularidade === "titular"))
+    a.push({ chave: "estrutura", nivel: "atencao", titulo: "Estrutura sem participação registrada", texto: "Há bem em holding ou offshore e nenhuma participação do titular cadastrada." });
   if (d.liquidezInsuficiente)
     a.push({ chave: "liquidez", nivel: "critico", titulo: "Liquidez insuficiente", texto: "A liquidez não cobre o custo estimado do inventário." });
   const it = idade(e.familia.titular_nascimento, hoje);
@@ -212,7 +233,7 @@ export function cenarios(e: EntradaFamilia, d: Diagnostico): Cenario[] {
   base.push({ id: "nao_planejar", nome: "Não planejar", implantacao: 0, recorrente: 0, itcmdAgora: 0, itcmdDepois: 0, inventario: inventario(d.heranca, P.aliqFutura),
     maisLiquidez: "Não", protecao: "Baixa", nota: "Inventário com a alíquota futura; ITCMD incluído no inventário." });
   const baseDoa = d.imoveisTitular + d.participacoesTitular;
-  // validar: "imóveis" na implantação = só os imóveis do titular, com o mesmo ajuste ×0,5.
+  // validar (Marília): notary base = only the titular's real estate, ×0,5 for common assets (or universal regime).
   base.push({ id: "holding", nome: "Holding", implantacao: honorPlan + d.imoveisTitular * P.cartorio / 100, recorrente: P.manutHolding,
     itcmdAgora: baseDoa * aliqHoje / 100 * P.itcmdNua / 100,
     itcmdDepois: inventario(Math.max(0, d.heranca - baseDoa), P.aliqFutura) + baseDoa * aliqHoje / 100 * (100 - P.itcmdNua) / 100,

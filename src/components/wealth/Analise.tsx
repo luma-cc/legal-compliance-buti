@@ -1,7 +1,7 @@
 import { ListPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AVISO_SIMPLIFICADO, PREMISSAS2_PADRAO, type Analise, type NivelAlerta, type Premissas2, type SugestaoEtapa } from "@/lib/wealth/calculos";
+import { AVISO_COLATERAIS, AVISO_ESTRUTURAS, AVISO_SIMPLIFICADO, PREMISSAS2_PADRAO, type Analise, type NivelAlerta, type Premissas2, type SugestaoEtapa } from "@/lib/wealth/calculos";
 import { formatarReais, lerValor, validarValor } from "@/lib/wealth/wealth";
 import { CampoAuto, Secao } from "./Campos";
 
@@ -25,7 +25,7 @@ export function IndicadoresFicha({ a }: { a: Analise }) {
     <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4" aria-label="Indicadores da família">
       <Ind rotulo="Herança" valor={R(d.heranca)} legenda={`Legítima ${R(d.legitima)}`} />
       <Ind rotulo="Meação" valor={R(d.meacao)} />
-      <Ind rotulo="Fora do inventário" valor={R(d.fora)} />
+      <Ind rotulo="Fora do inventário" valor={R(d.fora)} {...(d.estruturas > 0 ? { legenda: `Em estruturas (fora da herança) ${R(d.estruturas)}` } : {})} />
       <Ind rotulo="Custo estimado" valor={R(d.custo)} legenda={d.liquidezInsuficiente ? `Liquidez ${R(d.liquidez)} não cobre` : `Liquidez ${R(d.liquidez)}`} alerta={d.liquidezInsuficiente} />
     </div>
   );
@@ -35,7 +35,7 @@ export function AbaDiagnostico({ a, sugestoes, sugerir }: { a: Analise; sugestoe
   const d = a.diagnostico, p = a.partilha;
   const linhas: [string, number][] = [
     ["Bens comuns", d.comum], ["Bens particulares", d.partic], ["Dívidas", d.dividas], ["Meação", d.meacao], ["Herança", d.heranca],
-    ["Legítima", d.legitima], ["Disponível", d.disponivel], ["Fora do inventário", d.fora], ["Liquidez", d.liquidez],
+    ["Legítima", d.legitima], ["Disponível", d.disponivel], ["Fora do inventário", d.fora], ["Em estruturas (fora da herança)", d.estruturas], ["Liquidez", d.liquidez],
     ...Object.entries(d.itcmdPorUF).map(([uf, v]) => [`ITCMD ${uf}`, v] as [string, number]),
     ["Honorários", d.honorarios], ["Custas", d.custas], ["Custo total", d.custo],
   ];
@@ -60,6 +60,8 @@ export function AbaDiagnostico({ a, sugestoes, sugerir }: { a: Analise; sugestoe
           <tbody>{p.quinhoes.map((q, i) => <tr key={i} className="border-b"><td className="p-2">{q.quem}</td><td className="p-2 text-muted-foreground">{q.papel}</td><td className="p-2 text-right tabular-nums">{R(q.meacao)}</td><td className="p-2 text-right tabular-nums">{R(q.heranca)}</td><td className="p-2 text-right tabular-nums">{R(q.fora)}</td></tr>)}</tbody>
           <tfoot><tr className="font-semibold"><td className="p-2" colSpan={2}>Totais</td><td className="p-2 text-right tabular-nums">{R(p.totais.meacao)}</td><td className="p-2 text-right tabular-nums">{R(p.totais.heranca)}</td><td className="p-2 text-right tabular-nums">{R(p.totais.fora)}</td></tr></tfoot>
         </table></div>
+        {p.colaterais && <p role="note" className="mt-2 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">{AVISO_COLATERAIS}</p>}
+        {d.estruturas > 0 && <p role="note" className="mt-2 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">{AVISO_ESTRUTURAS}</p>}
         {p.quinhoes.length === 0 && <p className="mt-2 text-xs text-muted-foreground">Cadastre os membros da família para ver a partilha.</p>}
       </Secao>
     </div>

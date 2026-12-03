@@ -138,4 +138,8 @@
 - [x] Ficha com 4 abas, salvamento ao sair do campo, validações e plano de ação.
 - [x] Criar tarefa pela ficha e por etapa; Abrir origem volta à ficha.
 - [x] Parte 2: indicadores, diagnóstico, alertas, partilha e cenários (cálculo puro, sem gravar).
-- [ ] Validar com a Marília: bens em holding/offshore na herança e base de imóveis da implantação da holding.
+- [x] Sucessão sem filhos com ascendentes/avós (CC 1.836–1.839), bens em estruturas fora da herança e base de cartório da holding.
+- [ ] Validar com a Marília: regra de ascendentes e colaterais, bens em holding/offshore fora da herança e base de cartório da holding (só imóveis do titular, ×0,5 nos comuns).
+
+## Menu lateral do Legal
+- [x] Nova ordem, Visão geral abre o Painel e expande, Contencioso sem submenu; testes.

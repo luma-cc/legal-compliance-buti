@@ -38,7 +38,7 @@ describe("Legal destinations", () => {
     expect(contratos?.find((item) => item.id === "mfo")?.subitens?.map((item) => item.to)).toEqual(["/legal/contratos/mfo/clientes"]);
     expect(contratos?.find((item) => item.id === "modelos")?.to).toBe("/legal/contratos/modelos-e-padroes");
     expect(contratos?.find((item) => item.id === "clausulas")?.to).toBe("/legal/contratos/banco-de-clausulas");
-    expect(MENU_LEGAL.find((item) => item.id === "visao-geral")?.subitens?.map((item) => item.to)).toEqual(legalPaths.slice(0, 4));
+    expect(MENU_LEGAL.find((item) => item.id === "visao-geral")?.subitens?.map((item) => item.to)).toEqual(legalPaths.slice(1, 4));
   });
   it.each(legalPaths)("matches its own leaf page for %s", (pathname) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

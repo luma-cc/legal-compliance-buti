@@ -34,7 +34,7 @@ async function carregar(): Promise<DadosWealth> {
 export const wealthQuery = queryOptions({ queryKey: CHAVE_WEALTH, queryFn: carregar });
 
 export const REGIMES: Record<string, string> = { parcial: "Comunhão parcial", universal: "Comunhão universal", convencional: "Separação convencional", obrigatoria: "Separação obrigatória", participacao: "Participação final nos aquestos", solteiro: "Solteiro(a) / sem regime" };
-export const PARENTESCOS: Record<string, string> = { conjuge: "Cônjuge", companheiro: "Companheiro(a)", filho: "Filho(a)", filho_outra: "Filho(a) de outra união", pai: "Pai", mae: "Mãe", irmao: "Irmão(ã)", neto: "Neto(a)", outro: "Outro" };
+export const PARENTESCOS: Record<string, string> = { conjuge: "Cônjuge", companheiro: "Companheiro(a)", filho: "Filho(a)", filho_outra: "Filho(a) de outra união", pai: "Pai", mae: "Mãe", avo_paterno: "Avô/avó paterno(a)", avo_materno: "Avô/avó materno(a)", irmao: "Irmão(ã)", neto: "Neto(a)", outro: "Outro" };
 export const CLASSES: Record<string, string> = { imovel: "Imóvel", participacao: "Participação societária", fin_on: "Financeiro (Brasil)", fin_off: "Financeiro (exterior)", vgbl: "VGBL", pgbl: "PGBL", seguro: "Seguro de vida", veiculo: "Veículo", outro: "Outro" };
 export const TITULARIDADES: Record<string, string> = { titular: "Titular", conjuge: "Cônjuge", holding: "Holding", offshore: "Offshore" };
 export const COMUNICACOES: Record<string, string> = { comum: "Comum", particular: "Particular" };

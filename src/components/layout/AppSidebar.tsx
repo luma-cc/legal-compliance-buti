@@ -41,14 +41,19 @@ function Item({ m }: { m: ItemMenu }) {
   const Icone = m.icone;
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild={!subs.length} isActive={ativo} tooltip={m.titulo} aria-expanded={subs.length ? aberto : undefined} onClick={() => subs.length && setAberto((v) => !v)}>
+      {m.tituloNavega ? <SidebarMenuButton asChild isActive={ativo} tooltip={m.titulo} aria-expanded={aberto}>
+        <Link to={m.to} onClick={() => setAberto(true)}>
+          <Icone className="h-4 w-4" /><span>{m.titulo}</span>
+          <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${aberto ? "" : "-rotate-90"}`} />
+        </Link>
+      </SidebarMenuButton> : <SidebarMenuButton asChild={!subs.length} isActive={ativo} tooltip={m.titulo} aria-expanded={subs.length ? aberto : undefined} onClick={() => subs.length && setAberto((v) => !v)}>
         {subs.length ? <>
           <Icone className="h-4 w-4" /><span>{m.titulo}</span>
           <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${aberto ? "" : "-rotate-90"}`} />
         </> : <Link to={m.to} onClick={() => { if (isMobile) setOpenMobile(false); }}>
           <Icone className="h-4 w-4" /><span>{m.titulo}</span>
         </Link>}
-      </SidebarMenuButton>
+      </SidebarMenuButton>}
       {subs.length > 0 && aberto && state !== "collapsed" && <SidebarMenuSub>{subs.map((s) => <Subitem key={s.id} item={s} />)}</SidebarMenuSub>}
     </SidebarMenuItem>
   );

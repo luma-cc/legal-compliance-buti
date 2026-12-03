@@ -119,3 +119,40 @@ describe("sugestões e não gravação", () => {
     expect(analisar(caso(), HOJE).patrimonio).toBe(2_100_000 + 1_300_000 + 500_000);
   });
 });
+
+describe("sucessão sem filhos (CC 1.836–1.839) e estruturas", () => {
+  const m = (xs: string[]) => xs.map((parentesco) => ({ nome: null, parentesco, nascimento: null }));
+  const h = (xs: string[]) => { const e = caso({ membros: m(xs) }); const d = diagnosticar(e); expect(d.heranca).toBe(2_100_000); return partilhar(e, d); };
+  const val = (p: ReturnType<typeof partilhar>) => p.quinhoes.filter((q) => q.fora === 0).map((q) => c2(q.heranca));
+  it("cônjuge e 2 pais", () => expect(val(h(["conjuge", "pai", "mae"]))).toEqual([700_000, 700_000, 700_000]));
+  it("cônjuge e 1 pai", () => expect(val(h(["conjuge", "mae"]))).toEqual([1_050_000, 1_050_000]));
+  it("cônjuge e só avós (um por linha)", () => expect(val(h(["conjuge", "avo_paterno", "avo_materno"]))).toEqual([1_050_000, 525_000, 525_000]));
+  it("pais excluem avós", () => expect(val(h(["pai", "mae", "avo_paterno"]))).toEqual([1_050_000, 1_050_000]));
+  it("sem cônjuge e 2 pais", () => expect(val(h(["pai", "mae"]))).toEqual([1_050_000, 1_050_000]));
+  it("sem cônjuge, avô paterno e avó materna", () => expect(val(h(["avo_paterno", "avo_materno"]))).toEqual([1_050_000, 1_050_000]));
+  it("avós divididos por linha", () => expect(val(h(["avo_paterno", "avo_paterno", "avo_materno"]))).toEqual([525_000, 525_000, 1_050_000]));
+  it("cônjuge sem ascendentes", () => { const p = h(["conjuge"]); expect(val(p)).toEqual([2_100_000]); expect(p.colaterais).toBe(false); });
+  it("2 irmãos com aviso de colaterais", () => { const p = h(["irmao", "irmao"]); expect(val(p)).toEqual([1_050_000, 1_050_000]); expect(p.colaterais).toBe(true); });
+  it("concorrência com ascendentes independe do regime", () => {
+    const e = caso({ membros: m(["conjuge", "pai", "mae"]) }, { titular_regime: "universal" });
+    const d = diagnosticar(e); expect(c2(partilhar(e, d).conjuge)).toBe(c2(d.heranca / 3));
+  });
+  it("bem em holding fica fora da herança e do ITCMD, com alerta", () => {
+    const base = caso();
+    const e = caso({ bens: [...base.bens, bem({ titularidade: "holding", classe: "imovel", uf: "SP", valor: 800_000 })] });
+    const d = diagnosticar(e);
+    expect(d.heranca).toBe(2_100_000); expect(d.estruturas).toBe(800_000); expect(d.itcmdPorUF["SP"]).toBeUndefined(); expect(c2(d.custo)).toBe(262_500);
+    const ch = alertas(e, d, partilhar(e, d), HOJE).map((a) => `${a.chave}:${a.nivel}`);
+    expect(ch).toContain("estrutura:atencao");
+    const com = caso({ bens: [...e.bens, bem({ classe: "participacao", valor: 0, acordo_socios: true })] });
+    const dc = diagnosticar(com);
+    expect(alertas(com, dc, partilhar(com, dc), HOJE).map((a) => a.chave)).not.toContain("estrutura");
+  });
+  it("cenário Holding: cartório sobre os imóveis do titular (comuns ×0,5)", () => {
+    const e = caso(); const d = diagnosticar(e);
+    expect(d.imoveisTitular).toBe(2_000_000);
+    const hol = cenarios(e, d).find((c) => c.id === "holding")!;
+    expect(c2(hol.implantacao)).toBe(c2(d.heranca * 0.01 + 2_000_000 * 0.015));
+    expect(c2(cenarios(e, d).find((c) => c.id === "nao_planejar")!.total)).toBe(325_500);
+  });
+});

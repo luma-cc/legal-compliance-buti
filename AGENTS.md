@@ -9,6 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
+- Sidebar: `tituloNavega` opens the page and expands; one-destination groups have no submenu.
 - Home and sidebar render the same ordered recursive menu from `src/config/menuLegal.ts` and `menuCompliance.ts`; one configuration preserves their hierarchy and destinations.
 - Legal destinations use explicit leaf files in `src/routes/_authenticated/legal/` and shared typed literals in `src/config/rotas.ts`; file-based routing keeps every navigation target valid without changing URLs.
 - Placeholder pages share `src/components/EmConstrucao.tsx` and each leaf defines its own metadata; this preserves consistent presentation without introducing data or integrations.
@@ -28,10 +29,10 @@
 - Files missing from SharePoint that are not linked to an act become `removido` (kept for history); timeline order follows `sociedades.ordenacao_atos` via `ordenarAtos`.
 - Timeline editing reuses `FormAto` with an explicit act and writes only its editable fields through the RLS browser client; linked document metadata stays untouched and cache invalidation reapplies society-specific ordering.
 - Organograma reads persisted node coordinates with paginated RLS browser queries; `organograma-posicoes.ts` resolves missing nodes and the confirmed template, while screen and A4 SVG share content-sized cards, cumulative layer heights with decimal interpolation, destination ports and obstacle routing in `organograma-visual.ts` and `organograma-canais.ts`; only the authorized position editor writes coordinates, keeping ownership calculations unchanged.
-- Abbreviated shareholder names affect diagram presentation only; identity keys and detail panels retain original names so saved coordinates survive display-name changes.
+- Abbreviated names are presentation only; identity keys keep original names so saved coordinates survive.
 - Consolidate shareholders through `consolidarSocios` in `organograma.ts` for graph, cards, printing and contract details; retain original members and calculate percentages before rounding against original company quotas so presentation never changes ownership data.
 - Organograma drag editing keeps a local undo history and converts pixels to layer/column units (0.1 grid) via `organograma-arraste.ts` using `passoX`/`ysCamadas` frozen at drag start; nothing is written until Salvar, and the DB trigger stamps `atualizado_em`/`atualizado_por`, so positions stay mode-independent and authorship can't be spoofed.
-- Organograma finishing (`organograma-visual.ts`): stacked cards get ≥20 px drawing gap, base exits of one card get ordered stems and own lanes ≥12 px apart, vertical lanes stay ≥24 px from intermediate cards — post-processing adjusts drawing coordinates only, never saved positions.
+- Organograma finishing in `organograma-visual.ts` (20/12/24 px gaps) adjusts drawing coordinates only, never saved positions.
 - PDF scale comes from `escalaFolhaOrganograma` (fixed 277×173 mm drawing area between fixed-height header/footer); it scales up or down with proportion and reports the smallest font in pt so the 7 pt floor is checkable.
 - Agenda societária and Procurações read/write via the RLS browser client; pure rules (prazo groups, next annual occurrence, computed procuração situation) live in `src/lib/societario/agenda.ts`/`procuracoes.ts` and dates compare with `hojeSP()` (America/Sao_Paulo) so tests stay deterministic; computed situation never overwrites stored status.
 - Contratos module reads/writes its four tables via the RLS browser client; pure rules (computed status, renewal cycles, "denunciar até", filters, CSV) live in `src/lib/contratos/contratos.ts` so tests stay deterministic; status is computed on screen and never stored.

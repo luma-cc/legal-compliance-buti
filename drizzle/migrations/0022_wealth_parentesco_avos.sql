@@ -1,0 +1,2 @@
+ALTER TABLE public.wealth_membros DROP CONSTRAINT IF EXISTS wealth_membros_parentesco_check;
+ALTER TABLE public.wealth_membros ADD CONSTRAINT wealth_membros_parentesco_check CHECK (parentesco IN ('conjuge','companheiro','filho','filho_outra','pai','mae','avo_paterno','avo_materno','irmao','neto','outro'));

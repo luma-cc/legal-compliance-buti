@@ -12,18 +12,29 @@ export interface ItemMenu extends SubitemMenu {
   descricao: string;
   icone: LucideIcon;
   prefixo: string;
+  /** Clicking the group title opens `to` and expands the submenu. */
+  tituloNavega?: boolean;
 }
 
 // Home and sidebar share this ordered hierarchy.
 export const MENU_LEGAL: ItemMenu[] = [
   {
     id: "visao-geral", titulo: "Visão geral", descricao: "Painel, Tarefas, Vencimentos, Fila de revisão.",
-    icone: LayoutDashboard, prefixo: "/legal/visao-geral", to: rotas.painel,
+    icone: LayoutDashboard, prefixo: "/legal/visao-geral", to: rotas.painel, tituloNavega: true,
     subitens: [
-      { id: "painel", titulo: "Painel", to: rotas.painel },
       { id: "tarefas", titulo: "Tarefas", to: rotas.tarefas },
       { id: "vencimentos", titulo: "Vencimentos", to: rotas.vencimentos },
       { id: "fila-revisao", titulo: "Fila de revisão", to: rotas.filaRevisao },
+    ],
+  },
+  {
+    id: "societario", titulo: "Societário", descricao: "Contratos sociais, Agenda societária, Procurações, Organograma.",
+    icone: Building2, prefixo: "/legal/societario", to: rotas.contratosSociais,
+    subitens: [
+      { id: "contratos-sociais", titulo: "Contratos sociais", to: rotas.contratosSociais },
+      { id: "agenda", titulo: "Agenda societária", to: rotas.agenda },
+      { id: "procuracoes", titulo: "Procurações", to: rotas.procuracoes },
+      { id: "organograma", titulo: "Organograma", to: rotas.organograma },
     ],
   },
   {
@@ -54,19 +65,8 @@ export const MENU_LEGAL: ItemMenu[] = [
     ],
   },
   {
-    id: "societario", titulo: "Societário", descricao: "Contratos sociais, Agenda societária, Procurações, Organograma.",
-    icone: Building2, prefixo: "/legal/societario", to: rotas.contratosSociais,
-    subitens: [
-      { id: "contratos-sociais", titulo: "Contratos sociais", to: rotas.contratosSociais },
-      { id: "agenda", titulo: "Agenda societária", to: rotas.agenda },
-      { id: "procuracoes", titulo: "Procurações", to: rotas.procuracoes },
-      { id: "organograma", titulo: "Organograma", to: rotas.organograma },
-    ],
-  },
-  {
     id: "contencioso", titulo: "Contencioso", descricao: "Processos.",
     icone: Scale, prefixo: "/legal/contencioso", to: rotas.processos,
-    subitens: [{ id: "processos", titulo: "Processos", to: rotas.processos }],
   },
   {
     id: "ferramentas", titulo: "Ferramentas", descricao: "Rede e análise IA.",
