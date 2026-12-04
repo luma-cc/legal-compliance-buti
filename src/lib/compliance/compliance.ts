@@ -42,18 +42,27 @@ export const complianceQuery = queryOptions({ queryKey: CHAVE_COMPLIANCE, queryF
 export const ORGAOS = ["CVM", "CMN/BCB", "ANBIMA", "Lei federal", "Norma interna"] as const;
 export const NATUREZAS = { regulatoria: "Regulatória", controle_interno: "Controle interno" } as const;
 export const TIPOS = { periodica: "Periódica", estrutural: "Estrutural" } as const;
-export const PERIODICIDADES = { mensal: "Mensal", trimestral: "Trimestral", semestral: "Semestral", anual: "Anual", bienal: "Bienal", eventual: "Eventual" } as const;
+export const PERIODICIDADES = { mensal: "Mensal", trimestral: "Trimestral", semestral: "Semestral", anual: "Anual", bienal: "Bienal", eventual: "Eventual", a_definir: "A definir" } as const;
 export const ORIGENS_OCORRENCIA = { manual: "Manual", gerada: "Gerada", importacao: "Importação" } as const;
 export const CATEGORIAS = ["Compliance", "PLD/FT", "Comercial", "Pessoas", "Gestão de risco", "Investimentos", "Segurança da informação", "Operacional", "Governança"] as const;
 export const PAPEIS_PADRAO = ["diretora_compliance", "analista_compliance_1", "analista_compliance_2"] as const;
 
-/** Frentes do grupo: tab → sigla in sociedades (null = not registered yet). */
-export const FRENTES: { id: string; rotulo: string; sigla: string | null }[] = [
-  { id: "BGI", rotulo: "BGI", sigla: "BGI" },
-  { id: "MFO", rotulo: "MFO", sigla: "BGI" },
-  { id: "BTAI", rotulo: "BTAI", sigla: "BTAI" },
-  { id: "BTA", rotulo: "BTA", sigla: "BTA" },
-];
+/** Business lines (column `frente`): Asset and MFO are both lines of BGI. `sigla` suggests the company. */
+export const FRENTES = [
+  { id: "gestora", rotulo: "Asset", sigla: "BGI" },
+  { id: "mfo", rotulo: "MFO", sigla: "BGI" },
+  { id: "assessoria", rotulo: "BTAI", sigla: "BTAI" },
+  { id: "correspondente", rotulo: "BTA", sigla: "BTA" },
+] as const;
+export type Frente = (typeof FRENTES)[number]["id"];
+export const rotuloFrente = (f: string | null | undefined) => FRENTES.find((x) => x.id === f)?.rotulo ?? "—";
+/** Society id suggested for a frente (null when its sigla is not registered). */
+export function sociedadeSugerida(frente: string | null | undefined, sociedades: SociedadeMin[]): string | null {
+  const f = FRENTES.find((x) => x.id === frente);
+  return sociedades.find((s) => s.sigla === f?.sigla)?.id ?? null;
+}
+export const AVISO_SEM_PERIODICIDADE = "Defina a periodicidade desta obrigação para gerar a próxima ocorrência";
+export const semPeriodicidade = (o: Pick<Obrigacao, "ativa" | "periodicidade">) => o.ativa && o.periodicidade === "a_definir";
 
 /** dias(d) = round((d 12:00 − hoje 12:00) / 86.400.000). */
 export const dias = (hoje: string, d: string) => diasEntre(hoje, d);
@@ -151,14 +160,7 @@ export function indexar(d: DadosCompliance) {
     empObrig: mapa(d.empObrig), empOcorr: mapa(d.empOcorr), empPol: mapa(d.empPol),
   };
 }
-/** Society id of a frente tab, or undefined when "Todas"; null when its sigla is missing. */
-export function sociedadeDaFrente(frente: string | undefined, sociedades: SociedadeMin[]): string | null | undefined {
-  if (!frente) return undefined;
-  const f = FRENTES.find((x) => x.id === frente);
-  return sociedades.find((s) => s.sigla === f?.sigla)?.id ?? null;
-}
-
-export const periodicaSemPrazo = (o: Obrigacao) => o.ativa && o.tipo === "periodica" && o.periodicidade !== "eventual" && !o.proximo_prazo;
+export const periodicaSemPrazo = (o: Obrigacao) => o.ativa && o.tipo === "periodica" && o.periodicidade !== "eventual" && o.periodicidade !== "a_definir" && !o.proximo_prazo;
 
 export function indicadoresCompliance(d: DadosCompliance, hoje: string) {
   const abertas = d.ocorrencias.filter((o) => !o.finalizada);
@@ -191,6 +193,9 @@ export function pendenciasCompliance(d: DadosCompliance, hoje: string): Pendenci
   }
   for (const o of d.obrigacoes.filter(periodicaSemPrazo)) {
     r.push({ chave: `obrigacao:${o.id}:sem-prazo`, tipo: "obrigacao", alvo: "obrigacao", origemId: o.id, descricao: `${o.titulo} — sem próximo prazo`, empresas: sig(ix.empObrig.get(o.id)), data: hoje });
+  }
+  for (const o of d.obrigacoes.filter(semPeriodicidade)) {
+    r.push({ chave: `obrigacao:${o.id}:sem-periodicidade`, tipo: "obrigacao", alvo: "obrigacao", origemId: o.id, descricao: `Obrigação sem periodicidade definida — ${o.titulo}`, empresas: sig(ix.empObrig.get(o.id)), data: hoje });
   }
   return r;
 }

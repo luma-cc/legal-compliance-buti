@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/sidebar";
 import { MENU_LEGAL, type ItemMenu, type SubitemMenu } from "@/config/menuLegal";
 import { MENU_COMPLIANCE } from "@/config/menuCompliance";
+import { MENU_GENTE } from "@/config/menuGente";
 
 function Subitem({ item }: { item: SubitemMenu }) {
   if (item.emBreve) return (
@@ -43,6 +44,21 @@ function SubitemAtivo({ item }: { item: SubitemMenu }) {
 }
 
 function Item({ m }: { m: ItemMenu }) {
+  if (m.emBreve) {
+    const Icone = m.icone;
+    return (
+      <SidebarMenuItem>
+        <span aria-disabled="true" title={`${m.titulo} — Em breve`} className="flex h-8 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/40 group-data-[collapsible=icon]:justify-center">
+          <Icone className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden">{m.titulo}</span>
+          <span className="shrink-0 text-[10px] uppercase tracking-wide group-data-[collapsible=icon]:hidden">Em breve</span>
+        </span>
+      </SidebarMenuItem>
+    );
+  }
+  return <ItemAtivo m={m} />;
+}
+
+function ItemAtivo({ m }: { m: ItemMenu }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const ativo = pathname.startsWith(m.prefixo);
@@ -76,7 +92,6 @@ function Area({ rotulo, itens }: { rotulo: string; itens: ItemMenu[] }) {
       <SidebarGroupLabel className="uppercase tracking-[0.15em]">{rotulo}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>{itens.map((m) => <Item key={m.id} m={m} />)}</SidebarMenu>
-        {itens.length === 0 && <p className="px-2 py-2 text-xs text-sidebar-foreground/50 group-data-[collapsible=icon]:hidden">Em breve</p>}
       </SidebarGroupContent>
     </SidebarGroup>
   );
@@ -86,12 +101,14 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
-        <Link to="/" className="flex h-10 items-center gap-2 px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+        <Link to="/" className="flex min-h-10 items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <span className="font-display text-xl font-bold lowercase text-sidebar-primary group-data-[collapsible=icon]:text-base">butiá</span>
-          <span className="min-w-0 text-xs font-semibold uppercase tracking-[0.2em] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">Legal &amp; Compliance</span>
+          <span className="min-w-0 text-xs font-semibold uppercase leading-tight tracking-[0.2em] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">Gente-Gestão, Legal &amp; Compliance</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
+        <Area rotulo="Gente-Gestão" itens={MENU_GENTE} />
+        <SidebarSeparator />
         <Area rotulo="Legal" itens={MENU_LEGAL} />
         <SidebarSeparator />
         <Area rotulo="Compliance" itens={MENU_COMPLIANCE} />

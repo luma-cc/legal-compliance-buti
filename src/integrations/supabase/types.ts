@@ -191,6 +191,7 @@ export type Database = {
           codigo_legado: string | null
           created_at: string
           descricao: string | null
+          frente: string
           id: string
           natureza: string
           norma_origem: string | null
@@ -210,6 +211,7 @@ export type Database = {
           codigo_legado?: string | null
           created_at?: string
           descricao?: string | null
+          frente: string
           id?: string
           natureza?: string
           norma_origem?: string | null
@@ -228,6 +230,7 @@ export type Database = {
           codigo_legado?: string | null
           created_at?: string
           descricao?: string | null
+          frente?: string
           id?: string
           natureza?: string
           norma_origem?: string | null
@@ -296,6 +299,7 @@ export type Database = {
           evidencia_url: string | null
           finalizada: boolean
           finalizada_em: string | null
+          frente: string
           id: string
           motivo_evidencia: string | null
           norma: string | null
@@ -314,6 +318,7 @@ export type Database = {
           evidencia_url?: string | null
           finalizada?: boolean
           finalizada_em?: string | null
+          frente: string
           id?: string
           motivo_evidencia?: string | null
           norma?: string | null
@@ -331,6 +336,7 @@ export type Database = {
           evidencia_url?: string | null
           finalizada?: boolean
           finalizada_em?: string | null
+          frente?: string
           id?: string
           motivo_evidencia?: string | null
           norma?: string | null

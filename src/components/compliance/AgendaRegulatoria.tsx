@@ -16,7 +16,7 @@ import { hojeSP } from "@/lib/societario/datas-sp";
 import { formatarData } from "@/lib/societario/contratos-sociais";
 import {
   CHAVE_COMPLIANCE, FRENTES, GRUPOS_STATUS, NATUREZAS, ORGAOS, PERIODICIDADES, TIPOS, complianceQuery, gerarIcs, impedimentoFinalizar, indexar,
-  prazoPadraoGeracao, rotuloPapel, sociedadeDaFrente, statusOcorrencia, sugerirObrigacoes, sugerirProximoPrazo,
+  prazoPadraoGeracao, rotuloPapel, sociedadeSugerida, rotuloFrente, AVISO_SEM_PERIODICIDADE, type Frente, statusOcorrencia, sugerirObrigacoes, sugerirProximoPrazo,
   type DadosCompliance, type Obrigacao, type Ocorrencia,
 } from "@/lib/compliance/compliance";
 import { Campo, Empresas, EtiquetaOcorrencia, SelectPapel, checar, vazio } from "./Comum";
@@ -48,6 +48,7 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
   const [proxima, setProxima] = useState<{ oc: Ocorrencia; ob: Obrigacao; prazo: string } | null>(null);
   const [vincular, setVincular] = useState<Ocorrencia | null>(null);
   const [destaque, setDestaque] = useState<string | null>(null);
+  const [avisoPeriodicidade, setAvisoPeriodicidade] = useState(false);
 
   const ids = [...data.ocorrencias.map((o) => o.id), ...data.obrigacoes.map((o) => o.id)];
   useAbrirFicha(abrir, ids, (id) => {
@@ -55,14 +56,15 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
     else { setDestaque(id); setTimeout(() => document.getElementById(`ocorrencia-${id}`)?.scrollIntoView({ block: "center" }), 50); }
   }, () => { if (filtros.frente) mudar({ ...filtros, frente: undefined }); else limparAbrir?.(); });
 
-  const soc = sociedadeDaFrente(filtros.frente, data.sociedades);
-  const daFrente = (vinc: string[] | undefined) => soc === undefined || (soc !== null && (vinc ?? []).includes(soc));
-  const obrigacoes = data.obrigacoes.filter((o) => daFrente(ix.empObrig.get(o.id))
+  const frenteAtiva = FRENTES.find((f) => f.id === filtros.frente)?.id;
+  const soc = frenteAtiva ? sociedadeSugerida(frenteAtiva, data.sociedades) : undefined;
+  const daFrente = (f: string) => !frenteAtiva || f === frenteAtiva;
+  const obrigacoes = data.obrigacoes.filter((o) => daFrente(o.frente)
     && (!filtros.tipo || o.tipo === filtros.tipo) && (!filtros.periodicidade || o.periodicidade === filtros.periodicidade)
     && (!filtros.orgao || o.orgaos.includes(filtros.orgao)) && (!filtros.natureza || o.natureza === filtros.natureza)
     && (!filtros.responsavel || o.responsavel_papel === filtros.responsavel));
   const ocorrencias = data.ocorrencias.filter((o) => {
-    if (!daFrente(ix.empOcorr.get(o.id))) return false;
+    if (!daFrente(o.frente)) return false;
     if (filtros.de && (!o.prazo || o.prazo < filtros.de)) return false;
     if (filtros.ate && (!o.prazo || o.prazo > filtros.ate)) return false;
     if (filtros.tipoOc) { const ob = o.obrigacao_id ? ix.obrigPor.get(o.obrigacao_id) : undefined; if ((ob?.tipo ?? "avulsa") !== filtros.tipoOc) return false; }
@@ -72,9 +74,10 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
   const set = (p: Partial<FiltrosAgenda>) => mudar({ ...filtros, ...p });
   const frenteAusente = soc === null;
 
-  const gerarDe = (ob: Obrigacao) => setEditOc({ obrigacao_id: ob.id, titulo: ob.titulo, norma: ob.norma_origem, prazo: prazoPadraoGeracao(ob, hoje), responsavel_papel: ob.responsavel_papel, origem: "gerada", empresas: ix.empObrig.get(ob.id) ?? [] });
+  const gerarDe = (ob: Obrigacao) => setEditOc({ obrigacao_id: ob.id, frente: ob.frente, titulo: ob.titulo, norma: ob.norma_origem, prazo: prazoPadraoGeracao(ob, hoje), responsavel_papel: ob.responsavel_papel, origem: "gerada", empresas: ix.empObrig.get(ob.id) ?? [] });
   const aposFinalizar = (oc: Ocorrencia) => {
     const ob = oc.obrigacao_id ? ix.obrigPor.get(oc.obrigacao_id) : undefined;
+    if (ob?.periodicidade === "a_definir") { setAvisoPeriodicidade(true); return; }
     const prazo = ob ? sugerirProximoPrazo(oc.prazo, ob.periodicidade, hoje) : null;
     if (ob && prazo) setProxima({ oc, ob, prazo });
   };
@@ -87,6 +90,7 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
       <Tabs value={filtros.frente ?? "todas"} onValueChange={(v) => set({ frente: v === "todas" ? undefined : v })} className="mt-6">
         <TabsList className="h-auto flex-wrap"><TabsTrigger value="todas">Todas</TabsTrigger>{FRENTES.map((f) => <TabsTrigger key={f.id} value={f.id}>{f.rotulo}</TabsTrigger>)}</TabsList>
       </Tabs>
+      {avisoPeriodicidade && <div role="status" className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-accent bg-accent/10 p-3 text-sm"><span>{AVISO_SEM_PERIODICIDADE}.</span><Button size="sm" variant="ghost" onClick={() => setAvisoPeriodicidade(false)}>Fechar</Button></div>}
       {frenteAusente && <p role="status" className="mt-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground">A sociedade desta frente ainda não está cadastrada em Contratos sociais.</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -106,7 +110,7 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
             {obrigacoes.map((o) => <li key={o.id} className={`rounded-lg border bg-card p-3 ${o.ativa ? "" : "opacity-60"}`}>
               <button type="button" className="block w-full text-left" onClick={() => setFichaObrig(o.id)}>
                 <p className="font-medium text-primary">{o.titulo}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{[o.norma_origem, TIPOS[o.tipo as keyof typeof TIPOS], o.periodicidade ? PERIODICIDADES[o.periodicidade as keyof typeof PERIODICIDADES] : null, rotuloPapel(data.papeis, o.responsavel_papel)].filter(Boolean).join(" · ")}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{[rotuloFrente(o.frente), o.norma_origem, TIPOS[o.tipo as keyof typeof TIPOS], o.periodicidade ? PERIODICIDADES[o.periodicidade as keyof typeof PERIODICIDADES] : null, rotuloPapel(data.papeis, o.responsavel_papel)].filter(Boolean).join(" · ")}</p>
                 <p className="mt-1 text-xs">Próximo prazo: <strong>{o.proximo_prazo ? formatarData(o.proximo_prazo) : "—"}</strong>{!o.ativa && " · inativa"}</p>
               </button>
               <div className="mt-2 flex flex-wrap gap-1">
@@ -123,7 +127,7 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
         <section aria-label="Ocorrências" className="min-w-0 space-y-3">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
             <h2 className="font-display text-lg font-semibold text-primary">Ocorrências ({ocorrencias.length})</h2>
-            <Button size="sm" onClick={() => setEditOc({ origem: "manual", prazo: hoje, empresas: soc ? [soc] : [] })}><Plus className="h-4 w-4" />Nova ocorrência avulsa</Button>
+            <Button size="sm" onClick={() => setEditOc({ origem: "manual", frente: frenteAtiva ?? "gestora", prazo: hoje, empresas: (() => { const e = sociedadeSugerida(frenteAtiva ?? "gestora", data.sociedades); return e ? [e] : []; })() })}><Plus className="h-4 w-4" />Nova ocorrência avulsa</Button>
           </div>
           <div className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-4">
             <Input aria-label="Prazo de" type="date" value={filtros.de ?? ""} onChange={(e) => set({ de: e.target.value || undefined })} />
@@ -141,7 +145,7 @@ export function AgendaRegulatoria({ filtros, mudar, abrir, limparAbrir }: { filt
         </section>
       </div>
 
-      {editObrig && <FormObrigacao d={data} ob={editObrig === "nova" ? null : editObrig} aoFechar={() => setEditObrig(null)} padraoEmpresas={soc ? [soc] : []} />}
+      {editObrig && <FormObrigacao d={data} ob={editObrig === "nova" ? null : editObrig} aoFechar={() => setEditObrig(null)} padraoFrente={frenteAtiva ?? "gestora"} />}
       {editOc && <FormOcorrencia d={data} r={editOc} aoFechar={() => setEditOc(null)} />}
       {finalizar && <DialogoFinalizar oc={finalizar} aoFechar={() => setFinalizar(null)} aoFinalizar={(oc) => { setFinalizar(null); aposFinalizar(oc); }} />}
       {proxima && <DialogoProxima {...proxima} empresas={ix.empOcorr.get(proxima.oc.id) ?? []} aoFechar={() => setProxima(null)} />}
@@ -166,6 +170,7 @@ function CartaoOcorrencia({ o, d, destaque, editar, finalizar, vincular, mudar, 
     <li id={`ocorrencia-${o.id}`} className={`flex flex-col gap-2 rounded-lg border bg-card p-3 text-sm ${destaque ? "ring-2 ring-accent" : ""}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"><p className="min-w-0 font-medium text-primary">{o.titulo}</p><EtiquetaOcorrencia s={s} /></div>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs">
+        <dt className="text-muted-foreground">Frente</dt><dd>{rotuloFrente(o.frente)}</dd>
         <dt className="text-muted-foreground">Prazo</dt><dd>{o.prazo ? formatarData(o.prazo) : "—"}</dd>
         <dt className="text-muted-foreground">Responsável</dt><dd>{rotuloPapel(d.papeis, o.responsavel_papel)}</dd>
         <dt className="text-muted-foreground">Norma</dt><dd className="break-words">{o.norma ?? "—"}</dd>
@@ -190,16 +195,18 @@ function CartaoOcorrencia({ o, d, destaque, editar, finalizar, vincular, mudar, 
   );
 }
 
-function FormObrigacao({ d, ob, aoFechar, padraoEmpresas }: { d: DadosCompliance; ob: Obrigacao | null; aoFechar: () => void; padraoEmpresas: string[] }) {
+function FormObrigacao({ d, ob, aoFechar, padraoFrente }: { d: DadosCompliance; ob: Obrigacao | null; aoFechar: () => void; padraoFrente: Frente }) {
   const ix = indexar(d);
-  const [f, setF] = useState<Partial<Obrigacao>>(ob ?? { natureza: "regulatoria", tipo: "periodica", periodicidade: "anual", orgaos: [], ativa: true, ordem: 0 });
+  const sugerida = sociedadeSugerida(padraoFrente, d.sociedades);
+  const padraoEmpresas = sugerida ? [sugerida] : [];
+  const [f, setF] = useState<Partial<Obrigacao>>(ob ?? { frente: padraoFrente, natureza: "regulatoria", tipo: "periodica", periodicidade: "anual", orgaos: [], ativa: true, ordem: 0 });
   const [emp, setEmp] = useState<string[]>(ob ? ix.empObrig.get(ob.id) ?? [] : padraoEmpresas);
   const escrita = useEscrita();
   const s = (p: Partial<Obrigacao>) => setF((x) => ({ ...x, ...p }));
   const salvar = (e: FormEvent) => {
     e.preventDefault();
     const linha: TablesInsert<"compliance_obrigacoes"> = {
-      titulo: (f.titulo ?? "").trim(), norma_origem: vazio(f.norma_origem), orgaos: f.orgaos ?? [], natureza: f.natureza ?? "regulatoria", tipo: f.tipo ?? "periodica",
+      titulo: (f.titulo ?? "").trim(), frente: f.frente ?? "gestora", norma_origem: vazio(f.norma_origem), orgaos: f.orgaos ?? [], natureza: f.natureza ?? "regulatoria", tipo: f.tipo ?? "periodica",
       periodicidade: f.periodicidade || null, regra_prazo: vazio(f.regra_prazo), proximo_prazo: f.proximo_prazo || null, responsavel_papel: f.responsavel_papel || null,
       descricao: vazio(f.descricao), ativa: f.ativa ?? true, ordem: Number(f.ordem) || 0,
     };
@@ -216,7 +223,8 @@ function FormObrigacao({ d, ob, aoFechar, padraoEmpresas }: { d: DadosCompliance
         <DialogHeader><DialogTitle>{ob ? "Editar obrigação" : "Nova obrigação"}</DialogTitle></DialogHeader>
         <form id="form-obrig" onSubmit={salvar} className="grid gap-3 sm:grid-cols-2">
           <Campo id="ob-tit" rotulo="Título" className="sm:col-span-2"><Input id="ob-tit" required value={f.titulo ?? ""} onChange={(e) => s({ titulo: e.target.value })} /></Campo>
-          <Campo id="ob-norma" rotulo="Norma de origem" className="sm:col-span-2"><Input id="ob-norma" placeholder="Res. CVM 21, art. 25" value={f.norma_origem ?? ""} onChange={(e) => s({ norma_origem: e.target.value })} /></Campo>
+          <Campo id="ob-frente" rotulo="Frente"><SelectFrente id="ob-frente" valor={f.frente ?? "gestora"} mudar={(v) => { s({ frente: v }); const e = sociedadeSugerida(v, d.sociedades); if (e) setEmp([e]); }} /></Campo>
+          <Campo id="ob-norma" rotulo="Norma de origem"><Input id="ob-norma" placeholder="Res. CVM 21, art. 25" value={f.norma_origem ?? ""} onChange={(e) => s({ norma_origem: e.target.value })} /></Campo>
           <fieldset className="space-y-1 sm:col-span-2"><legend className="text-sm font-medium">Órgãos</legend>
             <div className="flex flex-wrap gap-3 text-sm">{ORGAOS.map((o) => <label key={o} className="flex items-center gap-1.5"><input type="checkbox" checked={(f.orgaos ?? []).includes(o)} onChange={(e) => s({ orgaos: e.target.checked ? [...(f.orgaos ?? []), o] : (f.orgaos ?? []).filter((x) => x !== o) })} />{o}</label>)}</div>
           </fieldset>
@@ -245,7 +253,7 @@ function FormOcorrencia({ d, r, aoFechar }: { d: DadosCompliance; r: RascunhoOc;
   const salvar = (e: FormEvent) => {
     e.preventDefault();
     const linha = {
-      titulo: (f.titulo ?? "").trim(), norma: vazio(f.norma), prazo: f.prazo || null, responsavel_papel: f.responsavel_papel || null,
+      titulo: (f.titulo ?? "").trim(), frente: f.frente ?? "gestora", norma: vazio(f.norma), prazo: f.prazo || null, responsavel_papel: f.responsavel_papel || null,
       cumprido: f.cumprido ?? null, motivo_evidencia: vazio(f.motivo_evidencia), evidencia_url: vazio(f.evidencia_url),
     };
     escrita.mutate(async () => {
@@ -267,6 +275,7 @@ function FormOcorrencia({ d, r, aoFechar }: { d: DadosCompliance; r: RascunhoOc;
         <form id="form-oc" onSubmit={salvar} className="grid gap-3 sm:grid-cols-2">
           <Campo id="oc-tit" rotulo="Título" className="sm:col-span-2"><Input id="oc-tit" required value={f.titulo ?? ""} onChange={(e) => s({ titulo: e.target.value })} /></Campo>
           <Campo id="oc-norma" rotulo="Norma" className="sm:col-span-2"><Input id="oc-norma" value={f.norma ?? ""} onChange={(e) => s({ norma: e.target.value })} /></Campo>
+          <Campo id="oc-frente" rotulo="Frente"><SelectFrente id="oc-frente" valor={f.frente ?? "gestora"} mudar={(v) => { const e = sociedadeSugerida(v, d.sociedades); s({ frente: v, ...(e ? { empresas: [e] } : {}) }); }} /></Campo>
           <Campo id="oc-prazo" rotulo="Prazo"><Input id="oc-prazo" type="date" value={f.prazo ?? ""} onChange={(e) => s({ prazo: e.target.value || null })} /></Campo>
           <Campo id="oc-resp" rotulo="Responsável"><SelectPapel id="oc-resp" valor={f.responsavel_papel ?? null} papeis={d.papeis} mudar={(v) => s({ responsavel_papel: v })} /></Campo>
           <Campo id="oc-cump" rotulo="Cumprido?"><select id="oc-cump" className={classeSelect} value={f.cumprido == null ? "" : String(f.cumprido)} onChange={(e) => s({ cumprido: e.target.value === "" ? null : e.target.value === "true" })}>
@@ -320,7 +329,7 @@ function DialogoProxima({ oc, ob, prazo: sugerido, empresas, aoFechar }: { oc: O
         {escrita.isError && <p role="alert" className="text-sm text-destructive">{escrita.error.message}</p>}
         <DialogFooter><Button variant="outline" onClick={aoFechar}>Agora não</Button>
           <Button disabled={!prazo || escrita.isPending} onClick={() => escrita.mutate(async () => {
-            const r = await supabase.from("compliance_ocorrencias").insert({ obrigacao_id: ob.id, titulo: ob.titulo, norma: ob.norma_origem ?? oc.norma, prazo, responsavel_papel: ob.responsavel_papel ?? oc.responsavel_papel, origem: "gerada" }).select("id").single();
+            const r = await supabase.from("compliance_ocorrencias").insert({ obrigacao_id: ob.id, frente: ob.frente, titulo: ob.titulo, norma: ob.norma_origem ?? oc.norma, prazo, responsavel_papel: ob.responsavel_papel ?? oc.responsavel_papel, origem: "gerada" }).select("id").single();
             checar(r);
             await gravarEmpresas("compliance_ocorrencias_empresas", "ocorrencia_id", r.data!.id, empresas);
             checar(await supabase.from("compliance_obrigacoes").update({ proximo_prazo: prazo }).eq("id", ob.id));
@@ -364,6 +373,7 @@ function FichaObrigacao({ d, id, aoFechar }: { d: DadosCompliance; id: string | 
         {ob && <>
           <SheetHeader><SheetTitle className="font-display text-primary">{ob.titulo}</SheetTitle></SheetHeader>
           <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+            <dt className="text-muted-foreground">Frente</dt><dd>{rotuloFrente(ob.frente)}</dd>
             <dt className="text-muted-foreground">Norma</dt><dd>{ob.norma_origem ?? "—"}</dd>
             <dt className="text-muted-foreground">Órgãos</dt><dd>{ob.orgaos.join(", ") || "—"}</dd>
             <dt className="text-muted-foreground">Natureza</dt><dd>{NATUREZAS[ob.natureza as keyof typeof NATUREZAS]}</dd>
@@ -386,4 +396,8 @@ function FichaObrigacao({ d, id, aoFechar }: { d: DadosCompliance; id: string | 
       </SheetContent>
     </Sheet>
   );
+}
+
+function SelectFrente({ id, valor, mudar }: { id: string; valor: string; mudar: (v: Frente) => void }) {
+  return <select id={id} className={classeSelect} value={valor} onChange={(e) => mudar(e.target.value as Frente)}>{FRENTES.map((f) => <option key={f.id} value={f.id}>{f.rotulo}</option>)}</select>;
 }

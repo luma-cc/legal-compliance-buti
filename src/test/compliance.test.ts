@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gerarIcs, impedimentoFinalizar, pendenciasCompliance, prazoPadraoGeracao, statusOcorrencia, statusPolitica, sugerirObrigacoes, sugerirProximoPrazo, type DadosCompliance, type Obrigacao } from "@/lib/compliance/compliance";
+import { FRENTES, PERIODICIDADES, rotuloFrente, sociedadeSugerida, gerarIcs, impedimentoFinalizar, pendenciasCompliance, prazoPadraoGeracao, statusOcorrencia, statusPolitica, sugerirObrigacoes, sugerirProximoPrazo, type DadosCompliance, type Obrigacao } from "@/lib/compliance/compliance";
 
 const H = "2026-12-04";
 const oc = (p: { finalizada?: boolean; cumprido?: boolean | null; prazo?: string | null }) => ({ finalizada: false, cumprido: null, prazo: null, ...p });
@@ -81,6 +81,22 @@ describe("vincular e integrações", () => {
     expect(pendenciasCompliance(d, H).map((p) => `${p.tipo}|${p.chave}`).sort()).toEqual([
       "obrigacao|obrigacao:o1:sem-prazo", "obrigacao|ocorrencia:c1:atrasada", "obrigacao|ocorrencia:c2:prazo", "politica|politica:p1:revisao",
     ]);
+  });
+  it("a_definir: sem sugestão de próximo prazo e pendência própria, sem duplicar 'sem prazo'", () => {
+    expect(PERIODICIDADES.a_definir).toBe("A definir");
+    expect(sugerirProximoPrazo("2026-03-31", "a_definir", H)).toBeNull();
+    const d = { obrigacoes: [ob("o3", "Informe X", { proximo_prazo: null, periodicidade: "a_definir" })], ocorrencias: [], politicas: [], versoes: [], papeis: [], sociedades: [], empObrig: [], empOcorr: [], empPol: [] } as unknown as DadosCompliance;
+    const p = pendenciasCompliance(d, H);
+    expect(p.map((x) => x.chave)).toEqual(["obrigacao:o3:sem-periodicidade"]);
+    expect(p[0]).toMatchObject({ alvo: "obrigacao", origemId: "o3" });
+    expect(p[0]!.descricao).toContain("Obrigação sem periodicidade definida");
+  });
+  it("frentes: rótulos e empresa sugerida (Asset e MFO → BGI)", () => {
+    expect(FRENTES.map((f) => [f.id, f.rotulo])).toEqual([["gestora", "Asset"], ["mfo", "MFO"], ["assessoria", "BTAI"], ["correspondente", "BTA"]]);
+    expect(rotuloFrente("correspondente")).toBe("BTA");
+    const soc = [{ id: "1", sigla: "BGI", nome: "" }, { id: "2", sigla: "BTAI", nome: "" }];
+    expect(sociedadeSugerida("gestora", soc)).toBe("1"); expect(sociedadeSugerida("mfo", soc)).toBe("1");
+    expect(sociedadeSugerida("assessoria", soc)).toBe("2"); expect(sociedadeSugerida("correspondente", soc)).toBeNull();
   });
   it(".ics com lembrete 1 dia antes", () => {
     const t = gerarIcs({ id: "x", titulo: "Informe", norma: null, prazo: "2026-12-10" })!;

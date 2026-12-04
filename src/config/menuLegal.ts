@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutDashboard, FileText, Users, Building2, Scale, Network, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, FileText, Users, Building2, Scale, Network } from "lucide-react";
 import { ROTAS_LEGAL as rotas, type RotaLegal } from "./rotas";
 
 export interface SubitemMenu {
@@ -64,21 +64,6 @@ export const MENU_LEGAL: ItemMenu[] = [
     subitens: [
       { id: "familias", titulo: "Famílias", to: rotas.familias },
       { id: "guia", titulo: "Guia de estudo", to: rotas.guia },
-    ],
-  },
-  {
-    id: "compliance", titulo: "Compliance", descricao: "Visão geral, Agenda regulatória, Políticas e normativos.",
-    icone: ShieldCheck, prefixo: "/legal/compliance", to: rotas.complianceVisao,
-    subitens: [
-      { id: "compliance-visao", titulo: "Visão geral", to: rotas.complianceVisao },
-      { id: "agenda-regulatoria", titulo: "Agenda regulatória", to: rotas.agendaRegulatoria },
-      { id: "politicas", titulo: "Políticas e normativos", to: rotas.politicas },
-      { id: "compliance-configuracoes", titulo: "Configurações", to: rotas.complianceConfiguracoes },
-      { id: "atualizacoes-cadastrais", titulo: "Atualizações cadastrais", to: rotas.complianceVisao, emBreve: true },
-      { id: "qdd", titulo: "QDD", to: rotas.complianceVisao, emBreve: true },
-      { id: "atas-comites", titulo: "Atas de comitês", to: rotas.complianceVisao, emBreve: true },
-      { id: "canal-denuncias", titulo: "Canal de Denúncias", to: rotas.complianceVisao, emBreve: true },
-      { id: "kyc", titulo: "KYC/KYE/KYP", to: rotas.complianceVisao, emBreve: true },
     ],
   },
   {

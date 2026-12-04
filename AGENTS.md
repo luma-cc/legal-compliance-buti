@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Sidebar: `tituloNavega` opens the page and expands; one-destination groups have no submenu.
-- Home and sidebar render the same ordered recursive menu from `src/config/menuLegal.ts` and `menuCompliance.ts`; one configuration preserves their hierarchy and destinations.
+- Home and sidebar render the same ordered recursive menu from `src/config/menuGente.ts`, `menuLegal.ts` and `menuCompliance.ts` (top-level sections GENTE-GESTÃO, LEGAL, COMPLIANCE; `emBreve` items render disabled); one configuration preserves their hierarchy and destinations.
 - Legal destinations use explicit leaf files in `src/routes/_authenticated/legal/` and shared typed literals in `src/config/rotas.ts`; file-based routing keeps every navigation target valid without changing URLs.
 - Placeholder pages share `src/components/EmConstrucao.tsx` and each leaf defines its own metadata; this preserves consistent presentation without introducing data or integrations.
 - MFO uses an un-nested leaf route alongside its Clientes leaf; neither content page can obscure the other.

@@ -176,6 +176,13 @@
       "when": 1796389157788,
       "tag": "0024_compliance_fase1",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796392876422,
+      "tag": "0025_compliance_frente_a_definir",
+      "breakpoints": true
     }
   ]
 }
