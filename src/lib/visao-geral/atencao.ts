@@ -3,12 +3,14 @@ import { documentosContados, indicadores as indicadoresContratos, situacaoContra
 import { contadoresProcuracoes, situacaoProcuracao, type DadosProcuracoes } from "@/lib/societario/procuracoes";
 import { contadoresAgenda, concluido, filtrarAgenda, type DadosAgenda } from "@/lib/societario/agenda";
 import { indexar as indexarProcessos, indicadores as indicadoresProcessos, type DadosProcessos } from "@/lib/processos/processos";
+import { indicadoresCompliance, pendenciasCompliance, type DadosCompliance } from "@/lib/compliance/compliance";
 
 /** Visão geral is read-only: it only combines each module's own computed rules. */
-export type TipoAtencao = "contrato" | "procuracao" | "agenda" | "processo";
+export type TipoAtencao = "contrato" | "procuracao" | "agenda" | "processo" | "obrigacao" | "politica";
 export const TIPOS_ATENCAO: { id: TipoAtencao; rotulo: string }[] = [
   { id: "contrato", rotulo: "Contrato" }, { id: "procuracao", rotulo: "Procuração" },
   { id: "agenda", rotulo: "Agenda" }, { id: "processo", rotulo: "Processo" },
+  { id: "obrigacao", rotulo: "Obrigação" }, { id: "politica", rotulo: "Política" },
 ];
 
 /** "Abrir" always goes to the item's own record through ?abrir=<id>; no names ever go in the URL. */
@@ -18,7 +20,9 @@ export type Destino =
   | { to: "/legal/societario/agenda-societaria"; search: { abrir: string } }
   | { to: "/legal/contencioso/processos"; search: { abrir: string } }
   | { to: "/legal/visao-geral/tarefas"; search: { abrir: string } }
-  | { to: "/legal/wealth-planning/familias"; search: { abrir: string } };
+  | { to: "/legal/wealth-planning/familias"; search: { abrir: string } }
+  | { to: "/legal/compliance/agenda-regulatoria"; search: { abrir: string } }
+  | { to: "/legal/compliance/politicas-e-normativos"; search: { abrir: string } };
 
 export function destinoDe(tipo: TipoAtencao | "tarefa" | "familia", id: string, extra?: { aba?: string | null }): Destino {
   switch (tipo) {
@@ -28,6 +32,8 @@ export function destinoDe(tipo: TipoAtencao | "tarefa" | "familia", id: string, 
     case "processo": return { to: "/legal/contencioso/processos", search: { abrir: id } };
     case "tarefa": return { to: "/legal/visao-geral/tarefas", search: { abrir: id } };
     case "familia": return { to: "/legal/wealth-planning/familias", search: { abrir: id } };
+    case "obrigacao": return { to: "/legal/compliance/agenda-regulatoria", search: { abrir: id } };
+    case "politica": return { to: "/legal/compliance/politicas-e-normativos", search: { abrir: id } };
   }
 }
 
@@ -39,7 +45,7 @@ export interface ItemAtencao {
 
 export interface DadosVisaoGeral {
   contratos?: DadosContratos | undefined; procuracoes?: DadosProcuracoes | undefined;
-  agenda?: DadosAgenda | undefined; processos?: DadosProcessos | undefined;
+  agenda?: DadosAgenda | undefined; processos?: DadosProcessos | undefined; compliance?: DadosCompliance | undefined;
 }
 
 const STATUS_CONTRATO_FORA = new Set(["Encerrado", "Em negociação", "Suspenso", "A confirmar"]);
@@ -91,6 +97,11 @@ export function itensAtencao(d: DadosVisaoGeral, hoje: string): ItemAtencao[] {
       }
     }
   }
+  if (d.compliance) {
+    for (const x of pendenciasCompliance(d.compliance, hoje)) {
+      add({ chave: x.chave, tipo: x.tipo, origemId: x.origemId, descricao: x.descricao, empresas: x.empresas, data: x.data, destino: destinoDe(x.tipo, x.origemId) });
+    }
+  }
   return ordenarAtencao(r);
 }
 
@@ -128,5 +139,6 @@ export function blocos(d: DadosVisaoGeral, hoje: string) {
   const procuracoes = d.procuracoes ? (() => { const c = contadoresProcuracoes(d.procuracoes.procuracoes, hoje); return { vencidas: c.vencidas, aVencer: c.aVencer }; })() : null;
   const agenda = d.agenda ? (() => { const c = contadoresAgenda(filtrarAgenda(d.agenda.compromissos, d.agenda.sociedades, {}), hoje); return { abertos: c.abertos, proximos30: c.proximos30 }; })() : null;
   const processos = d.processos ? indicadoresProcessos(d.processos.processos, indexarProcessos(d.processos), hoje) : null;
-  return { contratos, procuracoes, agenda, processos };
+  const compliance = d.compliance ? indicadoresCompliance(d.compliance, hoje) : null;
+  return { contratos, procuracoes, agenda, processos, compliance };
 }

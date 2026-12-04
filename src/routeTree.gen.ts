@@ -13,6 +13,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedLegalComplianceAgendaRegulatoriaRouteImport } from './routes/_authenticated/legal/compliance.agenda-regulatoria'
+import { Route as AuthenticatedLegalComplianceConfiguracoesRouteImport } from './routes/_authenticated/legal/compliance.configuracoes'
+import { Route as AuthenticatedLegalCompliancePoliticasENormativosRouteImport } from './routes/_authenticated/legal/compliance.politicas-e-normativos'
+import { Route as AuthenticatedLegalComplianceVisaoGeralRouteImport } from './routes/_authenticated/legal/compliance.visao-geral'
 import { Route as AuthenticatedLegalContenciosoProcessosRouteImport } from './routes/_authenticated/legal/contencioso.processos'
 import { Route as AuthenticatedLegalContratosAssetRouteImport } from './routes/_authenticated/legal/contratos.asset'
 import { Route as AuthenticatedLegalContratosBancoDeClausulasRouteImport } from './routes/_authenticated/legal/contratos.banco-de-clausulas'
@@ -59,6 +63,30 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLegalComplianceAgendaRegulatoriaRoute =
+  AuthenticatedLegalComplianceAgendaRegulatoriaRouteImport.update({
+    id: '/legal/compliance/agenda-regulatoria',
+    path: '/legal/compliance/agenda-regulatoria',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalComplianceConfiguracoesRoute =
+  AuthenticatedLegalComplianceConfiguracoesRouteImport.update({
+    id: '/legal/compliance/configuracoes',
+    path: '/legal/compliance/configuracoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalCompliancePoliticasENormativosRoute =
+  AuthenticatedLegalCompliancePoliticasENormativosRouteImport.update({
+    id: '/legal/compliance/politicas-e-normativos',
+    path: '/legal/compliance/politicas-e-normativos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLegalComplianceVisaoGeralRoute =
+  AuthenticatedLegalComplianceVisaoGeralRouteImport.update({
+    id: '/legal/compliance/visao-geral',
+    path: '/legal/compliance/visao-geral',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLegalContenciosoProcessosRoute =
   AuthenticatedLegalContenciosoProcessosRouteImport.update({
     id: '/legal/contencioso/processos',
@@ -220,6 +248,10 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/legal/compliance/agenda-regulatoria': typeof AuthenticatedLegalComplianceAgendaRegulatoriaRoute
+  '/legal/compliance/configuracoes': typeof AuthenticatedLegalComplianceConfiguracoesRoute
+  '/legal/compliance/politicas-e-normativos': typeof AuthenticatedLegalCompliancePoliticasENormativosRoute
+  '/legal/compliance/visao-geral': typeof AuthenticatedLegalComplianceVisaoGeralRoute
   '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
@@ -251,6 +283,10 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/': typeof AuthenticatedIndexRoute
+  '/legal/compliance/agenda-regulatoria': typeof AuthenticatedLegalComplianceAgendaRegulatoriaRoute
+  '/legal/compliance/configuracoes': typeof AuthenticatedLegalComplianceConfiguracoesRoute
+  '/legal/compliance/politicas-e-normativos': typeof AuthenticatedLegalCompliancePoliticasENormativosRoute
+  '/legal/compliance/visao-geral': typeof AuthenticatedLegalComplianceVisaoGeralRoute
   '/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
@@ -284,6 +320,10 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/legal/compliance/agenda-regulatoria': typeof AuthenticatedLegalComplianceAgendaRegulatoriaRoute
+  '/_authenticated/legal/compliance/configuracoes': typeof AuthenticatedLegalComplianceConfiguracoesRoute
+  '/_authenticated/legal/compliance/politicas-e-normativos': typeof AuthenticatedLegalCompliancePoliticasENormativosRoute
+  '/_authenticated/legal/compliance/visao-geral': typeof AuthenticatedLegalComplianceVisaoGeralRoute
   '/_authenticated/legal/contencioso/processos': typeof AuthenticatedLegalContenciosoProcessosRoute
   '/_authenticated/legal/contratos/asset': typeof AuthenticatedLegalContratosAssetRoute
   '/_authenticated/legal/contratos/banco-de-clausulas': typeof AuthenticatedLegalContratosBancoDeClausulasRoute
@@ -317,6 +357,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/legal/compliance/agenda-regulatoria'
+    | '/legal/compliance/configuracoes'
+    | '/legal/compliance/politicas-e-normativos'
+    | '/legal/compliance/visao-geral'
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
@@ -348,6 +392,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/'
+    | '/legal/compliance/agenda-regulatoria'
+    | '/legal/compliance/configuracoes'
+    | '/legal/compliance/politicas-e-normativos'
+    | '/legal/compliance/visao-geral'
     | '/legal/contencioso/processos'
     | '/legal/contratos/asset'
     | '/legal/contratos/banco-de-clausulas'
@@ -380,6 +428,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/'
+    | '/_authenticated/legal/compliance/agenda-regulatoria'
+    | '/_authenticated/legal/compliance/configuracoes'
+    | '/_authenticated/legal/compliance/politicas-e-normativos'
+    | '/_authenticated/legal/compliance/visao-geral'
     | '/_authenticated/legal/contencioso/processos'
     | '/_authenticated/legal/contratos/asset'
     | '/_authenticated/legal/contratos/banco-de-clausulas'
@@ -442,6 +494,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/legal/compliance/agenda-regulatoria': {
+      id: '/_authenticated/legal/compliance/agenda-regulatoria'
+      path: '/legal/compliance/agenda-regulatoria'
+      fullPath: '/legal/compliance/agenda-regulatoria'
+      preLoaderRoute: typeof AuthenticatedLegalComplianceAgendaRegulatoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/legal/compliance/configuracoes': {
+      id: '/_authenticated/legal/compliance/configuracoes'
+      path: '/legal/compliance/configuracoes'
+      fullPath: '/legal/compliance/configuracoes'
+      preLoaderRoute: typeof AuthenticatedLegalComplianceConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/legal/compliance/politicas-e-normativos': {
+      id: '/_authenticated/legal/compliance/politicas-e-normativos'
+      path: '/legal/compliance/politicas-e-normativos'
+      fullPath: '/legal/compliance/politicas-e-normativos'
+      preLoaderRoute: typeof AuthenticatedLegalCompliancePoliticasENormativosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/legal/compliance/visao-geral': {
+      id: '/_authenticated/legal/compliance/visao-geral'
+      path: '/legal/compliance/visao-geral'
+      fullPath: '/legal/compliance/visao-geral'
+      preLoaderRoute: typeof AuthenticatedLegalComplianceVisaoGeralRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/legal/contencioso/processos': {
@@ -631,6 +711,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedLegalComplianceAgendaRegulatoriaRoute: typeof AuthenticatedLegalComplianceAgendaRegulatoriaRoute
+  AuthenticatedLegalComplianceConfiguracoesRoute: typeof AuthenticatedLegalComplianceConfiguracoesRoute
+  AuthenticatedLegalCompliancePoliticasENormativosRoute: typeof AuthenticatedLegalCompliancePoliticasENormativosRoute
+  AuthenticatedLegalComplianceVisaoGeralRoute: typeof AuthenticatedLegalComplianceVisaoGeralRoute
   AuthenticatedLegalContenciosoProcessosRoute: typeof AuthenticatedLegalContenciosoProcessosRoute
   AuthenticatedLegalContratosAssetRoute: typeof AuthenticatedLegalContratosAssetRoute
   AuthenticatedLegalContratosBancoDeClausulasRoute: typeof AuthenticatedLegalContratosBancoDeClausulasRoute
@@ -661,6 +745,14 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedLegalComplianceAgendaRegulatoriaRoute:
+    AuthenticatedLegalComplianceAgendaRegulatoriaRoute,
+  AuthenticatedLegalComplianceConfiguracoesRoute:
+    AuthenticatedLegalComplianceConfiguracoesRoute,
+  AuthenticatedLegalCompliancePoliticasENormativosRoute:
+    AuthenticatedLegalCompliancePoliticasENormativosRoute,
+  AuthenticatedLegalComplianceVisaoGeralRoute:
+    AuthenticatedLegalComplianceVisaoGeralRoute,
   AuthenticatedLegalContenciosoProcessosRoute:
     AuthenticatedLegalContenciosoProcessosRoute,
   AuthenticatedLegalContratosAssetRoute: AuthenticatedLegalContratosAssetRoute,

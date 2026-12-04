@@ -17,6 +17,7 @@ import { contratosQuery } from "@/lib/contratos/contratos";
 import { procuracoesQuery } from "@/lib/societario/procuracoes";
 import { agendaQuery } from "@/lib/societario/agenda";
 import { processosQuery } from "@/lib/processos/processos";
+import { complianceQuery } from "@/lib/compliance/compliance";
 import { filtrarAtencao, itensAtencao, JANELAS, TIPOS_ATENCAO, type Janela, type TipoAtencao } from "@/lib/visao-geral/atencao";
 import {
   CHAVE_TAREFAS, JANELAS_PRAZO, ORIGENS, PRIORIDADES, STATUS_TAREFA, destinoOrigem, estaAberta, filtrarTarefas, indicadoresTarefas,
@@ -148,8 +149,8 @@ function ListaTarefas({ filtros, mudar, hoje, nome, editar, mudarStatus, excluir
 
 function Pendencias({ hoje, criar }: { hoje: string; criar: (r: RascunhoTarefa) => void }) {
   const { data } = useSuspenseQuery(tarefasQuery);
-  const qc = useQuery(contratosQuery), qp = useQuery(procuracoesQuery), qa = useQuery(agendaQuery), qz = useQuery(processosQuery);
-  const todos = useMemo(() => itensAtencao({ contratos: qc.data, procuracoes: qp.data, agenda: qa.data, processos: qz.data }, hoje), [qc.data, qp.data, qa.data, qz.data, hoje]);
+  const qc = useQuery(contratosQuery), qp = useQuery(procuracoesQuery), qa = useQuery(agendaQuery), qz = useQuery(processosQuery), qco = useQuery(complianceQuery);
+  const todos = useMemo(() => itensAtencao({ contratos: qc.data, procuracoes: qp.data, agenda: qa.data, processos: qz.data, compliance: qco.data }, hoje), [qc.data, qp.data, qa.data, qz.data, qco.data, hoje]);
   const [tipos, setTipos] = useState<TipoAtencao[]>([]);
   const [empresa, setEmpresa] = useState("");
   const [janela, setJanela] = useState<Janela>("60");
@@ -157,7 +158,7 @@ function Pendencias({ hoje, criar }: { hoje: string; criar: (r: RascunhoTarefa) 
   const marcados = marcarComTarefa(filtrarAtencao(todos, { tipos, empresa: empresa || undefined, janela }), data.tarefas);
   const lista = verComTarefa ? marcados : marcados.filter((x) => !x.comTarefa);
   const empresas = [...new Set(todos.flatMap((x) => x.empresas))].sort();
-  const carregando = qc.isPending || qp.isPending || qa.isPending || qz.isPending;
+  const carregando = qc.isPending || qp.isPending || qa.isPending || qz.isPending || qco.isPending;
   return (
     <section aria-label="Pendências automáticas" className="mt-6 rounded-lg border bg-card p-4">
       <p className="text-sm text-muted-foreground">Somente leitura: as mesmas pendências de "O que exige atenção". Pendências com tarefa aberta saem desta lista.</p>

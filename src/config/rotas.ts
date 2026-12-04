@@ -21,6 +21,10 @@ export const ROTAS_LEGAL = {
   agenda: "/legal/societario/agenda-societaria",
   procuracoes: "/legal/societario/procuracoes",
   organograma: "/legal/societario/organograma",
+  complianceVisao: "/legal/compliance/visao-geral",
+  agendaRegulatoria: "/legal/compliance/agenda-regulatoria",
+  politicas: "/legal/compliance/politicas-e-normativos",
+  complianceConfiguracoes: "/legal/compliance/configuracoes",
   processos: "/legal/contencioso/processos",
   rede: "/legal/ferramentas/rede-e-analise-ia",
 } as const;

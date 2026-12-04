@@ -185,6 +185,383 @@ export type Database = {
           },
         ]
       }
+      compliance_obrigacoes: {
+        Row: {
+          ativa: boolean
+          codigo_legado: string | null
+          created_at: string
+          descricao: string | null
+          id: string
+          natureza: string
+          norma_origem: string | null
+          ordem: number
+          orgaos: string[]
+          periodicidade: string | null
+          proximo_prazo: string | null
+          regra_prazo: string | null
+          responsavel_papel: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          codigo_legado?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          natureza?: string
+          norma_origem?: string | null
+          ordem?: number
+          orgaos?: string[]
+          periodicidade?: string | null
+          proximo_prazo?: string | null
+          regra_prazo?: string | null
+          responsavel_papel?: string | null
+          tipo?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          ativa?: boolean
+          codigo_legado?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          natureza?: string
+          norma_origem?: string | null
+          ordem?: number
+          orgaos?: string[]
+          periodicidade?: string | null
+          proximo_prazo?: string | null
+          regra_prazo?: string | null
+          responsavel_papel?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_obrigacoes_responsavel_papel_fkey"
+            columns: ["responsavel_papel"]
+            isOneToOne: false
+            referencedRelation: "compliance_papeis"
+            referencedColumns: ["papel"]
+          },
+        ]
+      }
+      compliance_obrigacoes_empresas: {
+        Row: {
+          created_at: string
+          obrigacao_id: string
+          sociedade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          obrigacao_id: string
+          sociedade_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          obrigacao_id?: string
+          sociedade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_obrigacoes_empresas_obrigacao_id_fkey"
+            columns: ["obrigacao_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_obrigacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compliance_obrigacoes_empresas_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compliance_ocorrencias: {
+        Row: {
+          codigo_legado: string | null
+          created_at: string
+          cumprido: boolean | null
+          evidencia_url: string | null
+          finalizada: boolean
+          finalizada_em: string | null
+          id: string
+          motivo_evidencia: string | null
+          norma: string | null
+          obrigacao_id: string | null
+          origem: string
+          prazo: string | null
+          responsavel_papel: string | null
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo_legado?: string | null
+          created_at?: string
+          cumprido?: boolean | null
+          evidencia_url?: string | null
+          finalizada?: boolean
+          finalizada_em?: string | null
+          id?: string
+          motivo_evidencia?: string | null
+          norma?: string | null
+          obrigacao_id?: string | null
+          origem?: string
+          prazo?: string | null
+          responsavel_papel?: string | null
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          codigo_legado?: string | null
+          created_at?: string
+          cumprido?: boolean | null
+          evidencia_url?: string | null
+          finalizada?: boolean
+          finalizada_em?: string | null
+          id?: string
+          motivo_evidencia?: string | null
+          norma?: string | null
+          obrigacao_id?: string | null
+          origem?: string
+          prazo?: string | null
+          responsavel_papel?: string | null
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_ocorrencias_obrigacao_id_fkey"
+            columns: ["obrigacao_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_obrigacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compliance_ocorrencias_responsavel_papel_fkey"
+            columns: ["responsavel_papel"]
+            isOneToOne: false
+            referencedRelation: "compliance_papeis"
+            referencedColumns: ["papel"]
+          },
+        ]
+      }
+      compliance_ocorrencias_empresas: {
+        Row: {
+          created_at: string
+          ocorrencia_id: string
+          sociedade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ocorrencia_id: string
+          sociedade_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          ocorrencia_id?: string
+          sociedade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_ocorrencias_empresas_ocorrencia_id_fkey"
+            columns: ["ocorrencia_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_ocorrencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compliance_ocorrencias_empresas_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compliance_papeis: {
+        Row: {
+          created_at: string
+          descricao: string | null
+          papel: string
+          responsavel_email: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          descricao?: string | null
+          papel: string
+          responsavel_email?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          descricao?: string | null
+          papel?: string
+          responsavel_email?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      compliance_politicas: {
+        Row: {
+          arquivo_url: string | null
+          categoria: string | null
+          codigo_legado: string | null
+          created_at: string
+          id: string
+          justificativa_sugestao: string | null
+          norma_base: string | null
+          proxima_revisao: string | null
+          responsavel_papel: string | null
+          sugestao: boolean
+          titulo: string
+          updated_at: string
+          versao_atual: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_url?: string | null
+          categoria?: string | null
+          codigo_legado?: string | null
+          created_at?: string
+          id?: string
+          justificativa_sugestao?: string | null
+          norma_base?: string | null
+          proxima_revisao?: string | null
+          responsavel_papel?: string | null
+          sugestao?: boolean
+          titulo: string
+          updated_at?: string
+          versao_atual?: string | null
+        }
+        Update: {
+          arquivo_url?: string | null
+          categoria?: string | null
+          codigo_legado?: string | null
+          created_at?: string
+          id?: string
+          justificativa_sugestao?: string | null
+          norma_base?: string | null
+          proxima_revisao?: string | null
+          responsavel_papel?: string | null
+          sugestao?: boolean
+          titulo?: string
+          updated_at?: string
+          versao_atual?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_politicas_responsavel_papel_fkey"
+            columns: ["responsavel_papel"]
+            isOneToOne: false
+            referencedRelation: "compliance_papeis"
+            referencedColumns: ["papel"]
+          },
+        ]
+      }
+      compliance_politicas_empresas: {
+        Row: {
+          created_at: string
+          politica_id: string
+          sociedade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          politica_id: string
+          sociedade_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          politica_id?: string
+          sociedade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_politicas_empresas_politica_id_fkey"
+            columns: ["politica_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_politicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compliance_politicas_empresas_sociedade_id_fkey"
+            columns: ["sociedade_id"]
+            isOneToOne: false
+            referencedRelation: "sociedades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compliance_politicas_versoes: {
+        Row: {
+          aprovado_por: string | null
+          autor: string | null
+          created_at: string
+          data: string | null
+          id: string
+          link: string | null
+          politica_id: string
+          resumo: string | null
+          updated_at: string
+          versao: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_por?: string | null
+          autor?: string | null
+          created_at?: string
+          data?: string | null
+          id?: string
+          link?: string | null
+          politica_id: string
+          resumo?: string | null
+          updated_at?: string
+          versao: string
+        }
+        Update: {
+          aprovado_por?: string | null
+          autor?: string | null
+          created_at?: string
+          data?: string | null
+          id?: string
+          link?: string | null
+          politica_id?: string
+          resumo?: string | null
+          updated_at?: string
+          versao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compliance_politicas_versoes_politica_id_fkey"
+            columns: ["politica_id"]
+            isOneToOne: false
+            referencedRelation: "compliance_politicas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracoes_app: {
         Row: {
           atualizado_em: string

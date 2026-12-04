@@ -6,6 +6,7 @@ import { procuracoesQuery } from "@/lib/societario/procuracoes";
 import { agendaQuery } from "@/lib/societario/agenda";
 import { processosQuery, formatarReais } from "@/lib/processos/processos";
 import { hojeSP } from "@/lib/societario/datas-sp";
+import { complianceQuery } from "@/lib/compliance/compliance";
 import { blocos, filtrarAtencao, itensAtencao, JANELAS, paginar, POR_PAGINA, TIPOS_ATENCAO, type Janela } from "@/lib/visao-geral/atencao";
 import { atencaoComTarefas, indicadoresTarefas, tarefasQuery } from "@/lib/tarefas/tarefas";
 import { Badge } from "@/components/ui/badge";
@@ -34,8 +35,8 @@ function Bloco({ titulo, carregando, erro, children }: { titulo: string; carrega
 
 export function PainelVisaoGeral() {
   const hoje = hojeSP();
-  const qc = useQuery(contratosQuery), qp = useQuery(procuracoesQuery), qa = useQuery(agendaQuery), qz = useQuery(processosQuery), qt = useQuery(tarefasQuery);
-  const dados = useMemo(() => ({ contratos: qc.data, procuracoes: qp.data, agenda: qa.data, processos: qz.data }), [qc.data, qp.data, qa.data, qz.data]);
+  const qc = useQuery(contratosQuery), qp = useQuery(procuracoesQuery), qa = useQuery(agendaQuery), qz = useQuery(processosQuery), qt = useQuery(tarefasQuery), qco = useQuery(complianceQuery);
+  const dados = useMemo(() => ({ contratos: qc.data, procuracoes: qp.data, agenda: qa.data, processos: qz.data, compliance: qco.data }), [qc.data, qp.data, qa.data, qz.data, qco.data]);
   const b = useMemo(() => blocos(dados, hoje), [dados, hoje]);
   const todos = useMemo(() => atencaoComTarefas(itensAtencao(dados, hoje), qt.data?.tarefas ?? [], hoje), [dados, hoje, qt.data]);
   const it = qt.data ? indicadoresTarefas(qt.data.tarefas, hoje, qt.data.usuarioEmail) : null;
@@ -47,7 +48,7 @@ export function PainelVisaoGeral() {
   const empresas = useMemo(() => [...new Set(todos.flatMap((x) => x.empresas))].sort(), [todos]);
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
   const pag = Math.min(pagina, paginas);
-  const carregando = qc.isPending || qp.isPending || qa.isPending || qz.isPending || qt.isPending;
+  const carregando = qc.isPending || qp.isPending || qa.isPending || qz.isPending || qt.isPending || qco.isPending;
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8">
@@ -74,6 +75,12 @@ export function PainelVisaoGeral() {
           <Numero valor={b.processos?.prazoVencido} rotulo="prazos vencidos">{(c) => <Link className={cls} to="/legal/contencioso/processos" search={{ abertos: true }}>{c}</Link>}</Numero>
           <Numero valor={b.processos?.andamentosNovos} rotulo="andamentos novos">{(c) => <Link className={cls} to="/legal/contencioso/processos">{c}</Link>}</Numero>
           <Numero valor={b.processos ? formatarReais(b.processos.riscoProvavel) : undefined} rotulo="risco provável — base para provisão contábil">{(c) => <Link className={cls} to="/legal/contencioso/processos" search={{ risco: "provavel" }}>{c}</Link>}</Numero>
+        </Bloco>
+        <Bloco titulo="Compliance" carregando={qco.isPending} erro={qco.isError}>
+          <Numero valor={b.compliance?.atrasadas} rotulo="ocorrências atrasadas">{(c) => <Link className={cls} to="/legal/compliance/visao-geral">{c}</Link>}</Numero>
+          <Numero valor={b.compliance?.vence7} rotulo="vencendo em 7 dias">{(c) => <Link className={cls} to="/legal/compliance/visao-geral">{c}</Link>}</Numero>
+          <Numero valor={b.compliance?.politicasVencidas} rotulo="políticas com revisão vencida">{(c) => <Link className={cls} to="/legal/compliance/politicas-e-normativos" search={{ filtro: "vencidas" }}>{c}</Link>}</Numero>
+          <Numero valor={b.compliance?.semPrazo} rotulo="obrigações sem próximo prazo">{(c) => <Link className={cls} to="/legal/compliance/visao-geral">{c}</Link>}</Numero>
         </Bloco>
         <Bloco titulo="Tarefas" carregando={qt.isPending} erro={qt.isError}>
           <Numero valor={it?.abertas} rotulo="abertas">{(c) => <Link className={cls} to="/legal/visao-geral/tarefas">{c}</Link>}</Numero>

@@ -10,6 +10,17 @@ import { MENU_LEGAL, type ItemMenu, type SubitemMenu } from "@/config/menuLegal"
 import { MENU_COMPLIANCE } from "@/config/menuCompliance";
 
 function Subitem({ item }: { item: SubitemMenu }) {
+  if (item.emBreve) return (
+    <SidebarMenuSubItem>
+      <span aria-disabled="true" className="flex h-7 items-center justify-between gap-2 px-2 text-sm text-sidebar-foreground/40">
+        <span className="truncate">{item.titulo}</span><span className="shrink-0 text-[10px] uppercase tracking-wide">Em breve</span>
+      </span>
+    </SidebarMenuSubItem>
+  );
+  return <SubitemAtivo item={item} />;
+}
+
+function SubitemAtivo({ item }: { item: SubitemMenu }) {
   const { isMobile, setOpenMobile } = useSidebar();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const ativo = pathname === item.to || pathname.startsWith(`${item.to}/`);

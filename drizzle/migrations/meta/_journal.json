@@ -169,6 +169,13 @@
       "when": 1796309679595,
       "tag": "0023_wealth_guia_textos",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796389157788,
+      "tag": "0024_compliance_fase1",
+      "breakpoints": true
     }
   ]
 }

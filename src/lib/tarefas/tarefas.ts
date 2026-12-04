@@ -24,7 +24,7 @@ export type StatusTarefa = "aberta" | "em_andamento" | "concluida" | "cancelada"
 export const STATUS_TAREFA: Record<StatusTarefa, string> = { aberta: "Aberta", em_andamento: "Em andamento", concluida: "Concluída", cancelada: "Cancelada" };
 export const PRIORIDADES: Record<string, string> = { alta: "Alta", media: "Média", baixa: "Baixa" };
 export type OrigemTipo = "manual" | TipoAtencao | "familia";
-export const ORIGENS: Record<OrigemTipo, string> = { manual: "Manual", contrato: "Contrato", procuracao: "Procuração", agenda: "Agenda", processo: "Processo", familia: "Família" };
+export const ORIGENS: Record<OrigemTipo, string> = { manual: "Manual", contrato: "Contrato", procuracao: "Procuração", agenda: "Agenda", processo: "Processo", familia: "Família", obrigacao: "Obrigação", politica: "Política" };
 
 /** "Aberta" for counting and dedup means still to do: aberta or em_andamento. */
 export const estaAberta = (t: Pick<Tarefa, "status">) => t.status === "aberta" || t.status === "em_andamento";
