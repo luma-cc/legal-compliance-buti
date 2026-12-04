@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Butiá Legal & Compliance" },
+      { title: "Butiá GG, Legal & Compliance" },
       { name: "description", content: "Ferramentas internas da Butiá Investimentos." },
     ],
     links: [

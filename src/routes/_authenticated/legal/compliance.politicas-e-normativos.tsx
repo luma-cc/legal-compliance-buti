@@ -12,9 +12,9 @@ export const Route = createFileRoute("/_authenticated/legal/compliance/politicas
   validateSearch: zodValidator(busca),
   head: () => ({
     meta: [
-      { title: "Políticas e normativos | Butiá Legal & Compliance" },
+      { title: "Políticas e normativos | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Políticas internas, versões e revisões." },
-      { property: "og:title", content: "Políticas e normativos | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Políticas e normativos | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Políticas internas, versões e revisões." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -14,10 +14,10 @@ import { useAbrirFicha } from "@/lib/abrir";
 import { hojeSP } from "@/lib/societario/datas-sp";
 import { formatarData } from "@/lib/societario/contratos-sociais";
 import {
-  CATEGORIAS, CHAVE_COMPLIANCE, complianceQuery, contadoresPoliticas, filtrarPoliticas, indexar, rotuloPapel, statusPolitica,
+  CATEGORIAS, CHAVE_COMPLIANCE, complianceQuery, contadoresPoliticas, filtrarPoliticas, indexar, statusPolitica,
   type DadosCompliance, type FiltroPolitica, type Politica,
 } from "@/lib/compliance/compliance";
-import { Campo, Empresas, EtiquetaPolitica, SelectPapel, checar, vazio } from "./Comum";
+import { Campo, Empresas, EtiquetaPolitica, checar, vazio } from "./Comum";
 
 function useEscrita() {
   const qc = useQueryClient();
@@ -83,7 +83,7 @@ function FormPolitica({ d, p, sugestao, aoFechar }: { d: DadosCompliance; p: Pol
     e.preventDefault();
     const linha: TablesInsert<"compliance_politicas"> = {
       titulo: (f.titulo ?? "").trim(), categoria: f.categoria || null, norma_base: vazio(f.norma_base), sugestao: f.sugestao ?? false,
-      justificativa_sugestao: vazio(f.justificativa_sugestao), proxima_revisao: f.proxima_revisao || null, responsavel_papel: f.responsavel_papel || null, arquivo_url: vazio(f.arquivo_url),
+      justificativa_sugestao: vazio(f.justificativa_sugestao), proxima_revisao: f.proxima_revisao || null, arquivo_url: vazio(f.arquivo_url),
     };
     escrita.mutate(async () => {
       let id = p?.id;
@@ -99,7 +99,6 @@ function FormPolitica({ d, p, sugestao, aoFechar }: { d: DadosCompliance; p: Pol
         <form id="form-pol" onSubmit={salvar} className="grid gap-3 sm:grid-cols-2">
           <Campo id="po-tit" rotulo="Título" className="sm:col-span-2"><Input id="po-tit" required value={f.titulo ?? ""} onChange={(e) => s({ titulo: e.target.value })} /></Campo>
           <Campo id="po-cat" rotulo="Categoria"><select id="po-cat" className={classeSelect} value={f.categoria ?? ""} onChange={(e) => s({ categoria: e.target.value || null })}><option value="">—</option>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select></Campo>
-          <Campo id="po-resp" rotulo="Responsável"><SelectPapel id="po-resp" valor={f.responsavel_papel ?? null} papeis={d.papeis} mudar={(v) => s({ responsavel_papel: v })} /></Campo>
           <Campo id="po-norma" rotulo="Norma base" className="sm:col-span-2"><Input id="po-norma" value={f.norma_base ?? ""} onChange={(e) => s({ norma_base: e.target.value })} /></Campo>
           {f.sugestao ? <Campo id="po-just" rotulo="Justificativa da sugestão" className="sm:col-span-2"><Textarea id="po-just" value={f.justificativa_sugestao ?? ""} onChange={(e) => s({ justificativa_sugestao: e.target.value })} /></Campo>
             : <Campo id="po-rev" rotulo="Próxima revisão"><Input id="po-rev" type="date" value={f.proxima_revisao ?? ""} onChange={(e) => s({ proxima_revisao: e.target.value || null })} /></Campo>}
@@ -131,7 +130,6 @@ function Ficha({ d, id, aoFechar, editar }: { d: DadosCompliance; id: string | n
             <dt className="text-muted-foreground">Norma base</dt><dd>{p.norma_base ?? "—"}</dd>
             <dt className="text-muted-foreground">Versão atual</dt><dd>{p.versao_atual ?? "—"}</dd>
             <dt className="text-muted-foreground">Próxima revisão</dt><dd>{p.proxima_revisao ? formatarData(p.proxima_revisao) : "—"}</dd>
-            <dt className="text-muted-foreground">Responsável</dt><dd>{rotuloPapel(d.papeis, p.responsavel_papel)}</dd>
             <dt className="text-muted-foreground">Empresas</dt><dd>{(ix.empPol.get(p.id) ?? []).map((s) => ix.sigla.get(s)).join(", ") || "—"}</dd>
             {p.sugestao && <><dt className="text-muted-foreground">Justificativa</dt><dd className="whitespace-pre-wrap">{p.justificativa_sugestao ?? "—"}</dd></>}
           </dl>

@@ -103,7 +103,7 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border">
         <Link to="/" className="flex min-h-10 items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <span className="font-display text-xl font-bold lowercase text-sidebar-primary group-data-[collapsible=icon]:text-base">butiá</span>
-          <span className="min-w-0 text-xs font-semibold uppercase leading-tight tracking-[0.2em] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">Gente-Gestão, Legal &amp; Compliance</span>
+          <span className="min-w-0 text-xs font-semibold uppercase leading-tight tracking-[0.2em] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">GG, Legal &amp; Compliance</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

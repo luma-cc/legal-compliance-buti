@@ -24,7 +24,6 @@ export const ROTAS_LEGAL = {
   complianceVisao: "/legal/compliance/visao-geral",
   agendaRegulatoria: "/legal/compliance/agenda-regulatoria",
   politicas: "/legal/compliance/politicas-e-normativos",
-  complianceConfiguracoes: "/legal/compliance/configuracoes",
   processos: "/legal/contencioso/processos",
   rede: "/legal/ferramentas/rede-e-analise-ia",
 } as const;

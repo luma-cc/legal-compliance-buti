@@ -24,12 +24,12 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('nova aba de impressão', () => {
   it('abre a página protegida com Maio 2026 e opções padrão sem alterar o título principal', () => {
-    document.title = 'Organograma | Butiá Legal & Compliance';
+    document.title = 'Organograma | Butiá GG, Legal & Compliance';
     const abrir = vi.spyOn(window, 'open').mockReturnValue({ opener: null } as Window);
     desenhar(); fireEvent.click(screen.getByRole('button', { name: 'Gerar PDF' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Gerar PDF' }));
     expect(abrir).toHaveBeenCalledWith('/legal/societario/organograma/imprimir?mes=2026-05&doc=1&comp=0&leg=1', '_blank');
-    expect(document.title).toBe('Organograma | Butiá Legal & Compliance');
+    expect(document.title).toBe('Organograma | Butiá GG, Legal & Compliance');
   });
   it('envia o mês escolhido, composição ligada e documentos/legenda desligados', () => {
     const abrir = vi.spyOn(window, 'open').mockReturnValue({ opener: null } as Window);

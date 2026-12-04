@@ -6,9 +6,9 @@ import { MENU_GENTE } from "@/config/menuGente";
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
-      { title: "Butiá Legal & Compliance" },
-      { name: "description", content: "Butiá Legal & Compliance — ferramentas internas da Butiá Investimentos." },
-      { property: "og:title", content: "Butiá Legal & Compliance" },
+      { title: "Butiá GG, Legal & Compliance" },
+      { name: "description", content: "Butiá GG, Legal & Compliance — ferramentas internas da Butiá Investimentos." },
+      { property: "og:title", content: "Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Ferramentas internas da Butiá Investimentos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/")({
 function Inicio() {
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
-      <h1 className="font-display text-3xl font-semibold text-primary">Bem-vindo ao Butiá Legal &amp; Compliance</h1>
+      <h1 className="font-display text-3xl font-semibold text-primary">Bem-vindo ao Butiá GG, Legal &amp; Compliance</h1>
       <p className="mt-2 text-muted-foreground">Escolha um módulo para começar.</p>
       <div className="mt-8 space-y-10">
         {[{ titulo: "GENTE-GESTÃO", itens: MENU_GENTE }, { titulo: "LEGAL", itens: MENU_LEGAL }, { titulo: "COMPLIANCE", itens: MENU_COMPLIANCE }].map((s) => ({ ...s, itens: s.itens.filter((m) => !m.emBreve) })).map((secao) => <section key={secao.titulo} aria-label={secao.titulo}>

@@ -6,9 +6,9 @@ import { contratosQuery } from "@/lib/contratos/contratos";
 export const Route = createFileRoute("/_authenticated/legal/contratos/painel")({
   head: () => ({
     meta: [
-      { title: "Painel de contratos | Butiá Legal & Compliance" },
+      { title: "Painel de contratos | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Indicadores, categorias, empresas e próximos vencimentos dos contratos." },
-      { property: "og:title", content: "Painel de contratos | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Painel de contratos | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Indicadores, categorias, empresas e próximos vencimentos dos contratos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

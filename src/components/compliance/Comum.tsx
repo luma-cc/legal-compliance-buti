@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { classeSelect } from "@/components/societario/Comum";
-import type { Papel, SociedadeMin, StatusOcorrencia, StatusPolitica } from "@/lib/compliance/compliance";
+import type { SociedadeMin, StatusOcorrencia, StatusPolitica } from "@/lib/compliance/compliance";
 import { ROTULO_POLITICA } from "@/lib/compliance/compliance";
 
 export const checar = (r: { error: unknown }) => { if (r.error) throw new Error("Não foi possível salvar. Tente novamente."); };
@@ -31,13 +31,6 @@ export function Campo({ id, rotulo, children, className }: { id?: string; rotulo
   return <div className={`space-y-1 ${className ?? ""}`}><Label htmlFor={id}>{rotulo}</Label>{children}</div>;
 }
 
-export function SelectPapel({ id, valor, papeis, mudar, vazioRotulo = "—" }: { id: string; valor: string | null; papeis: Papel[]; mudar: (v: string | null) => void; vazioRotulo?: string }) {
-  return (
-    <select id={id} className={classeSelect} value={valor ?? ""} onChange={(e) => mudar(e.target.value || null)}>
-      <option value="">{vazioRotulo}</option>{papeis.map((p) => <option key={p.papel} value={p.papel}>{p.descricao ?? p.papel}</option>)}
-    </select>
-  );
-}
 
 export function Empresas({ sociedades, valor, mudar }: { sociedades: SociedadeMin[]; valor: string[]; mudar: (v: string[]) => void }) {
   return (

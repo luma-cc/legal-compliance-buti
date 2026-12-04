@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/legal/contratos/mfo_")({
   validateSearch: zodValidator(buscaContratos),
   head: () => ({
     meta: [
-      { title: "Gestão MFO | Butiá Legal & Compliance" },
+      { title: "Gestão MFO | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Contratos de gestão MFO com clientes (dados pessoais protegidos)." },
-      { property: "og:title", content: "Gestão MFO | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Gestão MFO | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Contratos de gestão MFO com clientes (dados pessoais protegidos)." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

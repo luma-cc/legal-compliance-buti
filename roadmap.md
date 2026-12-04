@@ -165,3 +165,9 @@
 - [x] Frente MFO usa a BGI.
 - [ ] Importar dados (aguarda o SQL da usuária).
 - [ ] Fase 2: Atualizações cadastrais, QDD, Atas, Canal de Denúncias, KYC/KYE/KYP; permissões por seção.
+
+## Compliance sem responsável e nome GG
+- [x] Remover responsável de telas, filtros, geração de ocorrências e testes; tirar Configurações do Compliance.
+- [x] Ordenar listas de atenção por gravidade e prazo, com rótulo visível.
+- [x] Renomear o app para "GG, Legal & Compliance".
+- [ ] Apagar de vez as colunas de responsável e a tabela de papéis — aguarda a usuária liberar mudanças incompatíveis em Configurações → Permissões do agente (hoje ficam só desativadas).

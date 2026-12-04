@@ -10,9 +10,9 @@ export const Route = createFileRoute("/_authenticated/legal/wealth-planning/fami
   validateSearch: zodValidator(buscaFamilias),
   head: () => ({
     meta: [
-      { title: "Famílias | Butiá Legal & Compliance" },
+      { title: "Famílias | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Planejamento patrimonial e sucessório das famílias atendidas." },
-      { property: "og:title", content: "Famílias | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Famílias | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Planejamento patrimonial e sucessório das famílias atendidas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/legal/societario/organograma")({
   head: () => ({
     meta: [
-      { title: "Organograma | Butiá Legal & Compliance" },
+      { title: "Organograma | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Organograma societário da Butiá, com sócios, sociedades e percentuais de participação e exportação em PDF." },
-      { property: "og:title", content: "Organograma | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Organograma | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Sociedades, sócios e participações no organograma societário da Butiá." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

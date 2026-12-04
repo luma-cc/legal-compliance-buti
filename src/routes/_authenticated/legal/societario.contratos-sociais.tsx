@@ -11,9 +11,9 @@ export const Route = createFileRoute("/_authenticated/legal/societario/contratos
   validateSearch: zodValidator(busca),
   head: () => ({
     meta: [
-      { title: "Contratos sociais | Butiá Legal & Compliance" },
+      { title: "Contratos sociais | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Contratos sociais, atos societários e quadro de sócios das sociedades do grupo Butiá." },
-      { property: "og:title", content: "Contratos sociais | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Contratos sociais | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Contratos sociais, atos societários e quadro de sócios das sociedades do grupo Butiá." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

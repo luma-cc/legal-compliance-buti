@@ -19,9 +19,9 @@ export const Route = createFileRoute("/_authenticated/legal/societario/agenda-so
   validateSearch: zodValidator(busca),
   head: () => ({
     meta: [
-      { title: "Agenda societária | Butiá Legal & Compliance" },
+      { title: "Agenda societária | Butiá GG, Legal & Compliance" },
       { name: "description", content: desc },
-      { property: "og:title", content: "Agenda societária | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Agenda societária | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: desc },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

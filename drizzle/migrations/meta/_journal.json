@@ -183,6 +183,13 @@
       "when": 1796392876422,
       "tag": "0025_compliance_frente_a_definir",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796395136994,
+      "tag": "0026_depreciar_responsavel_compliance",
+      "breakpoints": true
     }
   ]
 }

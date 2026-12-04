@@ -8,9 +8,9 @@ export const Route = createFileRoute("/_authenticated/legal/contratos/asset")({
   beforeLoad: ({ search }) => { throw redirect({ to: ROTAS_LEGAL.asset, search, replace: true }); },
   head: () => ({
     meta: [
-      { title: "Redirecionando para Asset | Butiá Legal & Compliance" },
+      { title: "Redirecionando para Asset | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Acesso à lista de contratos Asset." },
-      { property: "og:title", content: "Redirecionando para Asset | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Redirecionando para Asset | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Acesso à lista de contratos Asset." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

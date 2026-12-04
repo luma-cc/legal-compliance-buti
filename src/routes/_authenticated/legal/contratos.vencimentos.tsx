@@ -6,9 +6,9 @@ import { contratosQuery } from "@/lib/contratos/contratos";
 export const Route = createFileRoute("/_authenticated/legal/contratos/vencimentos")({
   head: () => ({
     meta: [
-      { title: "Vencimentos de contratos | Butiá Legal & Compliance" },
+      { title: "Vencimentos de contratos | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Contratos vencidos, a vencer, renovados e a confirmar." },
-      { property: "og:title", content: "Vencimentos de contratos | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Vencimentos de contratos | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Contratos vencidos, a vencer, renovados e a confirmar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

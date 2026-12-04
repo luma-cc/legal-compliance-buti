@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/legal/contencioso/processo
   validateSearch: zodValidator(buscaProcessos),
   head: () => ({
     meta: [
-      { title: "Processos | Butiá Legal & Compliance" },
+      { title: "Processos | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Processos do contencioso, com prazos, andamentos e alertas." },
-      { property: "og:title", content: "Processos | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Processos | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Processos do contencioso, com prazos, andamentos e alertas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

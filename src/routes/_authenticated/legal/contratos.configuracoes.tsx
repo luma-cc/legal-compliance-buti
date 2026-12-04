@@ -4,9 +4,9 @@ import { fase2Query } from "@/lib/contratos/fase2-query";
 
 export const Route = createFileRoute("/_authenticated/legal/contratos/configuracoes")({
   head: () => ({ meta: [
-    { title: "Configurações de contratos | Butiá Legal & Compliance" },
+    { title: "Configurações de contratos | Butiá GG, Legal & Compliance" },
     { name: "description", content: "Controle autorizado da leitura de contratos por IA e do consumo de créditos." },
-    { property: "og:title", content: "Configurações de contratos | Butiá Legal & Compliance" },
+    { property: "og:title", content: "Configurações de contratos | Butiá GG, Legal & Compliance" },
     { property: "og:description", content: "Controle autorizado da leitura de contratos por IA e do consumo de créditos." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

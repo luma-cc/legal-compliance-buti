@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/legal/contratos/gente")({
   validateSearch: zodValidator(buscaContratos),
   head: () => ({
     meta: [
-      { title: "Gente | Butiá Legal & Compliance" },
+      { title: "Gente | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Contratos e MoUs com pessoas." },
-      { property: "og:title", content: "Gente | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Gente | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Contratos e MoUs com pessoas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

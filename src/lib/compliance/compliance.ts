@@ -7,30 +7,28 @@ export type Obrigacao = Tables<"compliance_obrigacoes">;
 export type Ocorrencia = Tables<"compliance_ocorrencias">;
 export type Politica = Tables<"compliance_politicas">;
 export type VersaoPolitica = Tables<"compliance_politicas_versoes">;
-export type Papel = Tables<"compliance_papeis">;
 export interface SociedadeMin { id: string; sigla: string; nome: string }
 export interface Vinculo { pai: string; sociedade_id: string }
 export interface DadosCompliance {
-  obrigacoes: Obrigacao[]; ocorrencias: Ocorrencia[]; politicas: Politica[]; versoes: VersaoPolitica[]; papeis: Papel[];
+  obrigacoes: Obrigacao[]; ocorrencias: Ocorrencia[]; politicas: Politica[]; versoes: VersaoPolitica[];
   sociedades: SociedadeMin[]; empObrig: Vinculo[]; empOcorr: Vinculo[]; empPol: Vinculo[];
 }
 
 export const CHAVE_COMPLIANCE = ["compliance"] as const;
 async function carregar(): Promise<DadosCompliance> {
-  const [ob, oc, po, ve, pa, so, eo, ec, ep] = await Promise.all([
+  const [ob, oc, po, ve, so, eo, ec, ep] = await Promise.all([
     supabase.from("compliance_obrigacoes").select("*").order("ordem").order("titulo").range(0, 4999),
     supabase.from("compliance_ocorrencias").select("*").order("prazo", { ascending: true, nullsFirst: false }).range(0, 9999),
     supabase.from("compliance_politicas").select("*").order("titulo").range(0, 4999),
     supabase.from("compliance_politicas_versoes").select("*").order("data", { ascending: false }).range(0, 9999),
-    supabase.from("compliance_papeis").select("*").order("papel"),
     supabase.from("sociedades").select("id,sigla,nome").eq("externa", false).order("ordem"),
     supabase.from("compliance_obrigacoes_empresas").select("obrigacao_id,sociedade_id").range(0, 9999),
     supabase.from("compliance_ocorrencias_empresas").select("ocorrencia_id,sociedade_id").range(0, 19999),
     supabase.from("compliance_politicas_empresas").select("politica_id,sociedade_id").range(0, 9999),
   ]);
-  if ([ob, oc, po, ve, pa, so, eo, ec, ep].some((r) => r.error)) throw new Error("Não foi possível carregar o Compliance.");
+  if ([ob, oc, po, ve, so, eo, ec, ep].some((r) => r.error)) throw new Error("Não foi possível carregar o Compliance.");
   return {
-    obrigacoes: ob.data!, ocorrencias: oc.data!, politicas: po.data!, versoes: ve.data!, papeis: pa.data!, sociedades: so.data!,
+    obrigacoes: ob.data!, ocorrencias: oc.data!, politicas: po.data!, versoes: ve.data!, sociedades: so.data!,
     empObrig: eo.data!.map((x) => ({ pai: x.obrigacao_id, sociedade_id: x.sociedade_id })),
     empOcorr: ec.data!.map((x) => ({ pai: x.ocorrencia_id, sociedade_id: x.sociedade_id })),
     empPol: ep.data!.map((x) => ({ pai: x.politica_id, sociedade_id: x.sociedade_id })),
@@ -45,7 +43,6 @@ export const TIPOS = { periodica: "Periódica", estrutural: "Estrutural" } as co
 export const PERIODICIDADES = { mensal: "Mensal", trimestral: "Trimestral", semestral: "Semestral", anual: "Anual", bienal: "Bienal", eventual: "Eventual", a_definir: "A definir" } as const;
 export const ORIGENS_OCORRENCIA = { manual: "Manual", gerada: "Gerada", importacao: "Importação" } as const;
 export const CATEGORIAS = ["Compliance", "PLD/FT", "Comercial", "Pessoas", "Gestão de risco", "Investimentos", "Segurança da informação", "Operacional", "Governança"] as const;
-export const PAPEIS_PADRAO = ["diretora_compliance", "analista_compliance_1", "analista_compliance_2"] as const;
 
 /** Business lines (column `frente`): Asset and MFO are both lines of BGI. `sigla` suggests the company. */
 export const FRENTES = [
@@ -177,7 +174,13 @@ export function indicadoresCompliance(d: DadosCompliance, hoje: string) {
 export interface PendenciaCompliance {
   chave: string; tipo: "obrigacao" | "politica"; alvo: "ocorrencia" | "obrigacao" | "politica";
   origemId: string; descricao: string; empresas: string[]; data: string;
+  /** 1 atrasada · 2 vence ≤7d · 3 revisão vencida · 4 sem periodicidade/sem próximo prazo · 5 revisão em 90d · 6 sem vínculo */
+  gravidade: number; rotulo: string;
 }
+/** No owner per item: attention lists sort by severity, then oldest date first. */
+export const ordenarPorGravidade = <T extends { gravidade: number; data: string }>(xs: T[]) =>
+  [...xs].sort((a, b) => a.gravidade - b.gravidade || a.data.localeCompare(b.data));
+const rotuloDias = (hoje: string, d: string, venc: string) => { const n = dias(hoje, d); return n < 0 ? `${venc} ${-n}d` : n === 0 ? "Vence hoje" : `Vence em ${n}d`; }
 export function pendenciasCompliance(d: DadosCompliance, hoje: string): PendenciaCompliance[] {
   const ix = indexar(d);
   const sig = (ids: string[] | undefined) => (ids ?? []).map((i) => ix.sigla.get(i) ?? "").filter(Boolean);
@@ -185,19 +188,30 @@ export function pendenciasCompliance(d: DadosCompliance, hoje: string): Pendenci
   for (const o of d.ocorrencias) {
     if (o.finalizada || !o.prazo) continue;
     const g = statusOcorrencia(o, hoje).grupo;
-    if (g === "atrasada") r.push({ chave: `ocorrencia:${o.id}:atrasada`, tipo: "obrigacao", alvo: "ocorrencia", origemId: o.id, descricao: `${o.titulo} — atrasada`, empresas: sig(ix.empOcorr.get(o.id)), data: o.prazo });
-    else if (g === "vence") r.push({ chave: `ocorrencia:${o.id}:prazo`, tipo: "obrigacao", alvo: "ocorrencia", origemId: o.id, descricao: `${o.titulo} — vence em breve`, empresas: sig(ix.empOcorr.get(o.id)), data: o.prazo });
+    if (g === "atrasada") r.push({ chave: `ocorrencia:${o.id}:atrasada`, tipo: "obrigacao", alvo: "ocorrencia", origemId: o.id, descricao: `${o.titulo} — atrasada`, empresas: sig(ix.empOcorr.get(o.id)), data: o.prazo, gravidade: 1, rotulo: rotuloDias(hoje, o.prazo, "Atrasada") });
+    else if (g === "vence") r.push({ chave: `ocorrencia:${o.id}:prazo`, tipo: "obrigacao", alvo: "ocorrencia", origemId: o.id, descricao: `${o.titulo} — vence em breve`, empresas: sig(ix.empOcorr.get(o.id)), data: o.prazo, gravidade: 2, rotulo: rotuloDias(hoje, o.prazo, "Atrasada") });
   }
   for (const p of d.politicas) {
-    if (statusPolitica(p, hoje) === "vencida" && p.proxima_revisao) r.push({ chave: `politica:${p.id}:revisao`, tipo: "politica", alvo: "politica", origemId: p.id, descricao: `${p.titulo} — revisão vencida`, empresas: sig(ix.empPol.get(p.id)), data: p.proxima_revisao });
-  }
-  for (const o of d.obrigacoes.filter(periodicaSemPrazo)) {
-    r.push({ chave: `obrigacao:${o.id}:sem-prazo`, tipo: "obrigacao", alvo: "obrigacao", origemId: o.id, descricao: `${o.titulo} — sem próximo prazo`, empresas: sig(ix.empObrig.get(o.id)), data: hoje });
+    if (statusPolitica(p, hoje) === "vencida" && p.proxima_revisao) r.push({ chave: `politica:${p.id}:revisao`, tipo: "politica", alvo: "politica", origemId: p.id, descricao: `${p.titulo} — revisão vencida`, empresas: sig(ix.empPol.get(p.id)), data: p.proxima_revisao, gravidade: 3, rotulo: rotuloDias(hoje, p.proxima_revisao, "Revisão vencida há") });
   }
   for (const o of d.obrigacoes.filter(semPeriodicidade)) {
-    r.push({ chave: `obrigacao:${o.id}:sem-periodicidade`, tipo: "obrigacao", alvo: "obrigacao", origemId: o.id, descricao: `Obrigação sem periodicidade definida — ${o.titulo}`, empresas: sig(ix.empObrig.get(o.id)), data: hoje });
+    r.push({ chave: `obrigacao:${o.id}:sem-periodicidade`, tipo: "obrigacao", alvo: "obrigacao", origemId: o.id, descricao: `Obrigação sem periodicidade definida — ${o.titulo}`, empresas: sig(ix.empObrig.get(o.id)), data: hoje, gravidade: 4, rotulo: "Sem periodicidade" });
   }
-  return r;
+  for (const o of d.obrigacoes.filter(periodicaSemPrazo)) {
+    r.push({ chave: `obrigacao:${o.id}:sem-prazo`, tipo: "obrigacao", alvo: "obrigacao", origemId: o.id, descricao: `${o.titulo} — sem próximo prazo`, empresas: sig(ix.empObrig.get(o.id)), data: hoje, gravidade: 4, rotulo: "Sem próximo prazo" });
+  }
+  return ordenarPorGravidade(r);
+}
+/** Compliance overview list: pendências + revisão em 90 dias + ocorrências sem vínculo, by severity. */
+export function atencaoCompliance(d: DadosCompliance, hoje: string): PendenciaCompliance[] {
+  const ix = indexar(d);
+  const sig = (ids: string[] | undefined) => (ids ?? []).map((i) => ix.sigla.get(i) ?? "").filter(Boolean);
+  const r = pendenciasCompliance(d, hoje);
+  for (const p of d.politicas) if (statusPolitica(p, hoje) === "revisao90" && p.proxima_revisao)
+    r.push({ chave: `politica:${p.id}:90`, tipo: "politica", alvo: "politica", origemId: p.id, descricao: `${p.titulo} — revisão em breve`, empresas: sig(ix.empPol.get(p.id)), data: p.proxima_revisao, gravidade: 5, rotulo: `Revisão em ${dias(hoje, p.proxima_revisao)}d` });
+  for (const o of d.ocorrencias) if (!o.obrigacao_id && !o.finalizada)
+    r.push({ chave: `ocorrencia:${o.id}:sem-vinculo`, tipo: "obrigacao", alvo: "ocorrencia", origemId: o.id, descricao: `${o.titulo} — sem vínculo com obrigação`, empresas: sig(ix.empOcorr.get(o.id)), data: o.prazo ?? hoje, gravidade: 6, rotulo: "Sem vínculo" });
+  return ordenarPorGravidade(r);
 }
 
 const icsData = (iso: string) => iso.replaceAll("-", "");
@@ -215,4 +229,3 @@ export function gerarIcs(o: Pick<Ocorrencia, "id" | "titulo" | "norma" | "prazo"
   ].join("\r\n");
 }
 
-export const rotuloPapel = (papeis: Papel[], p: string | null) => (p ? papeis.find((x) => x.papel === p)?.descricao ?? p : "—");

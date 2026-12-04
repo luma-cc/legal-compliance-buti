@@ -19,10 +19,10 @@ export const Route = createFileRoute('/auth')({
     return { accessStatus: access.status };
   },
   head: () => ({ meta: [
-    { title: 'Entrar | Butiá Legal & Compliance' },
-    { name: 'description', content: 'Acesso restrito ao Butiá Legal & Compliance.' },
-    { property: 'og:title', content: 'Entrar | Butiá Legal & Compliance' },
-    { property: 'og:description', content: 'Acesso restrito ao Butiá Legal & Compliance.' },
+    { title: 'Entrar | Butiá GG, Legal & Compliance' },
+    { name: 'description', content: 'Acesso restrito ao Butiá GG, Legal & Compliance.' },
+    { property: 'og:title', content: 'Entrar | Butiá GG, Legal & Compliance' },
+    { property: 'og:description', content: 'Acesso restrito ao Butiá GG, Legal & Compliance.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex, nofollow' },
   ] }),
   component: Login,

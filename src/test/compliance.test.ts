@@ -76,7 +76,7 @@ describe("vincular e integrações", () => {
         { id: "c3", titulo: "Feita", prazo: "2026-12-01", finalizada: true, cumprido: true },
       ],
       politicas: [{ id: "p1", titulo: "PLD", sugestao: false, proxima_revisao: "2026-11-01" }],
-      versoes: [], papeis: [], sociedades: [], empObrig: [], empOcorr: [], empPol: [],
+      versoes: [], sociedades: [], empObrig: [], empOcorr: [], empPol: [],
     } as unknown as DadosCompliance;
     expect(pendenciasCompliance(d, H).map((p) => `${p.tipo}|${p.chave}`).sort()).toEqual([
       "obrigacao|obrigacao:o1:sem-prazo", "obrigacao|ocorrencia:c1:atrasada", "obrigacao|ocorrencia:c2:prazo", "politica|politica:p1:revisao",
@@ -85,7 +85,7 @@ describe("vincular e integrações", () => {
   it("a_definir: sem sugestão de próximo prazo e pendência própria, sem duplicar 'sem prazo'", () => {
     expect(PERIODICIDADES.a_definir).toBe("A definir");
     expect(sugerirProximoPrazo("2026-03-31", "a_definir", H)).toBeNull();
-    const d = { obrigacoes: [ob("o3", "Informe X", { proximo_prazo: null, periodicidade: "a_definir" })], ocorrencias: [], politicas: [], versoes: [], papeis: [], sociedades: [], empObrig: [], empOcorr: [], empPol: [] } as unknown as DadosCompliance;
+    const d = { obrigacoes: [ob("o3", "Informe X", { proximo_prazo: null, periodicidade: "a_definir" })], ocorrencias: [], politicas: [], versoes: [], sociedades: [], empObrig: [], empOcorr: [], empPol: [] } as unknown as DadosCompliance;
     const p = pendenciasCompliance(d, H);
     expect(p.map((x) => x.chave)).toEqual(["obrigacao:o3:sem-periodicidade"]);
     expect(p[0]).toMatchObject({ alvo: "obrigacao", origemId: "o3" });
@@ -101,5 +101,22 @@ describe("vincular e integrações", () => {
   it(".ics com lembrete 1 dia antes", () => {
     const t = gerarIcs({ id: "x", titulo: "Informe", norma: null, prazo: "2026-12-10" })!;
     expect(t).toContain("DTSTART;VALUE=DATE:20261210"); expect(t).toContain("TRIGGER:-P1D");
+  });
+});
+
+describe("atenção por gravidade (sem responsável)", () => {
+  it("ordena atrasadas (mais antiga primeiro), vence em 7d, revisão vencida, sem periodicidade, revisão 90d", async () => {
+    const { atencaoCompliance } = await import("@/lib/compliance/compliance");
+    const hoje = "2026-12-04";
+    const oc = (id: string, prazo: string) => ({ id, titulo: id, prazo, finalizada: false, cumprido: null, obrigacao_id: "o1" });
+    const d = {
+      obrigacoes: [{ id: "o1", titulo: "SP", ativa: true, tipo: "periodica", periodicidade: "a_definir", proximo_prazo: null }],
+      ocorrencias: [oc("vence", "2026-12-08"), oc("atr2", "2026-12-01"), oc("atr10", "2026-11-24")],
+      politicas: [{ id: "p90", titulo: "p90", sugestao: false, proxima_revisao: "2027-01-10" }, { id: "pv", titulo: "pv", sugestao: false, proxima_revisao: "2026-10-01" }],
+      versoes: [], sociedades: [], empObrig: [], empOcorr: [], empPol: [],
+    } as unknown as DadosCompliance;
+    const r = atencaoCompliance(d, hoje);
+    expect(r.map((x) => x.origemId)).toEqual(["atr10", "atr2", "vence", "pv", "o1", "p90"]);
+    expect(r.map((x) => x.rotulo).slice(0, 3)).toEqual(["Atrasada 10d", "Atrasada 3d", "Vence em 4d"]);
   });
 });

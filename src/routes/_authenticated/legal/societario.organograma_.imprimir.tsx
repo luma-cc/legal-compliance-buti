@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_authenticated/legal/societario/organogra
   head: ({ match }) => ({ meta: [
     { title: tituloArquivoOrganograma(match.search.mes) },
     { name: 'description', content: 'Folha A4 paisagem do organograma societário da Butiá para impressão.' },
-    { property: 'og:title', content: 'Impressão do Organograma | Butiá Legal & Compliance' },
+    { property: 'og:title', content: 'Impressão do Organograma | Butiá GG, Legal & Compliance' },
     { property: 'og:description', content: 'Sociedades, sócios, documentos e percentuais de participação para impressão.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary' },

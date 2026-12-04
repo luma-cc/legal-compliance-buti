@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/legal/contratos/parcerias"
   validateSearch: zodValidator(buscaContratos),
   head: () => ({
     meta: [
-      { title: "Parcerias | Butiá Legal & Compliance" },
+      { title: "Parcerias | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Contratos de parceria." },
-      { property: "og:title", content: "Parcerias | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Parcerias | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Contratos de parceria." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

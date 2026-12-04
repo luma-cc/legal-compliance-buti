@@ -8,9 +8,9 @@ export const Route = createFileRoute("/_authenticated/legal/compliance/visao-ger
 
   head: () => ({
     meta: [
-      { title: "Visão geral do Compliance | Butiá Legal & Compliance" },
+      { title: "Visão geral do Compliance | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Ocorrências, obrigações e políticas que exigem atenção." },
-      { property: "og:title", content: "Visão geral do Compliance | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Visão geral do Compliance | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Ocorrências, obrigações e políticas que exigem atenção." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

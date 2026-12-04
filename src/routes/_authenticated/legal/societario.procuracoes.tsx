@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/legal/societario/procuraco
   validateSearch: zodValidator(busca),
   head: () => ({
     meta: [
-      { title: "Procurações | Butiá Legal & Compliance" },
+      { title: "Procurações | Butiá GG, Legal & Compliance" },
       { name: "description", content: desc },
-      { property: "og:title", content: "Procurações | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Procurações | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: desc },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

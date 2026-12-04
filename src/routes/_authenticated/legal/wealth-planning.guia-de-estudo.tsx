@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/legal/wealth-planning/guia
   validateSearch: zodValidator(buscaGuia),
   head: () => ({
     meta: [
-      { title: "Guia de estudo | Butiá Legal & Compliance" },
+      { title: "Guia de estudo | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Temas de planejamento patrimonial e sucessório para estudo e revisão." },
-      { property: "og:title", content: "Guia de estudo | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Guia de estudo | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Temas de planejamento patrimonial e sucessório para estudo e revisão." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

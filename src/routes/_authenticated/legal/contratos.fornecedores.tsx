@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/legal/contratos/fornecedor
   validateSearch: zodValidator(buscaContratos),
   head: () => ({
     meta: [
-      { title: "Fornecedores | Butiá Legal & Compliance" },
+      { title: "Fornecedores | Butiá GG, Legal & Compliance" },
       { name: "description", content: "Contratos com fornecedores." },
-      { property: "og:title", content: "Fornecedores | Butiá Legal & Compliance" },
+      { property: "og:title", content: "Fornecedores | Butiá GG, Legal & Compliance" },
       { property: "og:description", content: "Contratos com fornecedores." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

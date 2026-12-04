@@ -31,10 +31,10 @@ describe("menu lateral do Legal", () => {
     await screen.findByText("Legal");
     const rotulos = [...document.querySelectorAll("[data-sidebar=group-label]")].map((e) => e.textContent);
     expect(rotulos).toEqual(["Gente-Gestão", "Legal", "Compliance"]);
-    expect(screen.getByText(/Gente-Gestão, Legal & Compliance/)).toBeInTheDocument();
+    expect(screen.getByText(/GG, Legal & Compliance/)).toBeInTheDocument();
   });
   it("COMPLIANCE é seção de topo: quatro telas e itens Em breve desabilitados", async () => {
-    expect(MENU_COMPLIANCE.filter((s) => !s.emBreve).map((s) => s.titulo)).toEqual(["Visão geral", "Agenda regulatória", "Políticas e normativos", "Configurações"]);
+    expect(MENU_COMPLIANCE.filter((s) => !s.emBreve).map((s) => s.titulo)).toEqual(["Visão geral", "Agenda regulatória", "Políticas e normativos"]);
     expect(MENU_COMPLIANCE.filter((s) => s.emBreve).map((s) => s.titulo)).toEqual(["Atualizações cadastrais", "QDD", "Atas de comitês", "Canal de denúncias"]);
     desenhar("/legal/compliance/agenda-regulatoria");
     await screen.findByText("Legal");

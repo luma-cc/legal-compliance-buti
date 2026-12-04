@@ -10,10 +10,10 @@ import { Input } from '@/components/ui/input';
 export const Route = createFileRoute('/reset-password')({
   ssr: false,
   head: () => ({ meta: [
-    { title: 'Redefinir senha | Butiá Legal & Compliance' },
-    { name: 'description', content: 'Redefinição segura de senha do Butiá Legal & Compliance.' },
-    { property: 'og:title', content: 'Redefinir senha | Butiá Legal & Compliance' },
-    { property: 'og:description', content: 'Redefinição segura de senha do Butiá Legal & Compliance.' },
+    { title: 'Redefinir senha | Butiá GG, Legal & Compliance' },
+    { name: 'description', content: 'Redefinição segura de senha do Butiá GG, Legal & Compliance.' },
+    { property: 'og:title', content: 'Redefinir senha | Butiá GG, Legal & Compliance' },
+    { property: 'og:description', content: 'Redefinição segura de senha do Butiá GG, Legal & Compliance.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex, nofollow' },
   ] }),
   component: ResetPassword,
