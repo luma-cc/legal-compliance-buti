@@ -158,3 +158,10 @@
 - [ ] Antes de qualquer exportação, verificar e avisar se o link do módulo original ainda é público.
 - [ ] Exportar somente coleções sem dado pessoal; demais partes ficam limitadas a estrutura e contagens.
 - [ ] Inventariar uso de IA, instruções, dados enviados e eventual envio de nomes.
+
+## Compliance — Fase 1
+- [x] Tabelas, papéis, menu, Agenda regulatória, Políticas, Visão geral e Configurações.
+- [x] Pendências na Visão geral e em Tarefas; testes das regras.
+- [x] Frente MFO usa a BGI.
+- [ ] Importar dados (aguarda o SQL da usuária).
+- [ ] Fase 2: Atualizações cadastrais, QDD, Atas, Canal de Denúncias, KYC/KYE/KYP; permissões por seção.

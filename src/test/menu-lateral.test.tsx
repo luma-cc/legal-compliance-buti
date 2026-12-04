@@ -29,6 +29,7 @@ describe("menu lateral do Legal", () => {
     expect(c.subitens?.filter((s) => !s.emBreve).map((s) => s.titulo)).toEqual(["Visão geral", "Agenda regulatória", "Políticas e normativos", "Configurações"]);
     expect(c.subitens?.filter((s) => s.emBreve).map((s) => s.titulo)).toEqual(["Atualizações cadastrais", "QDD", "Atas de comitês", "Canal de Denúncias", "KYC/KYE/KYP"]);
     desenhar("/legal/compliance/agenda-regulatoria");
+    await screen.findByText("Legal");
     expect(await within(legal()).findByRole("link", { name: "Agenda regulatória" })).toHaveAttribute("data-active", "true");
     expect(within(legal()).queryByRole("link", { name: /QDD/ })).toBeNull();
     expect(within(legal()).getByText("QDD").closest("[aria-disabled]")).not.toBeNull();

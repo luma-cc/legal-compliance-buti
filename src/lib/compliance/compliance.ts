@@ -50,7 +50,7 @@ export const PAPEIS_PADRAO = ["diretora_compliance", "analista_compliance_1", "a
 /** Frentes do grupo: tab → sigla in sociedades (null = not registered yet). */
 export const FRENTES: { id: string; rotulo: string; sigla: string | null }[] = [
   { id: "BGI", rotulo: "BGI", sigla: "BGI" },
-  { id: "MFO", rotulo: "MFO", sigla: "MFO" },
+  { id: "MFO", rotulo: "MFO", sigla: "BGI" },
   { id: "BTAI", rotulo: "BTAI", sigla: "BTAI" },
   { id: "BTA", rotulo: "BTA", sigla: "BTA" },
 ];

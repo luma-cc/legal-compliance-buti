@@ -32,7 +32,7 @@ function useEscrita() {
   return useMutation({ mutationFn: async (fn: () => Promise<void>) => fn(), onSettled: () => qc.invalidateQueries({ queryKey: CHAVE_COMPLIANCE }) });
 }
 async function gravarEmpresas(tabela: "compliance_obrigacoes_empresas" | "compliance_ocorrencias_empresas", coluna: "obrigacao_id" | "ocorrencia_id", id: string, empresas: string[]) {
-  checar(await supabase.from(tabela).delete().eq(coluna, id));
+  checar(await supabase.from(tabela).delete().eq(coluna as never, id as never));
   if (empresas.length) checar(await supabase.from(tabela).insert(empresas.map((s) => ({ [coluna]: id, sociedade_id: s })) as never));
 }
 
